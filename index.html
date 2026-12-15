@@ -1,3 +1,4 @@
+<!-- https://script.google.com/a/macros/codegra.es/s/AKfycbxnlbNB0BMoyk7VwLr6egDzqQJCBBskYN-Vu262f3RuYgoLZDLDeD8kYwiwNe2TRz0JVQ/exec -->
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -191,6 +192,7 @@ input:focus,textarea:focus{box-shadow:0 0 0 4px rgba(215,32,47,.18)}
 <section id="t-scan" class="hide">
   <div class="card">
     <div id="stats" class="mut" style="margin-bottom:8px"></div>
+    <div class="row" style="margin-bottom:8px"><button class="b p" id="mEnt">🚪 Modo ENTRADA</button><button class="b" id="mFoto">📸 Modo FOTO</button></div>
     <video id="vid" playsinline muted></video>
     <canvas id="cv" class="hide"></canvas>
     <div class="row" style="margin-top:8px"><button class="b p" id="camBtn">Activar cámara</button><label class="b" style="cursor:pointer">📷 Hacer foto al QR<input type="file" id="fotoIn" accept="image/*" capture="environment" hidden></label></div>
@@ -636,7 +638,6 @@ function sincronizar(solo){return Promise.all([solo?null:run('cargar'),run('esta
 resetForm();tplLoad();renderList();renderMail();
 sincronizar().catch(function(e){$('e-stats').textContent='Error al cargar: '+msg(e)});
 setInterval(function(){if(!busy&&!$('t-scan').classList.contains('hide'))sincronizar(true).catch(function(){})},15000);
-
 /* Lector QR mejorado: usa BarcodeDetector si el navegador lo tiene, y si no, jsQR más ligero */
 var DET=null;try{if(window.BarcodeDetector)DET=new BarcodeDetector({formats:['qr_code']})}catch(e){}
 function manejar(data){
@@ -654,7 +655,45 @@ function tick(){
     var d=x.getImageData(0,0,c.width,c.height),r=jsQR(d.data,d.width,d.height,{inversionAttempts:'attemptBoth'});
     if(r&&r.data)manejar(r.data)}
   requestAnimationFrame(tick)}
+/* ---- Entrada + foto ---- */
+var FOTOS={}, MODO=guardado('qr_modo')==='foto'?'foto':'entrada';
+function pintaModo(){
+  $('mEnt').className='b'+(MODO==='entrada'?' p':'');
+  $('mFoto').className='b'+(MODO==='foto'?' p':'');
+  stats()}
+$('mEnt').onclick=function(){MODO='entrada';guardado('qr_modo','entrada');pintaModo()};
+$('mFoto').onclick=function(){MODO='foto';guardado('qr_modo','foto');pintaModo()};
 
+function stats(){
+  var e=fams.filter(function(f){return f.checked}),k=e.reduce(function(s,f){return s+f.kids.length},0),
+      tk=fams.reduce(function(s,f){return s+f.kids.length},0),nf=fams.filter(function(f){return FOTOS[f.id]}).length;
+  $('stats').textContent='Modo '+(MODO==='foto'?'FOTO':'ENTRADA')+' · Han entrado '+e.length+' de '+fams.length+' familias · '+k+' de '+tk+' niños · Fotos hechas: '+nf}
+
+function aplicar(st){
+  sent=st.sent||{};cuota=st.cuota||0;ENTR=st.entradas||{};FOTOS=st.fotos||{};
+  fams.forEach(function(f){f.checked=!!ENTR[f.id];if(ENTR[f.id])f.when=ENTR[f.id];else delete f.when})}
+
+async function pasar(f){
+  if(pasando)return;$('sres').innerHTML='';
+  if(MODO==='foto')return pasarFotoUI(f);
+  if(f.checked){pitido(false);luz('no','Ya ha pasado',f,'Entrada registrada: '+(f.when||'')+'. Si ya entró, debe ir al puesto de fotos.',true);return}
+  pasando=true;luz('esp','Comprobando…',f);
+  try{var hora=new Date().toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'}),r=await registrar(f.id,hora);
+    f.checked=true;f.when=r.when;ENTR[f.id]=r.when;renderList();stats();pitido(r.ok);
+    if(r.ok)luz('si','Adelante',f,'Entrada registrada a las '+r.when,true);else luz('no','Ya ha pasado',f,'Entrada registrada: '+r.when,true)}
+  catch(e){luz('esp','Sin comprobar',f,'No hay respuesta del servidor. Pulsa Siguiente y vuelve a escanear.')}
+  pasando=false}
+
+async function pasarFotoUI(f){
+  pasando=true;luz('esp','Comprobando…',f);
+  try{var hora=new Date().toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'}),r=await run('pasarFoto',[f.id,hora]);
+    if(r.ok){FOTOS[f.id]=r.when;f.checked=true;stats();pitido(true);luz('si','Pasa a la foto',f,'Foto registrada a las '+r.when)}
+    else if(r.motivo==='sin_entrada'){pitido(false);luz('no','No ha entrado',f,'Esta familia no ha pasado por la puerta. No puede hacerse la foto.')}
+    else{FOTOS[f.id]=r.when;stats();pitido(false);luz('no','Foto ya realizada',f,'Foto registrada a las '+r.when)}}
+  catch(e){luz('esp','Sin comprobar',f,'No hay respuesta del servidor. Pulsa Siguiente y vuelve a escanear.')}
+  pasando=false}
+
+pintaModo();
 </script>
 </body>
 </html>
