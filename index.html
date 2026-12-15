@@ -695,6 +695,41 @@ async function pasarFotoUI(f){
   pasando=false}
 
 pintaModo();
+  /* ---- Filtros de la lista ---- */
+var FILTRO='todas';
+function pasaFiltro(f,fl){
+  var fo=(typeof FOTOS!=='undefined'&&FOTOS)||{};
+  if(fl==='entraron')return !!f.checked;
+  if(fl==='sinentrar')return !f.checked;
+  if(fl==='foto')return !!fo[f.id];
+  if(fl==='sinfoto')return !!f.checked&&!fo[f.id];
+  return true}
+function renderList(){
+  var fl=FILTRO||'todas',fo=(typeof FOTOS!=='undefined'&&FOTOS)||{};
+  var q=$('q1').value,L=fams.filter(function(f){return pasaFiltro(f,fl)&&(!q||matches(f,q))});
+  var C={todas:fams.length,entraron:0,sinentrar:0,foto:0,sinfoto:0};
+  fams.forEach(function(f){if(f.checked){C.entraron++;if(fo[f.id])C.foto++;else C.sinfoto++}else C.sinentrar++});
+  $('filtros').innerHTML=[['todas','Todas'],['entraron','✅ Han entrado'],['sinentrar','⏳ Sin entrar'],['foto','📸 Con foto'],['sinfoto','Entraron sin foto']].map(function(x){
+    return '<button class="b'+(fl===x[0]?' p':'')+'" data-f="'+x[0]+'">'+x[1]+' ('+C[x[0]]+')</button>'}).join('');
+  $('filtros').querySelectorAll('[data-f]').forEach(function(b){b.onclick=function(){FILTRO=b.dataset.f;renderList()}});
+  $('count').textContent='Familias ('+L.length+(L.length!==fams.length?' de '+fams.length:'')+')';
+  $('list').innerHTML=L.length?L.map(function(f){
+    return '<div class="fam"><span class="av">'+esc(ini(f))+'</span><div><b>'+esc(dn(f))+'</b> <span class="mut">#'+esc(f.num||'—')+'</span><br><span class="mut">'+f.id+' · '+f.kids.length+' niño(s)</span> '+
+    (f.verified?'':'<span class="tag w">Sin verificar</span>')+(f.n>1?'<span class="tag w">Unificada ×'+f.n+'</span>':'')+(f.obs?'<span class="tag w">Observaciones</span>':'')+
+    (f.checked?'<span class="tag ok">Entró '+esc(f.when||'')+'</span>':'')+(fo[f.id]?'<span class="tag ok">📸 Foto '+esc(fo[f.id])+'</span>':'')+
+    '</div><div class="row"><button class="b" data-e="'+f.id+'">Editar</button><button class="b" data-d="'+f.id+'">✕</button></div></div>'}).join(''):'<p class="mut">'+(fams.length?'Sin resultados.':'Aún no hay familias: importa el CSV.')+'</p>';
+  $('list').querySelectorAll('[data-e]').forEach(function(b){b.onclick=function(){var f=fams.find(function(x){return x.id===b.dataset.e});editId=f.id;
+    $('f-nom').value=f.nombre||f.oficial||'';$('f-num').value=f.num||'';$('f-email').value=f.email||'';$('f-mov').value=f.movil||'';$('f-obs').value=f.obs||'';
+    $('kids').innerHTML='';f.kids.forEach(addKidRow);$('formTitle').textContent='Editando '+f.id+' · '+dn(f);$('cancel').style.display='';$('det').open=true;$('det').scrollIntoView()}});
+  $('list').querySelectorAll('[data-d]').forEach(function(b){b.onclick=function(){if(confirm('¿Borrar esta familia?')){fams=fams.filter(function(x){return x.id!==b.dataset.d});persist();renderList()}}})}
+$('q1').oninput=renderList;
+
+function stats(){
+  var e=fams.filter(function(f){return f.checked}),k=e.reduce(function(s,f){return s+f.kids.length},0),
+      tk=fams.reduce(function(s,f){return s+f.kids.length},0),nf=fams.filter(function(f){return FOTOS[f.id]}).length;
+  $('stats').textContent='Modo '+(MODO==='foto'?'FOTO':'ENTRADA')+' · Han entrado '+e.length+' de '+fams.length+' familias · '+k+' de '+tk+' niños · Fotos hechas: '+nf;
+  renderList()}
+renderList();
 </script>
 </body>
 </html>
