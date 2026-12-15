@@ -636,6 +636,25 @@ function sincronizar(solo){return Promise.all([solo?null:run('cargar'),run('esta
 resetForm();tplLoad();renderList();renderMail();
 sincronizar().catch(function(e){$('e-stats').textContent='Error al cargar: '+msg(e)});
 setInterval(function(){if(!busy&&!$('t-scan').classList.contains('hide'))sincronizar(true).catch(function(){})},15000);
+
+/* Lector QR mejorado: usa BarcodeDetector si el navegador lo tiene, y si no, jsQR más ligero */
+var DET=null;try{if(window.BarcodeDetector)DET=new BarcodeDetector({formats:['qr_code']})}catch(e){}
+function manejar(data){
+  var ahora=Date.now(),nuevo=data!==lastCode||ahora-lastAt>4000;
+  if(!$('result').innerHTML&&nuevo){lastCode=data;lastAt=ahora;leido(data)}else if(data===lastCode)lastAt=ahora}
+function tick(){
+  if(!scanning)return;var v=$('vid');
+  if(v.readyState===v.HAVE_ENOUGH_DATA){
+    if(DET){
+      DET.detect(v).then(function(c){if(c&&c[0])manejar(c[0].rawValue)}).catch(function(){})
+        .then(function(){setTimeout(function(){requestAnimationFrame(tick)},120)});
+      return}
+    var c=$('cv'),k=Math.min(1,800/v.videoWidth),x=c.getContext('2d',{willReadFrequently:true});
+    c.width=Math.round(v.videoWidth*k);c.height=Math.round(v.videoHeight*k);x.drawImage(v,0,0,c.width,c.height);
+    var d=x.getImageData(0,0,c.width,c.height),r=jsQR(d.data,d.width,d.height,{inversionAttempts:'attemptBoth'});
+    if(r&&r.data)manejar(r.data)}
+  requestAnimationFrame(tick)}
+
 </script>
 </body>
 </html>
