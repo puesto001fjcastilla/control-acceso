@@ -168,7 +168,13 @@
 
       <!-- Card Login -->
       <div class="glass-card rounded-3xl shadow-soft p-6 sm:p-8 border border-slate-200/70">
-        <form id="login-form" class="space-y-4">
+        <!-- Alerta inline de error / diagnóstico -->
+        <div id="login-error" class="hidden mb-4 p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-900 text-xs font-semibold flex items-start gap-2.5">
+          <i data-lucide="alert-circle" class="w-4 h-4 text-rose-600 shrink-0 mt-0.5"></i>
+          <div id="login-error-text" class="flex-1 leading-relaxed"></div>
+        </div>
+
+        <form id="login-form" onsubmit="manejarLogin(event)" class="space-y-4">
           <div>
             <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Usuario</label>
             <div class="relative">
@@ -189,17 +195,26 @@
 
           <!-- Acordeón URL API -->
           <div class="pt-1">
-            <button type="button" onclick="toggleApiConfig()" class="flex items-center justify-between w-full text-xs font-semibold text-slate-500 hover:text-emerald-800 py-1">
+            <button type="button" onclick="toggleApiConfig()" class="flex items-center justify-between w-full text-xs font-semibold text-slate-600 hover:text-emerald-800 py-1.5 px-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
               <span class="flex items-center gap-1.5">
-                <i data-lucide="server" class="w-3.5 h-3.5"></i>
-                Endpoint Google Apps Script
+                <i data-lucide="server" class="w-3.5 h-3.5 text-emerald-700"></i>
+                <span>Conexión con Servidor (Apps Script)</span>
               </span>
-              <span id="api-status-badge" class="px-2 py-0.5 rounded-full text-[11px] bg-slate-100 text-slate-600 font-mono">Sin configurar</span>
+              <span id="api-status-badge" class="px-2 py-0.5 rounded-full text-[11px] bg-amber-100 text-amber-800 font-bold">Sin configurar</span>
             </button>
-            <div id="api-config-box" class="hidden mt-2">
+            <div id="api-config-box" class="hidden mt-2.5 p-3 rounded-2xl bg-slate-50 border border-slate-200/90 space-y-2">
+              <label class="block text-[11px] font-bold text-slate-600">URL del Web App (/exec)</label>
               <input id="api-url-input" type="url" placeholder="https://script.google.com/macros/s/.../exec"
-                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-mono text-slate-700 focus:outline-none focus:border-emerald-600" />
-              <p class="text-[11px] text-slate-400 mt-1">Pega la URL de implementación de tu Web App (`doPost`).</p>
+                class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-xs font-mono text-slate-700 focus:outline-none focus:border-emerald-600" />
+              <div class="flex items-center justify-between gap-2 pt-0.5">
+                <p class="text-[11px] text-slate-500 leading-tight">Se guarda automáticamente en este navegador.</p>
+                <button type="button" id="btn-test-api" onclick="probarConexionApi()"
+                  class="shrink-0 px-3 py-1.5 rounded-xl bg-white hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 text-emerald-900 font-bold text-[11px] transition flex items-center gap-1">
+                  <i data-lucide="activity" class="w-3.5 h-3.5 text-emerald-600"></i>
+                  <span>Probar conexión</span>
+                </button>
+              </div>
+              <div id="api-test-result" class="hidden text-[11px] font-semibold px-2.5 py-1.5 rounded-xl"></div>
             </div>
           </div>
 
@@ -1013,7 +1028,8 @@ Adjuntamos vuestra invitación oficial con código QR para la Fiesta Infantil de
   <script>
     /* -------------------- ESTADO GLOBAL -------------------- */
     const STORAGE_KEYS = {
-      API_URL: 'codegra_nav26_api_url',
+      API_URL: 'navidad2026_api_url',
+      LEGACY_API_URL: 'codegra_nav26_api_url',
       TOKEN: 'codegra_nav26_token',
       DEMO_ACTIVE: 'codegra_nav26_demo',
       DEMO_ENABLED: 'navidad2026_demo_enabled'
@@ -1058,7 +1074,7 @@ Adjuntamos vuestra invitación oficial con código QR para la Fiesta Infantil de
 
     let STATE = {
       demo: false,
-      apiUrl: localStorage.getItem(STORAGE_KEYS.API_URL) || '',
+      apiUrl: localStorage.getItem(STORAGE_KEYS.API_URL) || localStorage.getItem(STORAGE_KEYS.LEGACY_API_URL) || '',
       token: localStorage.getItem(STORAGE_KEYS.TOKEN) || '',
       user: null,
       familias: [],
@@ -1073,34 +1089,6 @@ Adjuntamos vuestra invitación oficial con código QR para la Fiesta Infantil de
       boothCapturedDataUrl: null,
       html5QrScanner: null,
       scannerMode: 'puerta'
-    };
-
-    /* -------------------- DATOS DEMO REALISTAS -------------------- */
-    const DEMO_DATA = {
-      user: { u: 'fjcastilla.admin', nombre: 'Francisco Javier Castilla', rol: 'admin', perm: ['entrada', 'foto', 'familias_editar', 'correos', 'exportar', 'log'], activo: true },
-      familias: [
-        { id: 'F001', num: '18402', nombre: 'María Carmen Morales Jiménez', verified: true, email: 'mcmorales@ejemplo.es', movil: '615234890', obs: 'Carrito de bebé', kids: ['Lucía (6 años)', 'Mateo (3 años)'], n: 4 },
-        { id: 'F002', num: '18915', nombre: 'Antonio Jesús Sánchez Navarro', verified: true, email: 'ajsanchez@ejemplo.es', movil: '622981120', obs: 'Alergia PLV en el pequeño', kids: ['Hugo (4 años)'], n: 3 },
-        { id: 'F003', num: '19044', nombre: 'Laura Beatriz Fernández Romero', verified: true, email: 'laura.fdez@ejemplo.es', movil: '644112233', obs: '', kids: ['Sofía (8 años)', 'Daniela (5 años)', 'Leo (1 año)'], n: 5 },
-        { id: 'F004', num: '17520', nombre: 'Carlos Alberto Ortega Molina', verified: true, email: 'caortega@ejemplo.es', movil: '689001122', obs: '', kids: ['Martín (7 años)'], n: 3 },
-        { id: 'F005', num: '19388', nombre: 'Elena Patricia Vargas Castillo', verified: false, email: 'epvargas@ejemplo.es', movil: '677889900', obs: 'Pendiente verificar recibo', kids: ['Valeria (5 años)', 'Nicolás (2 años)'], n: 4 },
-        { id: 'F006', num: '16890', nombre: 'José Manuel Delgado Herrera', verified: true, email: '', movil: '655443322', obs: 'Sin email, entregar invitación en mano', kids: ['Pablo (9 años)'], n: 2 }
-      ],
-      entradas: { 'F001': '17:04', 'F003': '17:12' },
-      fotos: { 'F001': '17:20' },
-      nfotos: { 'F001': 2 },
-      sent: { 'F001': '14/12/2026 10:15', 'F002': '14/12/2026 10:16', 'F003': '14/12/2026 10:18' },
-      logs: [
-        ['16/12/2026 17:22:10', 'fjcastilla.admin', 'foto', 'F001', '18402', 'María Carmen Morales Jiménez', 'Drive · Foto #2'],
-        ['16/12/2026 17:20:03', 'fjcastilla.admin', 'foto_activada', 'F001', '18402', 'María Carmen Morales Jiménez', 'QR'],
-        ['16/12/2026 17:12:41', 'fjcastilla.admin', 'entrada', 'F003', '19044', 'Laura Beatriz Fernández Romero', 'QR'],
-        ['16/12/2026 17:04:19', 'fjcastilla.admin', 'entrada', 'F001', '18402', 'María Carmen Morales Jiménez', 'QR']
-      ],
-      usuarios: [
-        { u: 'fjcastilla.admin', nombre: 'Francisco Javier Castilla', rol: 'admin', perm: [], activo: true },
-        { u: 'puerta.principal', nombre: 'Control Puerta 1', rol: 'user', perm: ['entrada'], activo: true },
-        { u: 'fotomaton.salon', nombre: 'Cabina Fotos Navidad', rol: 'user', perm: ['foto'], activo: true }
-      ]
     };
 
     /* -------------------- UTILIDADES UI -------------------- */
@@ -1148,14 +1136,32 @@ Adjuntamos vuestra invitación oficial con código QR para la Fiesta Infantil de
         return demoApiHandler(fn, args);
       }
       if (!STATE.apiUrl) {
-        throw new Error('Configura primero la URL del Web App de Google Apps Script');
+        throw new Error('Falta configurar la URL del servidor Google Apps Script (/exec)');
       }
-      const res = await fetch(STATE.apiUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // evita preflight CORS en Apps Script
-        body: JSON.stringify({ fn, token: STATE.token, args })
-      });
-      const json = await res.json();
+
+      let res;
+      try {
+        res = await fetch(STATE.apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // evita preflight CORS en Apps Script
+          redirect: 'follow',
+          body: JSON.stringify({ fn, token: STATE.token, args })
+        });
+      } catch (netErr) {
+        throw new Error('No se pudo conectar con Google Apps Script. Revisa tu conexión a internet y que la URL termine en /exec.');
+      }
+
+      const rawText = await res.text();
+      let json;
+      try {
+        json = JSON.parse(rawText);
+      } catch (parseErr) {
+        if (rawText.includes('accounts.google.com') || rawText.includes('ServiceLogin')) {
+          throw new Error('Google pide iniciar sesión: publica la Web App en Apps Script con acceso para "Cualquier usuario" (Anyone).');
+        }
+        throw new Error(`Respuesta no válida del servidor (HTTP ${res.status}). Verifica que la URL termina en /exec.`);
+      }
+
       if (!json.ok) {
         if (json.auth) {
           cerrarSesion();
@@ -1266,18 +1272,57 @@ Adjuntamos vuestra invitación oficial con código QR para la Fiesta Infantil de
       }
     }
 
+    function mostrarErrorLogin(mensaje) {
+      const box = document.getElementById('login-error');
+      const txt = document.getElementById('login-error-text');
+      if (!mensaje) {
+        box.classList.add('hidden');
+        txt.textContent = '';
+        return;
+      }
+      txt.textContent = mensaje;
+      box.classList.remove('hidden');
+      lucide.createIcons({ root: box });
+    }
+
+    function guardarUrlApi(url) {
+      STATE.apiUrl = (url || '').trim();
+      if (STATE.apiUrl) {
+        localStorage.setItem(STORAGE_KEYS.API_URL, STATE.apiUrl);
+        localStorage.setItem(STORAGE_KEYS.LEGACY_API_URL, STATE.apiUrl);
+      } else {
+        localStorage.removeItem(STORAGE_KEYS.API_URL);
+        localStorage.removeItem(STORAGE_KEYS.LEGACY_API_URL);
+      }
+      actualizarBadgeApi();
+    }
+
     window.addEventListener('DOMContentLoaded', async () => {
       lucide.createIcons();
       actualizarVisibilidadDemoLogin();
+
+      // Permitir auto-configurar la URL mediante ?api=https://script.google.com/macros/s/.../exec
+      const params = new URLSearchParams(window.location.search);
+      const apiParam = params.get('api');
+      if (apiParam && apiParam.startsWith('https://')) {
+        guardarUrlApi(apiParam);
+        // Limpiar el parámetro de la barra de direcciones por estética
+        window.history.replaceState({}, document.title, window.location.pathname);
+        toast('Servidor Apps Script configurado desde el enlace', 'success');
+      }
 
       const urlInput = document.getElementById('api-url-input');
       urlInput.value = STATE.apiUrl;
       actualizarBadgeApi();
 
+      // Si no hay URL configurada, desplegar automáticamente el campo para que sea visible
+      if (!STATE.apiUrl) {
+        document.getElementById('api-config-box').classList.remove('hidden');
+      }
+
       urlInput.addEventListener('input', () => {
-        STATE.apiUrl = urlInput.value.trim();
-        localStorage.setItem(STORAGE_KEYS.API_URL, STATE.apiUrl);
-        actualizarBadgeApi();
+        guardarUrlApi(urlInput.value);
+        mostrarErrorLogin('');
       });
 
       if (localStorage.getItem(STORAGE_KEYS.DEMO_ACTIVE) === '1' && isDemoEnabledInConfig()) {
@@ -1293,35 +1338,88 @@ Adjuntamos vuestra invitación oficial con código QR para la Fiesta Infantil de
       }
     });
 
-    function toggleApiConfig() {
-      document.getElementById('api-config-box').classList.toggle('hidden');
+    function toggleApiConfig(forzarAbrir = null) {
+      const box = document.getElementById('api-config-box');
+      if (typeof forzarAbrir === 'boolean') {
+        box.classList.toggle('hidden', !forzarAbrir);
+      } else {
+        box.classList.toggle('hidden');
+      }
     }
 
     function actualizarBadgeApi() {
       const badge = document.getElementById('api-status-badge');
       if (STATE.apiUrl && STATE.apiUrl.startsWith('https://')) {
-        badge.textContent = 'Conectado';
+        badge.textContent = 'Configurado';
         badge.className = 'px-2 py-0.5 rounded-full text-[11px] bg-emerald-100 text-emerald-800 font-bold';
       } else {
         badge.textContent = 'Sin configurar';
-        badge.className = 'px-2 py-0.5 rounded-full text-[11px] bg-slate-100 text-slate-600 font-mono';
+        badge.className = 'px-2 py-0.5 rounded-full text-[11px] bg-amber-100 text-amber-800 font-bold';
       }
     }
 
-    document.getElementById('login-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const u = document.getElementById('login-user').value.trim();
-      const clave = document.getElementById('login-pass').value;
-      const btn = document.getElementById('btn-login');
+    async function probarConexionApi() {
+      const resBox = document.getElementById('api-test-result');
+      const btn = document.getElementById('btn-test-api');
+      const url = document.getElementById('api-url-input').value.trim();
+      guardarUrlApi(url);
 
-      if (!STATE.apiUrl) {
-        document.getElementById('api-config-box').classList.remove('hidden');
-        toast('Introduce primero la URL de tu Google Apps Script o usa el Modo Demo', 'warning');
+      if (!url || !url.startsWith('https://')) {
+        resBox.className = 'text-[11px] font-semibold px-2.5 py-1.5 rounded-xl bg-rose-100 text-rose-800';
+        resBox.textContent = 'Introduce una URL válida que empiece por https://script.google.com/.../exec';
+        resBox.classList.remove('hidden');
         return;
       }
 
       btn.disabled = true;
-      btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Verificando...</span>`;
+      resBox.className = 'text-[11px] font-semibold px-2.5 py-1.5 rounded-xl bg-slate-200 text-slate-700';
+      resBox.textContent = 'Probando conexión con doGet...';
+      resBox.classList.remove('hidden');
+
+      try {
+        const resp = await fetch(url, { method: 'GET', redirect: 'follow' });
+        const text = await resp.text();
+        if (text.includes('API Navidad 2026')) {
+          resBox.className = 'text-[11px] font-bold px-2.5 py-1.5 rounded-xl bg-emerald-100 text-emerald-900';
+          resBox.textContent = '✓ Conexión correcta: servidor "API Navidad 2026" activo.';
+          mostrarErrorLogin('');
+        } else if (text.includes('accounts.google.com') || text.includes('ServiceLogin')) {
+          resBox.className = 'text-[11px] font-bold px-2.5 py-1.5 rounded-xl bg-rose-100 text-rose-900';
+          resBox.textContent = '✕ Acceso denegado por Google: implementa la Web App con acceso "Cualquier usuario".';
+        } else {
+          resBox.className = 'text-[11px] font-semibold px-2.5 py-1.5 rounded-xl bg-amber-100 text-amber-900';
+          resBox.textContent = `HTTP ${resp.status}: respuesta recibida (${text.slice(0, 45)}...). Verifica que sea la URL /exec.`;
+        }
+      } catch (err) {
+        resBox.className = 'text-[11px] font-bold px-2.5 py-1.5 rounded-xl bg-rose-100 text-rose-900';
+        resBox.textContent = '✕ Error de red/CORS. Comprueba que la URL termina en /exec y está publicada.';
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function manejarLogin(e) {
+      if (e) e.preventDefault();
+      mostrarErrorLogin('');
+
+      const u = document.getElementById('login-user').value.trim();
+      const clave = document.getElementById('login-pass').value;
+      const urlInputVal = document.getElementById('api-url-input').value.trim();
+      if (urlInputVal) guardarUrlApi(urlInputVal);
+
+      const btn = document.getElementById('btn-login');
+
+      if (!STATE.apiUrl) {
+        toggleApiConfig(true);
+        const msg = 'Falta configurar la URL del servidor Google Apps Script (/exec). Pégala arriba para conectar o usa el Modo Demo.';
+        mostrarErrorLogin(msg);
+        toast(msg, 'warning');
+        document.getElementById('api-url-input').focus();
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Conectando...</span>`;
       lucide.createIcons({ root: btn });
 
       try {
@@ -1334,13 +1432,14 @@ Adjuntamos vuestra invitación oficial con código QR para la Fiesta Infantil de
         iniciarApp();
         toast(`¡Hola, ${STATE.user.nombre}!`, 'success');
       } catch (err) {
+        mostrarErrorLogin(err.message);
         toast(err.message, 'error');
       } finally {
         btn.disabled = false;
         btn.innerHTML = `<span>Entrar al sistema</span><i data-lucide="arrow-right" class="w-4 h-4"></i>`;
         lucide.createIcons({ root: btn });
       }
-    });
+    }
 
     async function activarModoDemoDesdeLogin(silencioso = false) {
       if (!isDemoEnabledInConfig()) {
