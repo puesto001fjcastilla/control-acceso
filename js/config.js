@@ -1,5 +1,5 @@
 /* =====================================================================
- * CONFIGURACIÓN GLOBAL, ESTADO DE LA APP Y DATOS DE MODO DEMO
+ * CONFIGURACIÓN GLOBAL Y ESTRUCTURA DE DATOS BASADA EN EL CSV OFICIAL
  * ===================================================================== */
 const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbxnlbNB0BMoyk7VwLr6egDzqQJCBBskYN-Vu262f3RuYgoLZDLDeD8kYwiwNe2TRz0JVQ/exec';
 
@@ -31,25 +31,27 @@ const APP = {
   demoDB: null
 };
 
+/* Derivado: Nombre + Apellidos del colegiado/a */
+function nombreCompletoFam(f) {
+  if (!f) return '';
+  return [f.nombre, f.apellidos].filter(Boolean).join(' ').trim();
+}
+
 function crearDatosDemoIniciales() {
   return {
     familias: [
-      { id: 'F001', num: '18402', nombre: 'Elena Morales Ruiz', email: 'elena.morales@ejemplo.es', movil: '611223344', kids: ['Sofía (6)', 'Hugo (3)'], n: 2, verified: true, obs: '' },
-      { id: 'F002', num: '19115', nombre: 'Carlos Mendoza Ortega', email: 'cmendoza@ejemplo.es', movil: '622334455', kids: ['Valeria (8)'], n: 2, verified: true, obs: 'Acceso con carrito' },
-      { id: 'F003', num: '20489', nombre: 'Patricia Navarro Gil', email: 'pnavarro@ejemplo.es', movil: '633445566', kids: ['Mateo (4)', 'Lucas (2)', 'Noa (7)'], n: 2, verified: true, obs: '' },
-      { id: 'F004', num: '15730', nombre: 'Javier Torres Romero', email: 'jtorres@ejemplo.es', movil: '644556677', kids: ['Martina (5)'], n: 1, verified: false, obs: 'Pendiente confirmar nº colegiado' },
-      { id: 'F005', num: '21004', nombre: 'Laura Jiménez Castro', email: 'ljimenez@ejemplo.es', movil: '655667788', kids: ['Daniel (9)', 'Paula (6)'], n: 2, verified: true, obs: '' }
+      { id: 'F001', num: 'C03577', movil: '675100658', nombre: 'Maravillas', apellidos: 'García Perez', email: 'Maravillasgp@gmail.com', kids: ['Joel López Talavera', 'Enzo López Talavera', 'Jonas Talavera Arciskeviciute', 'Liepa talavera Arciskeviciute'], obs: '' },
+      { id: 'F002', num: 'J90004', movil: '625324634', nombre: 'MARIA DE LOS ANGELES', apellidos: 'ARMILLAS GONZALEZ', email: 'marmillasgonzalez@gmail.com', kids: ['CLHOE', 'LIA'], obs: '' },
+      { id: 'F003', num: 'J90002', movil: '660645383', nombre: 'Francisco Javier', apellidos: 'Castilla Ferro', email: 'fcojaviercastilla@gmail.com', kids: ['Abigail', 'Maria Gracia', 'Ezequiel'], obs: '' }
     ],
-    entradas: { F001: '17:05', F003: '17:12' },
-    fotos: { F001: '17:18' },
-    fotou: { F001: 'admin' },
-    nfotos: { F001: 0 },
+    entradas: { F001: '17:05' },
+    fotos: {},
+    fotou: {},
+    nfotos: {},
     fotosGaleria: {},
-    sent: { F001: '14/12/2026 10:30', F002: '14/12/2026 10:31' },
+    sent: {},
     log: [
-      ['16/12/2026 17:18:10', 'admin', 'foto_activada', 'F001', '18402', 'Elena Morales Ruiz', 'QR'],
-      ['16/12/2026 17:12:44', 'puerta1', 'entrada', 'F003', '20489', 'Patricia Navarro Gil', 'QR'],
-      ['16/12/2026 17:05:02', 'puerta1', 'entrada', 'F001', '18402', 'Elena Morales Ruiz', 'QR']
+      ['16/12/2026 17:05:02', 'puerta1', 'entrada', 'F001', 'C03577', 'Maravillas García Perez', 'Demo']
     ],
     usuarios: [
       { u: 'fjcastilla.admin', nombre: 'Administrador Codegra', rol: 'admin', perm: [], activo: true },
@@ -62,7 +64,6 @@ function crearDatosDemoIniciales() {
 
 APP.demoDB = crearDatosDemoIniciales();
 
-/* Utilidades compartidas */
 function refreshIcons() {
   if (window.lucide && typeof window.lucide.createIcons === 'function') {
     window.lucide.createIcons();
