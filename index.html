@@ -609,10 +609,10 @@ details[open] summary{margin-bottom:14px}
 <main>
 
 <nav class="noprint">
-  <button data-t="fam" class="on">👨‍👩‍👧 Familias</button>
-  <button data-t="qr">▦ QR</button>
-  <button data-t="scan">📷 Recepción</button>
-  <button data-t="mail">✉️ Correos</button>
+  <button data-t="fam" class="on" aria-label="Familias" title="Familias"><span class="nav-ico" aria-hidden="true">👨‍👩‍👧</span><span class="nav-label">Familias</span></button>
+  <button data-t="qr" aria-label="Códigos QR" title="Códigos QR"><span class="nav-ico" aria-hidden="true">▦</span><span class="nav-label">QR</span></button>
+  <button data-t="scan" aria-label="Recepción" title="Recepción"><span class="nav-ico" aria-hidden="true">📷</span><span class="nav-label">Recepción</span></button>
+  <button data-t="mail" aria-label="Correos" title="Correos"><span class="nav-ico" aria-hidden="true">✉️</span><span class="nav-label">Correos</span></button>
 </nav>
 
 <section id="t-fam">
@@ -1232,7 +1232,104 @@ function run(fn,args){
   return llamar(fn,args).catch(function(e){if(e.auth){TOKEN=null;guardado('qr_tok',null);pedirLogin()}throw e})}
 
 /* --- interfaz añadida (estilos, login, secciones, banner de fotos) --- */
-document.head.insertAdjacentHTML('beforeend','<style>nav{overflow-x:auto;scrollbar-width:none}nav::-webkit-scrollbar{display:none}nav button{flex:1 0 auto;padding:11px 12px;white-space:nowrap}.sinedit [data-e],.sinedit [data-d]{display:none}.lgn{position:fixed;inset:0;z-index:200;display:none;overflow:auto;padding:16px;background:rgba(10,12,40,.92)}.lgn .card{max-width:380px;margin:10vh auto 0}#fb{padding:12px;border-radius:18px;border:2px solid var(--ac);background:var(--solid);margin-bottom:8px}</style>');
+document.head.insertAdjacentHTML('beforeend','<style>nav{overflow-x:auto;scrollbar-width:none}nav::-webkit-scrollbar{display:none}nav button{flex:1 0 auto;padding:11px 12px;white-space:nowrap}.sinedit [data-e],.sinedit [data-d]{display:none}.lgn{position:fixed;inset:0;z-index:200;display:none;overflow:auto;padding:16px;background:rgba(10,12,40,.92)}.lgn .card{max-width:380px;margin:10vh auto 0}#fb{padding:12px;border-radius:18px;border:2px solid var(--ac);background:var(--solid);margin-bottom:8px}
+/* =========================================================
+   UX móvil: navegación de iconos, accesibilidad y tactilidad
+   ========================================================= */
+nav button .nav-ico{display:inline-flex;align-items:center;justify-content:center}
+nav button .nav-label{display:inline}
+nav button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+nav button:focus-visible,button.b:focus-visible,a.b:focus-visible{
+  outline:3px solid rgba(59,112,166,.38);
+  outline-offset:2px;
+}
+@media(max-width:680px){
+  nav{
+    display:grid;
+    grid-template-columns:repeat(6,minmax(0,1fr));
+    align-items:stretch;
+    gap:3px;
+    padding:7px 8px calc(7px + env(safe-area-inset-bottom,0px));
+    overflow:visible;
+  }
+  nav button{
+    display:flex;
+    flex:initial;
+    min-width:0;
+    width:100%;
+    min-height:56px;
+    height:56px;
+    padding:5px 2px!important;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    gap:0;
+    border-radius:11px;
+    font-size:0!important;
+    line-height:1;
+    color:#65748a;
+    background:transparent;
+  }
+  nav button .nav-label{
+    position:absolute!important;
+    width:1px!important;
+    height:1px!important;
+    padding:0!important;
+    margin:-1px!important;
+    overflow:hidden!important;
+    clip:rect(0,0,0,0)!important;
+    white-space:nowrap!important;
+    border:0!important;
+  }
+  nav button .nav-ico{
+    width:100%;
+    min-height:42px;
+    font-size:27px;
+    line-height:1;
+    filter:saturate(.82);
+    transform:translateY(0);
+    transition:transform .16s ease,filter .16s ease;
+  }
+  nav button.on{
+    color:#fff;
+    background:#1d3858;
+    box-shadow:0 4px 12px rgba(29,56,88,.2);
+  }
+  nav button.on .nav-ico{
+    filter:none;
+    transform:scale(1.08);
+  }
+  nav button:active .nav-ico{transform:scale(.92)}
+  /* No mostrar tooltips del navegador sobre la barra inferior:
+     el nombre accesible permanece en aria-label/title. */
+  main{padding-bottom:calc(94px + env(safe-area-inset-bottom,0px))}
+}
+@media(max-width:370px){
+  nav{gap:1px;padding-left:5px;padding-right:5px}
+  nav button{min-height:53px;height:53px}
+  nav button .nav-ico{font-size:24px}
+}
+@media(min-width:681px){
+  nav button .nav-ico{margin-right:5px;font-size:15px}
+}
+/* Mejoras generales de interacción y lectura */
+button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}
+button:disabled{opacity:.52;cursor:not-allowed;transform:none!important;box-shadow:none!important}
+::selection{background:rgba(181,31,50,.16);color:#17243b}
+@media(max-width:680px){
+  /* Formularios cómodos: acciones apiladas cuando falta anchura */
+  .card .row{flex-wrap:wrap}
+  .card .row>button,.card .row>a.b{max-width:100%}
+  #t-scan video{width:100%;object-fit:cover}
+  #t-qr .qrc{min-width:0}
+  #t-qr .qrc img{width:100%;height:auto}
+  /* Evita que tablas o textos largos rompan el viewport */
+  #t-reg{overflow-x:auto}
+  #t-reg table{display:block;max-width:100%;overflow-x:auto}
+  .fam b,.fam span{overflow-wrap:anywhere}
+}
+
+</style>');
 document.body.insertAdjacentHTML('beforeend','<div class="lgn" id="lgn"><div class="card"><b style="font-size:22px">Navidad 2026</b><p class="mut">Control de acceso · entra con tu usuario</p><label>Usuario</label><input id="lgn-u" autocapitalize="none" autocomplete="username"><label>Contraseña</label><input id="lgn-p" type="password" autocomplete="current-password"><div id="lgn-e" class="alert" style="display:none"></div><button class="b p big" id="lgn-ok">Entrar</button></div></div>');
 document.querySelector('.hero-t').insertAdjacentHTML('beforeend','<div class="sub" id="yo" style="margin-top:8px;font-size:13px"></div>');
 $('t-scan').insertAdjacentHTML('afterend',
@@ -1265,7 +1362,7 @@ function navegar(t){
 function aplicarPermisos(){
   var nav=document.querySelector('nav');
   if(!$('nb-usr')){
-    nav.insertAdjacentHTML('beforeend','<button data-t="usr" id="nb-usr">👤 Usuarios</button><button data-t="reg" id="nb-reg">📜 Registro</button>');
+    nav.insertAdjacentHTML('beforeend','<button data-t="usr" id="nb-usr" aria-label="Usuarios" title="Usuarios"><span class="nav-ico" aria-hidden="true">👤</span><span class="nav-label">Usuarios</span></button><button data-t="reg" id="nb-reg" aria-label="Registro" title="Registro"><span class="nav-ico" aria-hidden="true">📋</span><span class="nav-label">Registro</span></button>');
     nav.querySelectorAll('button').forEach(function(b){b.onclick=function(){navegar(b.dataset.t)}})}
   var vis={fam:true,qr:tiene('exportar'),scan:tiene('entrada')||tiene('foto'),mail:tiene('correos'),usr:USER.rol==='admin',reg:tiene('log')};
   nav.querySelectorAll('button').forEach(function(b){b.style.display=vis[b.dataset.t]?'':'none'});
