@@ -730,6 +730,258 @@ function stats(){
   $('stats').textContent='Modo '+(MODO==='foto'?'FOTO':'ENTRADA')+' · Han entrado '+e.length+' de '+fams.length+' familias · '+k+' de '+tk+' niños · Fotos hechas: '+nf;
   renderList()}
 renderList();
+  /* ======== SESIONES, USUARIOS, FOTOS Y REGISTRO ======== */
+var API_BASE='PEGA-AQUI-TU-URL-QUE-ACABA-EN-/exec';
+var TOKEN=guardado('qr_tok'),USER=null,ACTIVA=null,NAV='fam';
+function tiene(p){return !!USER&&(USER.rol==='admin'||USER.perm.indexOf(p)>=0)}
+function hora(){return new Date().toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})}
+function authErr(){var e=new Error('Sesión no iniciada');e.auth=true;return e}
+
+/* --- llamadas al servidor con sesión --- */
+function llamar(fn,args,pub){
+  return fetch(API_BASE,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:fn,args:args||[],token:pub?undefined:TOKEN})})
+    .then(function(r){return r.json()}).then(function(j){
+      if(!j.ok){var e=new Error(j.error||'Error del servidor');e.auth=!!j.auth;throw e}
+      return j.data})}
+function pedirLogin(){var l=$('lgn');if(l){l.style.display='block';var u=$('lgn-u');if(u&&!u.value)u.focus()}}
+function run(fn,args){
+  if(!TOKEN){pedirLogin();return Promise.reject(authErr())}
+  return llamar(fn,args).catch(function(e){if(e.auth){TOKEN=null;guardado('qr_tok',null);pedirLogin()}throw e})}
+
+/* --- interfaz añadida (estilos, login, secciones, banner de fotos) --- */
+document.head.insertAdjacentHTML('beforeend','<style>nav{overflow-x:auto;scrollbar-width:none}nav::-webkit-scrollbar{display:none}nav button{flex:1 0 auto;padding:11px 12px;white-space:nowrap}.sinedit [data-e],.sinedit [data-d]{display:none}.lgn{position:fixed;inset:0;z-index:200;display:none;overflow:auto;padding:16px;background:rgba(10,12,40,.92)}.lgn .card{max-width:380px;margin:10vh auto 0}#fb{padding:12px;border-radius:18px;border:2px solid var(--ac);background:var(--solid);margin-bottom:8px}</style>');
+document.body.insertAdjacentHTML('beforeend','<div class="lgn" id="lgn"><div class="card"><b style="font-size:22px">Navidad 2026</b><p class="mut">Control de acceso · entra con tu usuario</p><label>Usuario</label><input id="lgn-u" autocapitalize="none" autocomplete="username"><label>Contraseña</label><input id="lgn-p" type="password" autocomplete="current-password"><div id="lgn-e" class="alert" style="display:none"></div><button class="b p big" id="lgn-ok">Entrar</button></div></div>');
+document.querySelector('.hero-t').insertAdjacentHTML('beforeend','<div class="sub" id="yo" style="margin-top:8px;font-size:13px"></div>');
+$('t-scan').insertAdjacentHTML('afterend',
+ '<section id="t-usr" class="hide"><div class="card"><b>Usuarios y permisos</b><p class="mut">El administrador tiene todos los permisos. Los cambios de permisos se aplican en la siguiente acción del usuario; los menús se actualizan cuando vuelve a entrar.</p></div><div id="usr-l"></div></section>'+
+ '<section id="t-reg" class="hide"><div class="card"><b>Registro de actividad</b><div class="row" style="margin-top:8px"><input id="reg-q" placeholder="Buscar…" style="max-width:220px"><select id="reg-s" style="padding:10px;border-radius:12px"></select><button class="b" id="reg-r">Actualizar</button><a class="b" id="reg-a" target="_blank" rel="noopener">Abrir en Hojas de cálculo</a></div><div id="reg-t"></div></div></section>');
+$('vid').insertAdjacentHTML('beforebegin',
+ '<div id="fb" class="hide"><div id="fb-n"></div><button class="b p big" id="fb-shot" style="margin-top:8px">📸 HACER FOTO</button>'+
+ '<div class="row" style="margin-top:8px"><label class="b" style="cursor:pointer">📷 Cámara nativa<input type="file" id="fb-nat" accept="image/*" capture="environment" hidden></label>'+
+ '<label class="b" style="cursor:pointer">🖼 Galería (varias)<input type="file" id="fb-gal" accept="image/*" multiple hidden></label>'+
+ '<button class="b" id="fb-re" style="display:none">Reintentar fallidas</button></div><div id="fb-q" class="mut" style="margin-top:6px"></div></div>');
+
+/* --- login --- */
+async function entrarUI(){
+  $('lgn-e').style.display='none';$('lgn-ok').disabled=true;
+  try{var r=await llamar('login',[$('lgn-u').value,$('lgn-p').value],true);
+    TOKEN=r.token;guardado('qr_tok',TOKEN);$('lgn-p').value='';$('lgn').style.display='none';iniciar()}
+  catch(e){$('lgn-e').textContent=msg(e);$('lgn-e').style.display=''}
+  $('lgn-ok').disabled=false}
+$('lgn-ok').onclick=entrarUI;
+$('lgn-p').onkeydown=function(e){if(e.key==='Enter')entrarUI()};
+
+/* --- navegación y permisos --- */
+var SECC=['fam','qr','scan','mail','usr','reg'];
+function navegar(t){
+  NAV=t;
+  document.querySelectorAll('nav button').forEach(function(x){x.classList.toggle('on',x.dataset.t===t)});
+  SECC.forEach(function(s){var e=$('t-'+s);if(e)e.classList.toggle('hide',s!==t)});
+  if(t==='qr')renderQR();if(t==='scan')stats();if(t==='mail')renderMail();if(t==='usr')cargaUsr();if(t==='reg')cargaLog();
+  if(t!=='scan')stopCam()}
+function aplicarPermisos(){
+  var nav=document.querySelector('nav');
+  if(!$('nb-usr')){
+    nav.insertAdjacentHTML('beforeend','<button data-t="usr" id="nb-usr">👤 Usuarios</button><button data-t="reg" id="nb-reg">📜 Registro</button>');
+    nav.querySelectorAll('button').forEach(function(b){b.onclick=function(){navegar(b.dataset.t)}})}
+  var vis={fam:true,qr:tiene('exportar'),scan:tiene('entrada')||tiene('foto'),mail:tiene('correos'),usr:USER.rol==='admin',reg:tiene('log')};
+  nav.querySelectorAll('button').forEach(function(b){b.style.display=vis[b.dataset.t]?'':'none'});
+  var ed=tiene('familias_editar'),c=document.querySelectorAll('#t-fam>.card');
+  c[0].style.display=c[2].style.display=ed?'':'none';
+  $('clear').parentNode.style.display=ed?'':'none';
+  document.body.classList.toggle('sinedit',!ed);
+  $('expCsv').style.display=$('expJson').style.display=tiene('exportar')?'':'none';
+  $('yo').innerHTML='👤 '+esc(USER.nombre||USER.u)+(USER.rol==='admin'?' (admin)':'')+' · <a href="#" id="y-pw">Cambiar contraseña</a> · <a href="#" id="y-out">Salir</a>';
+  $('y-out').onclick=function(ev){ev.preventDefault();TOKEN=null;guardado('qr_tok',null);location.reload()};
+  $('y-pw').onclick=async function(ev){ev.preventDefault();var a=prompt('Contraseña actual:'),b=a&&prompt('Nueva contraseña (mínimo 8 caracteres):');if(!b)return;
+    try{var r=await run('cambiarClave',[a,b]);TOKEN=r.token;guardado('qr_tok',TOKEN);alert('Contraseña cambiada')}catch(e){alert(msg(e))}};
+  if(!vis[NAV])navegar('fam')}
+function ajustaModo(){
+  var e=tiene('entrada'),f=tiene('foto');
+  if(!f)MODO='entrada';else if(!e)MODO='foto';
+  $('mEnt').style.display=e?'':'none';$('mFoto').style.display=f?'':'none';pintaModo()}
+function pintaModo(){
+  $('mEnt').className='b'+(MODO==='entrada'?' p':'');$('mFoto').className='b'+(MODO==='foto'?' p':'');stats();pintaFB()}
+
+/* --- sincronización (ya no pide firmas a quien no puede) --- */
+var BASE={};
+function snap(f){var o=Object.assign({},f);delete o.checked;delete o.when;return JSON.stringify(o)}
+function basear(){BASE={};fams.forEach(function(f){BASE[f.id]=snap(f)})}
+function asegurarFirmas(){
+  if(!(tiene('exportar')||tiene('correos')))return Promise.resolve();
+  var faltan=fams.filter(function(f){return !FIRMAS[f.id]}).map(function(f){return f.id});
+  return faltan.length?run('firmas',[faltan]).then(function(o){Object.assign(FIRMAS,o)}):Promise.resolve()}
+function aplicar(st){
+  sent=st.sent||{};cuota=st.cuota||0;ENTR=st.entradas||{};FOTOS=st.fotos||{};
+  var nf=st.nfotos||{};Object.keys(nf).forEach(function(k){FCOUNT[k]=Number(nf[k])});
+  fams.forEach(function(f){f.checked=!!ENTR[f.id];if(ENTR[f.id])f.when=ENTR[f.id];else delete f.when})}
+function sincronizar(solo){
+  return Promise.all([solo?null:run('cargar'),run('estado'),run('estadoCorreo').catch(function(){return null})]).then(function(r){
+    unirCorreo(r[1],r[2]);
+    if(r[0]){try{fams=JSON.parse(r[0]);basear()}catch(e){}}
+    aplicar(r[1]);renderList();renderMail();stats()
+  }).then(function(){return asegurarFirmas().catch(function(){})})}
+
+/* --- guardado de familias por cambios (varios usuarios sin pisarse) --- */
+var guardando=false,otraVez=false;
+function guardarAhora(){clearTimeout(saveT);return run('guardar',[datosGuardar()]).then(function(){basear()})}
+function persist(){clearTimeout(saveT);saveT=setTimeout(guardarCambios,600)}
+async function guardarCambios(){
+  if(guardando){otraVez=true;return}
+  guardando=true;
+  try{
+    var ids={},cambios=[];
+    fams.forEach(function(f){ids[f.id]=1;if(BASE[f.id]!==snap(f))cambios.push({f:f,nueva:!(f.id in BASE)})});
+    var borrar=Object.keys(BASE).filter(function(id){return !ids[id]});
+    if(cambios.length+borrar.length>15){await run('guardar',[datosGuardar()]);basear()}
+    else{
+      for(var i=0;i<cambios.length;i++){var c=cambios[i],r=await run('familiaGuardar',[c.f,c.nueva]);
+        if(r.id&&r.id!==c.f.id)c.f.id=r.id;BASE[c.f.id]=snap(c.f)}
+      for(var j=0;j<borrar.length;j++){await run('familiaBorrar',[borrar[j]]);delete BASE[borrar[j]]}
+      if(cambios.length)renderList()}
+  }catch(e){if(!e.auth)alert('No se pudo guardar en el servidor: '+msg(e))}
+  guardando=false;if(otraVez){otraVez=false;guardarCambios()}}
+
+/* --- escaneo: el servidor comprueba la firma del QR --- */
+function autoCerrar(ms){var el=$('result').firstChild;setTimeout(function(){if(el&&$('result').firstChild===el)cerrarLuz()},ms||1500)}
+async function leido(code){
+  if(pasando)return;
+  var m=/^([FM]\d+)-([0-9a-f]{12})$/i.exec(clean(code));
+  if(!m){pitido(false);luz('no','QR no válido',null,'Este QR no es de este evento. Si tiene invitación, búscala por nombre.');return}
+  var id=m[1].toUpperCase(),f=byCode(id);
+  if(MODO==='foto'&&ACTIVA===id)return; // mismo QR que ya está activo: se ignora
+  if(!f){pasando=true;luz('esp','Comprobando…');
+    try{await sincronizar();f=byCode(id)}catch(e){pasando=false;luz('esp','Sin comprobar',null,'No se ha podido cargar la lista. Vuelve a escanear.');return}
+    pasando=false}
+  if(!f){pitido(false);luz('no','QR no válido',null,'Este QR no está en el sistema.');return}
+  return pasar(f,m[2].toLowerCase())}
+async function pasar(f,firma){
+  if(pasando)return;$('sres').innerHTML='';
+  if(MODO==='foto')return pasarFotoUI(f,firma);
+  pasando=true;luz('esp','Comprobando…',f);
+  try{var r=await run('pasar',[f.id,hora(),firma||'']);
+    if(r.motivo==='qr_invalido'){pitido(false);luz('no','QR no válido',null,'La firma del QR no coincide.')}
+    else{f.checked=true;f.when=r.when;ENTR[f.id]=r.when;renderList();stats();pitido(r.ok);
+      luz(r.ok?'si':'no',r.ok?'Adelante':'Ya ha pasado',f,(r.ok?'Entrada registrada a las ':'Entrada registrada: ')+r.when+(r.ok?'':'. Si ya entró, debe ir al puesto de fotos.'),r.ok)}}
+  catch(e){luz('esp','Sin comprobar',f,'No hay respuesta del servidor. Pulsa Siguiente y vuelve a escanear.')}
+  pasando=false}
+function show(f){
+  $('sres').innerHTML='<div class="card"><b>'+esc(dn(f))+'</b><div class="mut">'+f.id+' · nº '+esc(f.num||'—')+' · '+f.kids.length+' niño(s): '+esc(f.kids.join(', '))+'</div><button class="b p big" id="ci">'+(MODO==='foto'?'Activar para fotos':'Confirmar entrada')+'</button></div>';
+  $('ci').onclick=function(){pasar(f)}}
+
+/* --- fotos: la familia activa recibe todas las fotos hasta escanear otro QR --- */
+var FCOUNT={},COLA=[],FALL=[],subiendo=false,disparando=false,SEQ=0;
+function activar(f,n){ACTIVA=f.id;FCOUNT[f.id]=n;FOTOS[f.id]=FOTOS[f.id]||hora();guardado('qr_activa',f.id);stats();pintaFB()}
+async function pasarFotoUI(f,firma){
+  pasando=true;luz('esp','Comprobando…',f);
+  try{var r=await run('pasarFoto',[f.id,hora(),firma||'']);
+    if(r.ok){activar(f,r.n||0);pitido(true);
+      luz('si',r.reanuda?'Reanudada':'Pasa a la foto',f,r.reanuda?'Ya tenía '+(r.n||0)+' foto(s). Comprueba que es la misma familia.':'Haz las fotos: quedarán asociadas a esta familia.');autoCerrar()}
+    else if(r.motivo==='qr_invalido'){pitido(false);luz('no','QR no válido',null,'La firma del QR no coincide.')}
+    else if(r.motivo==='sin_entrada'){pitido(false);luz('no','No ha entrado',f,'Esta familia no ha pasado por la puerta. No puede hacerse la foto.')}
+    else{pitido(false);luz('no','Fotos ya iniciadas',f,'La sesión de fotos la inició '+(r.por||'otra persona')+' a las '+r.when+'. Solo ella o el administrador pueden reanudarla.')}}
+  catch(e){luz('esp','Sin comprobar',f,'No hay respuesta del servidor. Pulsa Siguiente y vuelve a escanear.')}
+  pasando=false}
+function pintaFB(){
+  var b=$('fb');if(!b)return;
+  b.className=MODO==='foto'?'':'hide';if(MODO!=='foto')return;
+  var f=ACTIVA&&byId(ACTIVA),pend=COLA.filter(function(x){return x.id===ACTIVA}).length;
+  $('fb-n').innerHTML=f?'<b>📸 '+esc(dn(f))+'</b> <span class="mut">nº '+esc(f.num||'—')+' · '+f.kids.length+' niño(s)</span><br><span class="mut">Fotos subidas: '+(FCOUNT[f.id]||0)+(pend?' · subiendo: '+pend:'')+'</span>':'<span class="mut">Escanea el QR de una familia para empezar a hacer fotos.</span>';
+  $('fb-shot').disabled=!f;
+  $('fb-q').innerHTML=(COLA.length?'⏳ '+COLA.length+' foto(s) por subir. No cierres la página. ':'')+(FALL.length?'⚠ '+FALL.length+' fallida(s)':'');
+  $('fb-re').style.display=FALL.length?'':'none'}
+function aBlobJpeg(src,w,h,max,q){
+  var k=Math.min(1,max/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);
+  c.getContext('2d').drawImage(src,0,0,c.width,c.height);
+  return new Promise(function(r){c.toBlob(r,'image/jpeg',q)})}
+function aB64(b){return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(String(r.result).split(',')[1])};r.onerror=rej;r.readAsDataURL(b)})}
+function encolar(blob,id){COLA.push({b:blob,id:id,ts:Date.now()*1000+(SEQ++%1000)});pintaFB();procesaCola()}
+async function procesaCola(){
+  if(subiendo)return;subiendo=true;
+  while(COLA.length){
+    var it=COLA[0];
+    try{var r=await run('subirFoto',[{id:it.id,ts:it.ts,b64:await aB64(it.b)}]);
+      COLA.shift();if(!r.dup)FCOUNT[it.id]=r.n||((FCOUNT[it.id]||0)+1)}
+    catch(e){if(e.auth){subiendo=false;return}
+      it.n=(it.n||0)+1;if(it.n>=4){COLA.shift();FALL.push(it)}else await sleep(3000*it.n)}
+    pintaFB()}
+  subiendo=false;pintaFB()}
+async function disparar(){
+  if(disparando)return;
+  if(!ACTIVA){alert('Primero escanea el QR de la familia');return}
+  var v=$('vid');if(!stream||v.readyState<2){alert('Activa la cámara');return}
+  disparando=true;var id=ACTIVA,blob=null;
+  try{
+    try{if(window.ImageCapture){var bmp=await createImageBitmap(await new ImageCapture(stream.getVideoTracks()[0]).takePhoto());blob=await aBlobJpeg(bmp,bmp.width,bmp.height,2400,.88)}}catch(e){blob=null}
+    if(!blob)blob=await aBlobJpeg(v,v.videoWidth,v.videoHeight,2400,.9);
+    encolar(blob,id);if(navigator.vibrate)navigator.vibrate(40)}
+  catch(e){alert('No se pudo hacer la foto')}
+  disparando=false}
+async function archivos(inp){
+  if(!ACTIVA){alert('Primero escanea el QR de la familia');inp.value='';return}
+  var id=ACTIVA,L=[].slice.call(inp.files);inp.value='';
+  for(var i=0;i<L.length;i++){try{var bmp=await createImageBitmap(L[i]);encolar(await aBlobJpeg(bmp,bmp.width,bmp.height,2400,.88),id)}catch(e){encolar(L[i],id)}}}
+$('fb-shot').onclick=disparar;
+$('fb-nat').onchange=function(){archivos(this)};$('fb-gal').onchange=function(){archivos(this)};
+$('fb-re').onclick=function(){FALL.forEach(function(x){x.n=0;COLA.push(x)});FALL=[];pintaFB();procesaCola()};
+window.onbeforeunload=function(e){if(COLA.length||FALL.length){e.preventDefault();e.returnValue='';return ''}};
+
+/* --- administración de usuarios --- */
+var PERMS=[['entrada','🚪 Escanear entradas (puerta)'],['foto','📸 Puesto de fotos'],['familias_editar','✏️ Altas, edición e importación de familias (ve emails y móviles)'],['correos','✉️ Enviar correos'],['exportar','▦ QR y exportaciones'],['log','📜 Ver el registro']];
+function chk(cls,val,on,txt){return '<label style="display:flex;gap:8px;align-items:center;text-transform:none;letter-spacing:0;font-size:14px"><input type="checkbox" class="'+cls+'" value="'+val+'"'+(on?' checked':'')+' style="width:auto"> '+txt+'</label>'}
+function tarjetaUsr(x){
+  var n=!x;x=x||{u:'',nombre:'',rol:'user',perm:[],activo:true};
+  return '<div class="card" data-u="'+esc(x.u)+'"><b>'+(n?'Nuevo usuario':esc(x.nombre||x.u)+' <span class="mut">@'+esc(x.u)+'</span>')+'</b>'+
+    (n?'<label>Usuario (sin espacios)</label><input class="u-u" autocapitalize="none">':'')+
+    '<label>Nombre</label><input class="u-n" value="'+esc(x.nombre)+'">'+
+    '<label>'+(n?'Contraseña inicial (mín. 8)':'Nueva contraseña (vacío = no cambiar)')+'</label><input class="u-c" autocomplete="off">'+
+    chk('u-a','1',x.rol==='admin','Administrador (todos los permisos)')+
+    PERMS.map(function(p){return chk('u-p',p[0],x.perm.indexOf(p[0])>=0,p[1])}).join('')+
+    chk('u-v','1',x.activo,'Activo')+
+    '<div class="row" style="margin-top:10px"><button class="b p u-s">Guardar</button>'+(n?'':'<button class="b u-d">Borrar</button>')+'</div><div class="mut u-m"></div></div>'}
+async function cargaUsr(){
+  var el=$('usr-l');el.innerHTML='<p class="mut">Cargando…</p>';
+  try{var L=await run('usuarios');el.innerHTML=L.map(function(x){return tarjetaUsr(x)}).join('')+tarjetaUsr(null);ligaUsr()}
+  catch(e){el.innerHTML='<p class="alert">'+esc(msg(e))+'</p>'}}
+function ligaUsr(){
+  document.querySelectorAll('#usr-l .card').forEach(function(c){
+    var m=c.querySelector('.u-m'),nuevo=!c.dataset.u;
+    c.querySelector('.u-s').onclick=async function(){
+      var o={u:nuevo?c.querySelector('.u-u').value:c.dataset.u,nombre:c.querySelector('.u-n').value,clave:c.querySelector('.u-c').value,
+        rol:c.querySelector('.u-a').checked?'admin':'user',activo:c.querySelector('.u-v').checked,
+        perm:[].map.call(c.querySelectorAll('.u-p:checked'),function(i){return i.value})};
+      m.textContent='Guardando…';
+      try{await run('guardarUsuario',[o]);await cargaUsr()}catch(e){m.textContent='⛔ '+msg(e)}};
+    var d=c.querySelector('.u-d');
+    if(d)d.onclick=async function(){if(!confirm('¿Borrar al usuario '+c.dataset.u+'?'))return;
+      try{await run('borrarUsuario',[c.dataset.u]);await cargaUsr()}catch(e){m.textContent='⛔ '+msg(e)}}})}
+
+/* --- registro de actividad --- */
+var LOGD=[];
+async function cargaLog(){
+  $('reg-t').innerHTML='<p class="mut">Cargando…</p>';
+  try{var r=await run('verLog',[500]);LOGD=r.filas;$('reg-a').href=r.url;pintaLog()}
+  catch(e){$('reg-t').innerHTML='<p class="alert">'+esc(msg(e))+'</p>'}}
+function pintaLog(){
+  var q=norm($('reg-q').value),s=$('reg-s'),sel=s.value,acc={};
+  LOGD.forEach(function(r){acc[r[2]]=1});
+  s.innerHTML='<option value="">Todas las acciones</option>'+Object.keys(acc).sort().map(function(a){return '<option'+(a===sel?' selected':'')+'>'+esc(a)+'</option>'}).join('');
+  var L=LOGD.filter(function(r){return(!sel||r[2]===sel)&&(!q||norm(r.join(' ')).indexOf(q)>-1)});
+  $('reg-t').innerHTML='<div class="mut" style="margin:8px 0">'+L.length+' de '+LOGD.length+' registros (los más recientes primero)</div><div style="overflow-x:auto"><table style="width:100%;font-size:13px;border-collapse:collapse"><tr>'+
+    ['Fecha','Usuario','Acción','Fam.','Nº','Nombre','Detalle'].map(function(h){return '<th align="left" style="padding:4px 8px 4px 0">'+h+'</th>'}).join('')+'</tr>'+
+    L.map(function(r){return '<tr style="border-top:1px solid var(--bd)">'+r.map(function(v,i){v=String(v);
+      return '<td style="padding:4px 8px 4px 0;white-space:'+(i===6?'normal':'nowrap')+'">'+(/^https?:\/\//.test(v)?'<a href="'+esc(v)+'" target="_blank" rel="noopener">ver foto</a>':esc(v))+'</td>'}).join('')+'</tr>'}).join('')+'</table></div>'}
+$('reg-q').oninput=pintaLog;$('reg-s').onchange=pintaLog;$('reg-r').onclick=cargaLog;
+
+/* --- arranque --- */
+async function iniciar(){
+  try{USER=await run('yo')}catch(e){return}
+  $('lgn').style.display='none';
+  aplicarPermisos();
+  try{await sincronizar()}catch(e){$('e-stats').textContent='Error al cargar: '+msg(e)}
+  ACTIVA=guardado('qr_activa');if(ACTIVA&&!byId(ACTIVA))ACTIVA=null;
+  ajustaModo();procesaCola()}
+if(TOKEN)iniciar();else pedirLogin();
 </script>
 </body>
 </html>
