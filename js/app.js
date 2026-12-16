@@ -803,14 +803,8 @@ function abrirModalFamilia(id) {
     APP.familias.forEach(x => { if (x.id.startsWith('M')) maxM = Math.max(maxM, parseInt(x.id.slice(1), 10) || 0); });
     document.getElementById('fam-id').value = 'M' + String(maxM + 1).padStart(3, '0');
     document.getElementById('fam-id').readOnly = false;
-    document.getElementById('fam-num').value = '';
-    document.getElementById('fam-nombre').value = '';
-    document.getElementById('fam-email').value = '';
-    document.getElementById('fam-movil').value = '';
-    document.getElementById('fam-kids').value = '';
-    document.getElementById('fam-n').value = 2;
-    document.getElementById('fam-verified').checked = true;
-    document.getElementById('fam-obs').value = '';
+    ['fam-num', 'fam-nombre', 'fam-apellidos', 'fam-email', 'fam-movil', 'fam-menor1', 'fam-menor2', 'fam-menor3', 'fam-menor4', 'fam-obs']
+      .forEach(elId => document.getElementById(elId).value = '');
   } else {
     const f = APP.familias.find(x => x.id === id);
     if (!f) return;
@@ -818,11 +812,14 @@ function abrirModalFamilia(id) {
     document.getElementById('fam-id').readOnly = true;
     document.getElementById('fam-num').value = f.num || '';
     document.getElementById('fam-nombre').value = f.nombre || '';
+    document.getElementById('fam-apellidos').value = f.apellidos || '';
     document.getElementById('fam-email').value = f.email || '';
     document.getElementById('fam-movil').value = f.movil || '';
-    document.getElementById('fam-kids').value = (f.kids || []).join(', ');
-    document.getElementById('fam-n').value = f.n || 1;
-    document.getElementById('fam-verified').checked = !!f.verified;
+    const k = f.kids || [];
+    document.getElementById('fam-menor1').value = k[0] || '';
+    document.getElementById('fam-menor2').value = k[1] || '';
+    document.getElementById('fam-menor3').value = k[2] || '';
+    document.getElementById('fam-menor4').value = k[3] || '';
     document.getElementById('fam-obs').value = f.obs || '';
   }
 
@@ -833,16 +830,18 @@ function abrirModalFamilia(id) {
 async function guardarFamiliaForm(e) {
   e.preventDefault();
   const nueva = document.getElementById('fam-is-new').value === '1';
-  const kidsRaw = document.getElementById('fam-kids').value;
+  const kids = ['fam-menor1', 'fam-menor2', 'fam-menor3', 'fam-menor4']
+    .map(elId => document.getElementById(elId).value.trim())
+    .filter(Boolean);
+
   const payload = {
     id: document.getElementById('fam-id').value.trim().toUpperCase(),
-    num: document.getElementById('fam-num').value.trim(),
+    num: document.getElementById('fam-num').value.trim().toUpperCase(),
     nombre: document.getElementById('fam-nombre').value.trim(),
+    apellidos: document.getElementById('fam-apellidos').value.trim(),
     email: document.getElementById('fam-email').value.trim(),
     movil: document.getElementById('fam-movil').value.trim(),
-    kids: kidsRaw ? kidsRaw.split(',').map(s => s.trim()).filter(Boolean) : [],
-    n: Number(document.getElementById('fam-n').value) || 1,
-    verified: document.getElementById('fam-verified').checked,
+    kids,
     obs: document.getElementById('fam-obs').value.trim()
   };
 
@@ -850,7 +849,7 @@ async function guardarFamiliaForm(e) {
     const res = await apiCall('familiaGuardar', payload, nueva);
     cerrarModal('modal-familia');
     await sincronizarTodo(false);
-    showToast(`Familia ${res.id} guardada correctamente`, 'success');
+    showToast(`Familia ${res.id} guardada (${kids.length} niños)`, 'success');
   } catch (err) {
     showToast(err.message, 'error');
   }
