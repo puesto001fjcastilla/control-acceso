@@ -859,9 +859,46 @@ async function eliminarFamilia(id) {
   }
 }
 
+/* =====================================================================
+ * IMPORTADOR CSV / JSON CON PARSER RFC-4180 Y MAPEO INTERACTIVO
+ * ===================================================================== */
+const IMPORT_STATE = {
+  rawText: '',
+  isJson: false,
+  headers: [],
+  rows: [],
+  mapping: [],
+  mappedRecords: []
+};
+
+const CAMPOS_DESTINO_IMPORT = [
+  { value: '', label: '— Ignorar columna —' },
+  { value: 'id', label: 'Código ID (ej. F001)' },
+  { value: 'num', label: 'Nº Colegiado' },
+  { value: 'nombre', label: 'Nombre Colegiado / Familia *' },
+  { value: 'apellidos', label: 'Apellidos (se une a Nombre)' },
+  { value: 'email', label: 'Email' },
+  { value: 'movil', label: 'Teléfono Móvil' },
+  { value: 'kids', label: 'Niños asistentes' },
+  { value: 'n', label: 'Nº Adultos / Pases' },
+  { value: 'verified', label: 'Verificado (Sí/No)' },
+  { value: 'obs', label: 'Observaciones / Notas' }
+];
+
 function abrirModalImportar() {
+  IMPORT_STATE.rawText = '';
+  IMPORT_STATE.isJson = false;
+  IMPORT_STATE.headers = [];
+  IMPORT_STATE.rows = [];
+  IMPORT_STATE.mapping = [];
+  IMPORT_STATE.mappedRecords = [];
+
+  document.getElementById('import-file-input').value = '';
   document.getElementById('import-json-text').value = '';
+  document.getElementById('import-mapper-box').classList.add('hidden');
+  document.getElementById('import-preview-box').classList.add('hidden');
   document.getElementById('modal-importar').classList.remove('hidden');
+  refreshIcons();
 }
 
 function leerArchivoImportacion(e) {
@@ -869,43 +906,255 @@ function leerArchivoImportacion(e) {
   if (!file) return;
   const reader = new FileReader();
   reader.onload = (ev) => {
-    const txt = ev.target.result;
-    if (file.name.endsWith('.json')) {
-      document.getElementById('import-json-text').value = txt;
-    } else {
-      const lines = txt.split(/\r?\n/).filter(Boolean);
-      const arr = lines.slice(1).map((line, i) => {
-        const cols = line.split(/[;,]/).map(c => c.trim().replace(/^"|"$/g, ''));
-        return {
-          id: cols[0] || 'F' + String(i + 1).padStart(3, '0'),
-          num: cols[1] || '',
-          nombre: cols[2] || 'Sin nombre',
-          email: cols[3] || '',
-          movil: cols[4] || '',
-          kids: cols[5] ? cols[5].split('|').map(s => s.trim()) : [],
-          n: Number(cols[6]) || 2,
-          verified: true,
-          obs: cols[7] || ''
-        };
-      });
-      document.getElementById('import-json-text').value = JSON.stringify(arr, null, 2);
-    }
+    IMPORT_STATE.rawText = String(ev.target.result || '').replace(/^\uFEFF/, '');
+    document.getElementById('import-json-text').value = IMPORT_STATE.rawText;
+    reprocesarImportacionRaw();
   };
-  reader.readAsText(file);
+  reader.readAsText(file, 'UTF-8');
+}
+
+function onManualTextImportInput() {
+  IMPORT_STATE.rawText = document.getElementById('import-json-text').value;
+  reprocesarImportacionRaw();
+}
+
+function detectarDelimitadorCSV(texto) {
+  const firstLines = texto.split(/\r?\n/).slice(0, 5).join('\n');
+  const candidatos = [';', ',', '\t'];
+  let mejor = ';', maxCols = 0;
+  candidatos.forEach(sep => {
+    const cols = parsearCSV(firstLines, sep)[0]?.length || 0;
+    if (cols > maxCols) { maxCols = cols; mejor = sep; }
+  });
+  return mejor;
+}
+
+function parsearCSV(texto, sep) {
+  const filas = [];
+  let fila = [], campo = '', enComillas = false;
+
+  for (let i = 0; i < texto.length; i++) {
+    const c = texto[i];
+    const sig = texto[i + 1];
+
+    if (enComillas) {
+      if (c === '"' && sig === '"') { campo += '"'; i++; }
+      else if (c === '"') { enComillas = false; }
+      else { campo += c; }
+    } else {
+      if (c === '"') { enComillas = true; }
+      else if (c === sep) { fila.push(campo.trim()); campo = ''; }
+      else if (c === '\r' && sig === '\n') { fila.push(campo.trim()); filas.push(fila); fila = []; campo = ''; i++; }
+      else if (c === '\n' || c === '\r') { fila.push(campo.trim()); filas.push(fila); fila = []; campo = ''; }
+      else { campo += c; }
+    }
+  }
+  if (campo.length > 0 || fila.length > 0) {
+    fila.push(campo.trim());
+    filas.push(fila);
+  }
+  return filas.filter(r => r.some(cell => cell !== ''));
+}
+
+function adivinarCampoPorCabecera(header) {
+  const h = String(header || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+  if (!h) return '';
+  if (/^(id|codigo|cod|ref)$/.test(h)) return 'id';
+  if (/(colegiado|num|numero|nº|matricula)/.test(h)) return 'num';
+  if (/(apellido)/.test(h)) return 'apellidos';
+  if (/(nombre|colegiada|titular|familia|padre|madre)/.test(h)) return 'nombre';
+  if (/(email|correo|mail)/.test(h)) return 'email';
+  if (/(movil|telefono|tfno|tel|celular|whatsapp)/.test(h)) return 'movil';
+  if (/(nino|niña|hijo|hija|menor|peque|infantil|kid)/.test(h)) return 'kids';
+  if (/(adulto|acompanante|pase|entrada|asistente|persona)/.test(h)) return 'n';
+  if (/(verif|confirm|estado|ok)/.test(h)) return 'verified';
+  if (/(obs|nota|comentario|alergia|carrito)/.test(h)) return 'obs';
+  return '';
+}
+
+function reprocesarImportacionRaw() {
+  const raw = (IMPORT_STATE.rawText || '').trim();
+  if (!raw) {
+    document.getElementById('import-mapper-box').classList.add('hidden');
+    document.getElementById('import-preview-box').classList.add('hidden');
+    return;
+  }
+
+  if (raw.startsWith('[') || raw.startsWith('{')) {
+    try {
+      const parsed = JSON.parse(raw);
+      const arr = Array.isArray(parsed) ? parsed : [parsed];
+      IMPORT_STATE.isJson = true;
+      IMPORT_STATE.mappedRecords = arr;
+      document.getElementById('import-mapper-box').classList.add('hidden');
+      renderPreviewImportacion();
+      return;
+    } catch (e) {}
+  }
+
+  IMPORT_STATE.isJson = false;
+  const selSep = document.getElementById('import-delimiter').value;
+  const sep = selSep === 'auto' ? detectarDelimitadorCSV(raw) : (selSep === '\\t' ? '\t' : selSep);
+  const hasHeader = document.getElementById('import-has-header').checked;
+
+  const matrix = parsearCSV(raw, sep);
+  if (matrix.length === 0) return;
+
+  const maxCols = Math.max(...matrix.map(r => r.length));
+  if (hasHeader) {
+    IMPORT_STATE.headers = Array.from({ length: maxCols }, (_, i) => matrix[0][i] || `Columna ${i + 1}`);
+    IMPORT_STATE.rows = matrix.slice(1);
+  } else {
+    IMPORT_STATE.headers = Array.from({ length: maxCols }, (_, i) => `Columna ${i + 1}`);
+    IMPORT_STATE.rows = matrix;
+  }
+
+  IMPORT_STATE.mapping = IMPORT_STATE.headers.map(h => adivinarCampoPorCabecera(h));
+
+  renderControlesMapeo();
+  construirRegistrosMapeados();
+  renderPreviewImportacion();
+}
+
+function renderControlesMapeo() {
+  const box = document.getElementById('import-mapper-box');
+  const grid = document.getElementById('import-mapping-grid');
+  document.getElementById('import-rows-count').textContent = IMPORT_STATE.rows.length;
+
+  grid.innerHTML = IMPORT_STATE.headers.map((h, idx) => {
+    const sample = IMPORT_STATE.rows[0]?.[idx] || '';
+    const currentVal = IMPORT_STATE.mapping[idx] || '';
+    const optionsHtml = CAMPOS_DESTINO_IMPORT.map(op =>
+      `<option value="${op.value}" ${op.value === currentVal ? 'selected' : ''}>${op.label}</option>`
+    ).join('');
+
+    return `
+      <div class="p-2.5 rounded-xl bg-white border ${currentVal ? 'border-codegra-400' : 'border-hielo-200'} space-y-1">
+        <div class="flex items-center justify-between gap-1">
+          <span class="text-[11px] font-extrabold text-codegra-900 truncate" title="${escapeHtml(h)}">${escapeHtml(h)}</span>
+          <span class="text-[10px] font-mono text-slate-400">Col ${idx + 1}</span>
+        </div>
+        <p class="text-[10px] text-slate-500 truncate" title="${escapeHtml(sample)}">Ej: ${sample ? escapeHtml(sample) : '<em>vacío</em>'}</p>
+        <select onchange="cambiarMapeoColumna(${idx}, this.value)"
+          class="w-full mt-1 px-2 py-1.5 rounded-lg bg-hielo-50 border border-hielo-200 text-xs font-bold text-codegra-800 focus:outline-none focus:border-codegra-700">
+          ${optionsHtml}
+        </select>
+      </div>`;
+  }).join('');
+
+  box.classList.remove('hidden');
+  refreshIcons();
+}
+
+function cambiarMapeoColumna(colIdx, targetField) {
+  IMPORT_STATE.mapping[colIdx] = targetField;
+  renderControlesMapeo();
+  construirRegistrosMapeados();
+  renderPreviewImportacion();
+}
+
+function construirRegistrosMapeados() {
+  const usedIds = new Set();
+
+  IMPORT_STATE.mappedRecords = IMPORT_STATE.rows.map((row, rIdx) => {
+    const obj = {
+      id: '',
+      num: '',
+      nombre: '',
+      apellidos: '',
+      email: '',
+      movil: '',
+      kids: [],
+      n: 2,
+      verified: true,
+      obs: ''
+    };
+
+    IMPORT_STATE.mapping.forEach((field, cIdx) => {
+      const val = (row[cIdx] || '').trim();
+      if (!field || !val) return;
+
+      if (field === 'kids') {
+        val.split(/[|;\/]/).map(s => s.trim()).filter(Boolean).forEach(k => obj.kids.push(k));
+      } else if (field === 'n') {
+        const parsedN = parseInt(val.replace(/\D/g, ''), 10);
+        if (!isNaN(parsedN) && parsedN > 0) obj.n = parsedN;
+      } else if (field === 'verified') {
+        obj.verified = !/^(no|false|0|pendiente)$/i.test(val);
+      } else if (field === 'obs') {
+        obj.obs = obj.obs ? `${obj.obs} · ${val}` : val;
+      } else {
+        obj[field] = val;
+      }
+    });
+
+    if (obj.apellidos) {
+      obj.nombre = `${obj.nombre} ${obj.apellidos}`.trim();
+    }
+    delete obj.apellidos;
+    if (!obj.nombre) obj.nombre = `Familia ${rIdx + 1}`;
+
+    let cleanId = String(obj.id || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (!/^[FM]\d+$/.test(cleanId)) {
+      const digits = cleanId.replace(/\D/g, '');
+      cleanId = 'F' + (digits ? digits.padStart(3, '0') : String(rIdx + 1).padStart(3, '0'));
+    }
+    while (usedIds.has(cleanId)) {
+      const numPart = parseInt(cleanId.slice(1), 10) + 1;
+      cleanId = cleanId.charAt(0) + String(numPart).padStart(3, '0');
+    }
+    usedIds.add(cleanId);
+    obj.id = cleanId;
+
+    return obj;
+  });
+
+  document.getElementById('import-json-text').value = JSON.stringify(IMPORT_STATE.mappedRecords, null, 2);
+}
+
+function renderPreviewImportacion() {
+  const box = document.getElementById('import-preview-box');
+  const tbody = document.getElementById('import-preview-body');
+  const sample = IMPORT_STATE.mappedRecords.slice(0, 5);
+
+  if (sample.length === 0) {
+    box.classList.add('hidden');
+    return;
+  }
+
+  tbody.innerHTML = sample.map(f => `
+    <tr>
+      <td class="py-2 px-3 font-mono font-bold text-codegra-800">${escapeHtml(f.id)}</td>
+      <td class="py-2 px-3 font-mono text-slate-600">${escapeHtml(f.num || '—')}</td>
+      <td class="py-2 px-3 font-bold text-codegra-900">${escapeHtml(f.nombre)}</td>
+      <td class="py-2 px-3 text-elfo-700 font-semibold">${f.kids?.length ? escapeHtml(f.kids.join(', ')) : '—'}</td>
+      <td class="py-2 px-3 text-center">${f.n || 1}</td>
+      <td class="py-2 px-3 text-slate-500">${escapeHtml([f.email, f.movil].filter(Boolean).join(' · ') || '—')}</td>
+    </tr>`).join('');
+
+  box.classList.remove('hidden');
 }
 
 async function ejecutarImportacion() {
-  const raw = document.getElementById('import-json-text').value.trim();
-  if (!raw) return;
+  const registros = IMPORT_STATE.mappedRecords;
+  if (!Array.isArray(registros) || registros.length === 0) {
+    return showToast('Carga primero un archivo CSV o JSON válido', 'warning');
+  }
+
+  const btn = document.getElementById('btn-ejecutar-import');
+  btn.disabled = true;
+  btn.textContent = 'Importando...';
+
   try {
-    const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed)) throw new Error('Debe ser un array JSON');
-    await apiCall('guardar', JSON.stringify(parsed));
+    await apiCall('guardar', JSON.stringify(registros));
     cerrarModal('modal-importar');
     await sincronizarTodo(false);
-    showToast(`${parsed.length} familias importadas con éxito`, 'success');
+    showToast(`${registros.length} familias importadas y mapeadas con éxito`, 'success');
   } catch (e) {
     showToast('Error al importar: ' + e.message, 'error');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Importar Familias';
   }
 }
 
