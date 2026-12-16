@@ -1,0 +1,133 @@
+/* =====================================================================
+ * CLIENTE API PARA GOOGLE APPS SCRIPT (doPost) Y SIMULADOR MODO DEMO
+ * ===================================================================== */
+async function apiCall(fn, ...args) {
+  if (APP.demoMode) return mockApiCall(fn, ...args);
+
+  if (!APP.apiUrl || !APP.apiUrl.startsWith('http')) {
+    throw new Error('No hay URL de servidor configurada.');
+  }
+
+  let res;
+  try {
+    res = await fetch(APP.apiUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ fn, token: APP.token, args })
+    });
+  } catch (netErr) {
+    throw new Error('Error de red al conectar con Google Apps Script.');
+  }
+
+  const rawText = await res.text();
+  let json;
+  try {
+    json = JSON.parse(rawText);
+  } catch (parseErr) {
+    throw new Error('Google devolvió HTML en lugar de JSON. Verifica el despliegue.');
+  }
+
+  if (!json.ok) {
+    if (json.auth) {
+      cerrarSesion();
+      throw new Error(json.error || 'Sesión caducada');
+    }
+    throw new Error(json.error || 'Error en el servidor');
+  }
+  return json.data;
+}
+
+async function mockApiCall(fn, ...args) {
+  await new Promise(r => setTimeout(r, 140));
+  const db = APP.demoDB;
+  switch (fn) {
+    case 'yo': return APP.user;
+    case 'cargar': return JSON.stringify(db.familias);
+    case 'estado': return { sent: db.sent, cuota: 1480, entradas: db.entradas, fotos: db.fotos, nfotos: db.nfotos };
+    case 'pasar': {
+      const [id, hora] = args;
+      const fam = db.familias.find(f => f.id === id);
+      if (!fam) throw new Error('Código no válido');
+      if (db.entradas[id]) return { ok: false, when: db.entradas[id] };
+      db.entradas[id] = hora || horaActual();
+      db.log.unshift([new Date().toLocaleString('es-ES'), APP.user.u, 'entrada', id, fam.num, fam.nombre, 'Demo']);
+      return { ok: true, when: db.entradas[id] };
+    }
+    case 'entrada': {
+      const [id, marcada, hora] = args;
+      if (marcada) db.entradas[id] = hora || horaActual();
+      else delete db.entradas[id];
+      return true;
+    }
+    case 'pasarFoto': {
+      const [id, hora] = args;
+      if (!db.entradas[id]) return { ok: false, motivo: 'sin_entrada' };
+      if (db.fotos[id]) return { ok: true, reanuda: true, when: db.fotos[id], n: db.nfotos[id] || 0 };
+      db.fotos[id] = hora || horaActual();
+      db.fotou[id] = APP.user.u;
+      return { ok: true, when: db.fotos[id], n: 0 };
+    }
+    case 'subirFoto': {
+      const [{ id, b64 }] = args;
+      db.nfotos[id] = (db.nfotos[id] || 0) + 1;
+      if (!db.fotosGaleria[id]) db.fotosGaleria[id] = [];
+      db.fotosGaleria[id].push({
+        id: 'demo_' + Date.now(),
+        nombre: `${id}_foto_${db.nfotos[id]}.jpg`,
+        fecha: horaActual(),
+        dataUrl: 'data:image/jpeg;base64,' + b64
+      });
+      const fam = db.familias.find(f => f.id === id);
+      db.log.unshift([new Date().toLocaleString('es-ES'), APP.user.u, 'foto', id, fam?.num || '', fam?.nombre || '', 'Drive Demo #' + db.nfotos[id]]);
+      return { ok: true, n: db.nfotos[id] };
+    }
+    case 'fotosFamilia':
+      return db.fotosGaleria[args[0]] || [];
+    case 'familiaGuardar': {
+      const [f] = args;
+      const idx = db.familias.findIndex(x => x.id === f.id);
+      if (idx >= 0) db.familias[idx] = f; else db.familias.push(f);
+      return { id: f.id };
+    }
+    case 'familiaBorrar':
+      db.familias = db.familias.filter(x => x.id !== args[0]);
+      return true;
+    case 'guardar':
+      db.familias = JSON.parse(args[0]);
+      return true;
+    case 'firmas': {
+      const o = {};
+      args[0].forEach(id => o[id] = 'demo' + id.toLowerCase());
+      return o;
+    }
+    case 'estadoCorreo':
+      return { remitente: 'no-responder@codegra.es', nombre: 'Colegio de Enfermería de Granada', responder: 'secretaria@codegra.es', sent: db.sent, cuota: 1480, cuenta: 'secretaria@codegra.es', autorizado: true };
+    case 'guardarRemitente':
+      return { ...args[0], sent: db.sent, cuota: 1480, cuenta: 'secretaria@codegra.es', autorizado: true };
+    case 'enviarCodegra': {
+      const [o] = args;
+      const fecha = new Date().toLocaleString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+      if (!o.prueba) db.sent[o.id] = fecha;
+      db.log.unshift([new Date().toLocaleString('es-ES'), APP.user.u, o.prueba ? 'correo_prueba' : 'correo', o.id || '', '', '', o.to]);
+      return { fecha };
+    }
+    case 'verLog':
+      return { url: 'https://docs.google.com/spreadsheets', filas: db.log };
+    case 'usuarios':
+      return db.usuarios;
+    case 'guardarUsuario': {
+      const [u] = args;
+      const idx = db.usuarios.findIndex(x => x.u === u.u);
+      const pub = { u: u.u, nombre: u.nombre || u.u, rol: u.rol, perm: u.perm || [], activo: u.activo !== false };
+      if (idx >= 0) db.usuarios[idx] = pub; else db.usuarios.push(pub);
+      return pub;
+    }
+    case 'borrarUsuario':
+      db.usuarios = db.usuarios.filter(x => x.u !== args[0]);
+      return true;
+    case 'cambiarClave':
+      return { token: APP.token };
+    default:
+      return true;
+  }
+}
