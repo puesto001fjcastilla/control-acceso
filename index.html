@@ -771,41 +771,42 @@ Adjuntamos vuestra invitación oficial con código QR personal para acceder a la
             <input id="fam-id" type="text" required placeholder="M001" class="w-full px-3.5 py-2.5 rounded-xl bg-hielo-50 border-2 border-hielo-200 text-sm font-mono uppercase" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-codegra-800 mb-1">Nº Colegiado</label>
-            <input id="fam-num" type="text" placeholder="12345" class="w-full px-3.5 py-2.5 rounded-xl bg-hielo-50 border-2 border-hielo-200 text-sm font-mono" />
+            <label class="block text-xs font-bold text-codegra-800 mb-1">Nº Colegiado/a</label>
+            <input id="fam-num" type="text" placeholder="C03577" class="w-full px-3.5 py-2.5 rounded-xl bg-hielo-50 border-2 border-hielo-200 text-sm font-mono uppercase" />
           </div>
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-codegra-800 mb-1">Nombre Colegiado / Familia *</label>
-          <input id="fam-nombre" type="text" required placeholder="María García López" class="w-full px-3.5 py-2.5 rounded-xl bg-hielo-50 border-2 border-hielo-200 text-sm" />
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-bold text-codegra-800 mb-1">Email</label>
-            <input id="fam-email" type="email" placeholder="colegiado@email.com" class="w-full px-3.5 py-2.5 rounded-xl bg-hielo-50 border-2 border-hielo-200 text-sm" />
+            <label class="block text-xs font-bold text-codegra-800 mb-1">Nombre colegiada/o *</label>
+            <input id="fam-nombre" type="text" required placeholder="Maravillas" class="w-full px-3.5 py-2.5 rounded-xl bg-hielo-50 border-2 border-hielo-200 text-sm" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-codegra-800 mb-1">Teléfono Móvil</label>
-            <input id="fam-movil" type="tel" placeholder="600123456" class="w-full px-3.5 py-2.5 rounded-xl bg-hielo-50 border-2 border-hielo-200 text-sm" />
+            <label class="block text-xs font-bold text-codegra-800 mb-1">Apellidos colegiada/o *</label>
+            <input id="fam-apellidos" type="text" required placeholder="García Perez" class="w-full px-3.5 py-2.5 rounded-xl bg-hielo-50 border-2 border-hielo-200 text-sm" />
           </div>
         </div>
-        <div>
-          <label class="block text-xs font-bold text-codegra-800 mb-1">Niños asistentes (separados por coma)</label>
-          <input id="fam-kids" type="text" placeholder="Lucía (6), Mateo (3)" class="w-full px-3.5 py-2.5 rounded-xl bg-hielo-50 border-2 border-hielo-200 text-sm" />
-        </div>
-        <div class="grid grid-cols-2 gap-3 items-center">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-bold text-codegra-800 mb-1">Adultos / Pases</label>
-            <input id="fam-n" type="number" min="1" max="10" value="2" class="w-full px-3.5 py-2.5 rounded-xl bg-hielo-50 border-2 border-hielo-200 text-sm" />
+            <label class="block text-xs font-bold text-codegra-800 mb-1">Email colegiada/o</label>
+            <input id="fam-email" type="email" placeholder="colegiada@email.com" class="w-full px-3.5 py-2.5 rounded-xl bg-hielo-50 border-2 border-hielo-200 text-sm" />
           </div>
-          <label class="flex items-center gap-2.5 pt-5 cursor-pointer">
-            <input id="fam-verified" type="checkbox" checked class="w-4 h-4 rounded text-codegra-800 focus:ring-codegra-700" />
-            <span class="text-xs font-bold text-codegra-800">Colegiado verificado</span>
-          </label>
+          <div>
+            <label class="block text-xs font-bold text-codegra-800 mb-1">Móvil</label>
+            <input id="fam-movil" type="tel" placeholder="675100658" class="w-full px-3.5 py-2.5 rounded-xl bg-hielo-50 border-2 border-hielo-200 text-sm" />
+          </div>
+        </div>
+        <div class="space-y-2">
+          <label class="block text-xs font-bold text-codegra-800">Menores inscritos (dejar vacío los que no apliquen)</label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <input id="fam-menor1" type="text" placeholder="Nombre menor 1" class="w-full px-3 py-2 rounded-xl bg-hielo-50 border-2 border-hielo-200 text-xs" />
+            <input id="fam-menor2" type="text" placeholder="Nombre menor 2" class="w-full px-3 py-2 rounded-xl bg-hielo-50 border-2 border-hielo-200 text-xs" />
+            <input id="fam-menor3" type="text" placeholder="Nombre menor 3" class="w-full px-3 py-2 rounded-xl bg-hielo-50 border-2 border-hielo-200 text-xs" />
+            <input id="fam-menor4" type="text" placeholder="Nombre menor 4" class="w-full px-3 py-2 rounded-xl bg-hielo-50 border-2 border-hielo-200 text-xs" />
+          </div>
         </div>
         <div>
           <label class="block text-xs font-bold text-codegra-800 mb-1">Observaciones</label>
-          <textarea id="fam-obs" rows="2" placeholder="Alergias, carrito bebé..." class="w-full px-3.5 py-2.5 rounded-xl bg-hielo-50 border-2 border-hielo-200 text-sm"></textarea>
+          <textarea id="fam-obs" rows="2" placeholder="Alergias, adultos adicionales, observaciones..." class="w-full px-3.5 py-2.5 rounded-xl bg-hielo-50 border-2 border-hielo-200 text-sm"></textarea>
         </div>
         <div class="flex gap-2.5 pt-2">
           <button type="button" onclick="cerrarModal('modal-familia')" class="flex-1 py-3 rounded-xl bg-hielo-100 text-codegra-800 text-xs font-bold cursor-pointer">Cancelar</button>
