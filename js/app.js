@@ -339,8 +339,11 @@ async function sincronizarTodo(notificar = false) {
   }
 }
 
+/* ---------- KPIs Derivados en Tiempo Real ---------- */
 function actualizarKPIs() {
   const total = APP.familias.length;
+  const totalNinosInscritos = APP.familias.reduce((acc, f) => acc + (Array.isArray(f.kids) ? f.kids.length : 0), 0);
+
   const dentroIds = Object.keys(APP.estado.entradas || {});
   const dentro = dentroIds.length;
   let ninosDentro = 0;
@@ -352,7 +355,7 @@ function actualizarKPIs() {
 
   ['kpi-dentro', 'mob-kpi-dentro'].forEach(i => document.getElementById(i).textContent = dentro);
   ['kpi-total', 'mob-kpi-total'].forEach(i => document.getElementById(i).textContent = total);
-  ['kpi-ninos', 'mob-kpi-ninos'].forEach(i => document.getElementById(i).textContent = ninosDentro);
+  ['kpi-ninos', 'mob-kpi-ninos'].forEach(i => document.getElementById(i).textContent = `${ninosDentro}/${totalNinosInscritos}`);
   ['kpi-fotos', 'mob-kpi-fotos'].forEach(i => document.getElementById(i).textContent = totalFotos);
 }
 
