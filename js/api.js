@@ -130,4 +130,15 @@ async function mockApiCall(fn, ...args) {
     default:
       return true;
   }
+  case 'vaciarCenso': {
+      db.familias = [];
+      db.entradas = {};
+      db.fotos = {};
+      db.fotou = {};
+      db.nfotos = {};
+      db.fotosGaleria = {};
+      db.sent = {};
+      db.log.unshift([new Date().toLocaleString('es-ES'), APP.user.u, 'vaciar_censo', '', '', '', 'Demo reiniciado a 0']);
+      return true;
+    }
 }
