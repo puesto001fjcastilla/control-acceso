@@ -864,6 +864,40 @@ async function eliminarFamilia(id) {
   }
 }
 
+function abrirModalVaciarCenso() {
+  if (!esAdmin()) return showToast('Solo el administrador puede vaciar el censo', 'error');
+  document.getElementById('vaciar-count-label').textContent = APP.familias.length;
+  document.getElementById('vaciar-censo-pass').value = '';
+  document.getElementById('modal-vaciar-censo').classList.remove('hidden');
+  refreshIcons();
+}
+
+async function ejecutarVaciarCenso(e) {
+  e.preventDefault();
+  if (!esAdmin()) return;
+
+  const clave = document.getElementById('vaciar-censo-pass').value;
+  if (!clave) return;
+
+  const btn = document.getElementById('btn-confirm-vaciar');
+  btn.disabled = true;
+  btn.textContent = 'Vaciando censo...';
+
+  try {
+    await apiCall('vaciarCenso', clave);
+    APP.firmasCache = {};
+    APP.fotosPorFamiliaCache = {};
+    cerrarModal('modal-vaciar-censo');
+    await sincronizarTodo(false);
+    showToast('Censo de familias vaciado correctamente (0 registros)', 'success');
+  } catch (err) {
+    showToast(err.message, 'error');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Eliminar Todo (Dejar a 0)';
+  }
+}
+
 /* =====================================================================
  * IMPORTADOR CSV / JSON CON PARSER RFC-4180 Y MAPEO INTERACTIVO
  * ===================================================================== */
