@@ -59,7 +59,6 @@
 
     <div class="w-full max-w-md z-10">
       <div class="text-center mb-6">
-        <!-- Logotipos oficiales reales facilitados -->
         <div class="inline-flex items-center justify-center gap-4 mb-4 bg-white/95 backdrop-blur-md px-5 py-3 rounded-2xl border-2 border-white shadow-soft">
           <img src="./assets/logo-codegra.png" alt="Codegra" class="h-11 sm:h-12 w-auto object-contain" />
           <span class="h-9 w-px bg-hielo-200"></span>
@@ -902,22 +901,89 @@ Adjuntamos vuestra invitación oficial con código QR personal para acceder a la
     </div>
   </div>
 
-  <div id="modal-importar" class="hidden fixed inset-0 z-50 bg-codegra-900/60 backdrop-blur-xs flex items-end md:items-center justify-center p-0 md:p-4">
-    <div class="bg-white w-full md:max-w-lg rounded-t-3xl md:rounded-3xl shadow-float overflow-hidden animate-sheet">
-      <div class="px-6 py-4 border-b border-hielo-200 flex items-center justify-between bg-hielo-50">
-        <h3 class="font-festive text-lg font-bold text-codegra-800">Importar Censo de Familias</h3>
+  <!-- MODAL IMPORTAR JSON / CSV CON MAPEO VISUAL DE COLUMNAS -->
+  <div id="modal-importar" class="hidden fixed inset-0 z-50 bg-codegra-900/65 backdrop-blur-xs flex items-end md:items-center justify-center p-0 md:p-4">
+    <div class="bg-white w-full md:max-w-3xl rounded-t-3xl md:rounded-3xl shadow-float overflow-hidden animate-sheet max-h-[92vh] flex flex-col">
+      <div class="px-6 py-4 border-b border-hielo-200 flex items-center justify-between bg-hielo-50 shrink-0">
+        <div>
+          <h3 class="font-festive text-lg font-bold text-codegra-800">Importar Censo de Familias (CSV / JSON)</h3>
+          <p class="text-[11px] text-slate-500">Asigna cada columna de tu archivo al campo correspondiente antes de guardar</p>
+        </div>
         <button onclick="cerrarModal('modal-importar')" class="p-1.5 rounded-xl text-slate-400 hover:bg-hielo-200 cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
-      <div class="p-6 space-y-4">
-        <p class="text-xs text-slate-600 leading-relaxed">
-          Pega el JSON de familias o selecciona un archivo <code class="font-mono bg-hielo-100 px-1 rounded">.json</code> / <code class="font-mono bg-hielo-100 px-1 rounded">.csv</code>. Esta acción reemplaza el listado completo en <code class="font-mono">PropertiesService</code>.
-        </p>
-        <input type="file" accept=".json,.csv" onchange="leerArchivoImportacion(event)" class="block w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-codegra-50 file:text-codegra-800 hover:file:bg-codegra-100" />
-        <textarea id="import-json-text" rows="5" placeholder='[{"id":"F001","num":"12345","nombre":"Familia López","email":"...","kids":["Leo (5)"],"n":2,"verified":true}]'
-          class="w-full p-3 rounded-xl bg-hielo-50 border-2 border-hielo-200 text-xs font-mono"></textarea>
-        <div class="flex gap-2.5">
-          <button onclick="cerrarModal('modal-importar')" class="flex-1 py-3 rounded-xl bg-hielo-100 text-codegra-800 text-xs font-bold cursor-pointer">Cancelar</button>
-          <button onclick="ejecutarImportacion()" class="flex-1 py-3 rounded-xl bg-navidad-600 text-white text-xs font-bold cursor-pointer">Reemplazar Base de Datos</button>
+
+      <div class="p-6 space-y-4 overflow-y-auto">
+        <!-- Paso 1: Selección de archivo o pegado -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+          <div>
+            <label class="block text-xs font-bold text-codegra-800 mb-1">1. Selecciona archivo (.csv o .json)</label>
+            <input id="import-file-input" type="file" accept=".json,.csv,.txt" onchange="leerArchivoImportacion(event)"
+              class="block w-full text-xs text-slate-500 file:mr-3 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-codegra-800 file:text-white hover:file:bg-codegra-900 cursor-pointer" />
+          </div>
+          <div class="flex items-center gap-4 pt-4 sm:pt-5">
+            <label class="flex items-center gap-2 text-xs font-bold text-codegra-800 cursor-pointer">
+              <input id="import-has-header" type="checkbox" checked onchange="reprocesarImportacionRaw()" class="w-4 h-4 rounded text-codegra-800" />
+              <span>La 1ª fila son cabeceras</span>
+            </label>
+            <select id="import-delimiter" onchange="reprocesarImportacionRaw()" class="px-2.5 py-1.5 rounded-xl bg-hielo-50 border border-hielo-200 text-xs font-bold text-codegra-800">
+              <option value="auto">Separador: Auto</option>
+              <option value=";">Punto y coma (;)</option>
+              <option value=",">Coma (,)</option>
+              <option value="\t">Tabulador</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Paso 2: Panel de Mapeo de Columnas -->
+        <div id="import-mapper-box" class="hidden space-y-3 p-4 rounded-2xl bg-hielo-50 border-2 border-hielo-200">
+          <div class="flex items-center justify-between">
+            <h4 class="text-xs font-extrabold uppercase tracking-wider text-codegra-800 flex items-center gap-1.5">
+              <i data-lucide="columns-3" class="w-4 h-4 text-navidad-600"></i>
+              <span>2. Mapeo de Columnas (<span id="import-rows-count">0</span> filas detectadas)</span>
+            </h4>
+            <span class="text-[11px] text-slate-500">Puedes asignar varias columnas a "Niños"</span>
+          </div>
+
+          <div id="import-mapping-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-56 overflow-y-auto pr-1"></div>
+        </div>
+
+        <!-- Paso 3: Vista previa de los datos ya mapeados -->
+        <div id="import-preview-box" class="hidden space-y-2">
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-elfo-700">
+            3. Vista previa del resultado (primeras 5 familias)
+          </h4>
+          <div class="overflow-x-auto rounded-2xl border border-hielo-200">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead class="bg-hielo-100 text-[10px] font-extrabold uppercase text-codegra-800">
+                <tr>
+                  <th class="py-2 px-3">ID</th>
+                  <th class="py-2 px-3">Nº Col.</th>
+                  <th class="py-2 px-3">Nombre</th>
+                  <th class="py-2 px-3">Niños</th>
+                  <th class="py-2 px-3">Adultos</th>
+                  <th class="py-2 px-3">Email / Móvil</th>
+                </tr>
+              </thead>
+              <tbody id="import-preview-body" class="divide-y divide-hielo-100 bg-white"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Área de texto / JSON resultante -->
+        <details id="import-raw-details" class="text-xs">
+          <summary class="cursor-pointer font-bold text-codegra-700 hover:text-codegra-900 select-none">
+            Ver o pegar JSON / CSV en bruto
+          </summary>
+          <textarea id="import-json-text" rows="4" oninput="onManualTextImportInput()"
+            placeholder='Pega aquí el contenido de tu CSV o un array JSON [{"id":"F001",...}]'
+            class="mt-2 w-full p-3 rounded-xl bg-hielo-50 border-2 border-hielo-200 text-xs font-mono"></textarea>
+        </details>
+
+        <div class="flex gap-2.5 pt-2 shrink-0">
+          <button type="button" onclick="cerrarModal('modal-importar')" class="flex-1 py-3 rounded-xl bg-hielo-100 text-codegra-800 text-xs font-bold cursor-pointer">Cancelar</button>
+          <button id="btn-ejecutar-import" type="button" onclick="ejecutarImportacion()" class="flex-1 py-3 rounded-xl bg-navidad-600 hover:bg-navidad-700 text-white text-xs font-bold shadow-sm cursor-pointer">
+            Importar Familias
+          </button>
         </div>
       </div>
     </div>
