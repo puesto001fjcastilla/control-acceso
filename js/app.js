@@ -915,17 +915,108 @@ const IMPORT_STATE = {
 
 const CAMPOS_DESTINO_IMPORT = [
   { value: '', label: '— Ignorar columna —' },
-  { value: 'id', label: 'Código ID (ej. F001)' },
-  { value: 'num', label: 'Nº Colegiado' },
-  { value: 'nombre', label: 'Nombre Colegiado / Familia *' },
-  { value: 'apellidos', label: 'Apellidos (se une a Nombre)' },
-  { value: 'email', label: 'Email' },
-  { value: 'movil', label: 'Teléfono Móvil' },
-  { value: 'kids', label: 'Niños asistentes' },
-  { value: 'n', label: 'Nº Adultos / Pases' },
-  { value: 'verified', label: 'Verificado (Sí/No)' },
-  { value: 'obs', label: 'Observaciones / Notas' }
+  { value: 'num', label: 'Nº Colegiado/a' },
+  { value: 'movil', label: 'Móvil' },
+  { value: 'nombre', label: 'Nombre colegiada/o *' },
+  { value: 'apellidos', label: 'Apellidos colegiada/o' },
+  { value: 'email', label: 'Email colegiada/o' },
+  { value: 'menor1', label: 'Nombre menor 1' },
+  { value: 'menor2', label: 'Nombre menor 2' },
+  { value: 'menor3', label: 'Nombre menor 3' },
+  { value: 'menor4', label: 'Nombre menor 4' },
+  { value: 'kids', label: 'Otro menor (añadir a lista)' },
+  { value: 'obs', label: 'Observaciones' }
 ];
+
+function adivinarCampoPorCabecera(header) {
+  const h = String(header || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+  if (!h) return '';
+  if (/menor\s*1/.test(h)) return 'menor1';
+  if (/menor\s*2/.test(h)) return 'menor2';
+  if (/menor\s*3/.test(h)) return 'menor3';
+  if (/menor\s*4/.test(h)) return 'menor4';
+  if (/(nino|niña|hijo|hija|menor|peque|infantil|kid)/.test(h)) return 'kids';
+  if (/^(nº|no|num|numero|colegiado|colegiada)$/.test(h)) return 'num';
+  if (/(movil|telefono|tfno|tel)/.test(h)) return 'movil';
+  if (/(apellido)/.test(h)) return 'apellidos';
+  if (/(email|correo|mail)/.test(h)) return 'email';
+  if (/(nombre)/.test(h)) return 'nombre';
+  if (/(obs|nota|comentario)/.test(h)) return 'obs';
+  return '';
+}
+
+function construirRegistrosMapeados() {
+  IMPORT_STATE.mappedRecords = IMPORT_STATE.rows.map((row, rIdx) => {
+    const obj = {
+      id: 'F' + String(rIdx + 1).padStart(3, '0'),
+      num: '',
+      movil: '',
+      nombre: '',
+      apellidos: '',
+      email: '',
+      menor1: '',
+      menor2: '',
+      menor3: '',
+      menor4: '',
+      extraKids: [],
+      obs: ''
+    };
+
+    IMPORT_STATE.mapping.forEach((field, cIdx) => {
+      const val = (row[cIdx] || '').trim();
+      if (!field || !val) return;
+      if (field === 'kids') {
+        val.split(/[|;\/]/).map(s => s.trim()).filter(Boolean).forEach(k => obj.extraKids.push(k));
+      } else if (field === 'obs') {
+        obj.obs = obj.obs ? `${obj.obs} · ${val}` : val;
+      } else {
+        obj[field] = val;
+      }
+    });
+
+    const kids = [obj.menor1, obj.menor2, obj.menor3, obj.menor4, ...obj.extraKids]
+      .map(s => String(s || '').trim())
+      .filter(Boolean);
+
+    return {
+      id: obj.id,
+      num: obj.num.toUpperCase(),
+      movil: obj.movil.replace(/\s+/g, ''),
+      nombre: obj.nombre || `Familia ${rIdx + 1}`,
+      apellidos: obj.apellidos,
+      email: obj.email,
+      kids,
+      obs: obj.obs
+    };
+  });
+
+  document.getElementById('import-json-text').value = JSON.stringify(IMPORT_STATE.mappedRecords, null, 2);
+}
+
+function renderPreviewImportacion() {
+  const box = document.getElementById('import-preview-box');
+  const tbody = document.getElementById('import-preview-body');
+  const sample = IMPORT_STATE.mappedRecords.slice(0, 5);
+
+  if (sample.length === 0) {
+    box.classList.add('hidden');
+    return;
+  }
+
+  tbody.innerHTML = sample.map(f => `
+    <tr>
+      <td class="py-2 px-3 font-mono font-bold text-codegra-800">${escapeHtml(f.id)}</td>
+      <td class="py-2 px-3 font-mono text-slate-600">${escapeHtml(f.num || '—')}</td>
+      <td class="py-2 px-3 font-bold text-codegra-900">${escapeHtml(nombreCompletoFam(f))}</td>
+      <td class="py-2 px-3 text-center">
+        <span class="px-2 py-0.5 rounded-full bg-estrella-100 text-amber-900 font-extrabold">${f.kids.length}</span>
+      </td>
+      <td class="py-2 px-3 text-elfo-700 font-semibold">${f.kids.length ? escapeHtml(f.kids.join(', ')) : '—'}</td>
+      <td class="py-2 px-3 text-slate-500">${escapeHtml([f.movil, f.email].filter(Boolean).join(' · ') || '—')}</td>
+    </tr>`).join('');
+
+  box.classList.remove('hidden');
+}
 
 function abrirModalImportar() {
   IMPORT_STATE.rawText = '';
