@@ -1,6 +1,28 @@
 /* =====================================================================
- * ESCÁNER QR, TARJETAS DE INVITACIÓN Y MARCOS NAVIDEÑOS CON LOGOS
+ * ESCÁNER QR, TARJETAS DE INVITACIÓN (ESTILO CARTEL) Y MARCOS CON LOGOS
  * ===================================================================== */
+const BRAND_ASSETS = {
+  codegra: null,
+  cajarural: null
+};
+
+function cargarImagenAsset(src) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = src;
+  });
+}
+
+async function asegurarAssetsMarca() {
+  if (!BRAND_ASSETS.codegra) BRAND_ASSETS.codegra = await cargarImagenAsset('./assets/logo-codegra.png');
+  if (!BRAND_ASSETS.cajarural) BRAND_ASSETS.cajarural = await cargarImagenAsset('./assets/logo-cajarural.png');
+}
+
+document.addEventListener('DOMContentLoaded', asegurarAssetsMarca);
+
 function parsearCodigoQR(raw) {
   const clean = String(raw || '').trim();
   const parts = clean.split(':');
@@ -58,84 +80,43 @@ async function detenerCamaras() {
   }
 }
 
-/* Dibujo vectorial de logos institucionales: Codegra + Caja Rural Granada */
-function dibujarLogosInstitucionalesEnCanvas(ctx, xCenter, yTop, scale = 1) {
-  ctx.save();
-  ctx.translate(xCenter, yTop);
-  ctx.scale(scale, scale);
+/* Estampa los 2 logotipos reales de /assets (Codegra + Caja Rural Granada) */
+function dibujarLogosRealesEnCanvas(ctx, xCenter, yTop, maxTotalWidth, maxHeight) {
+  const imgCod = BRAND_ASSETS.codegra;
+  const imgCaj = BRAND_ASSETS.cajarural;
 
-  // 1. LOGO CODEGRA
-  ctx.save();
-  ctx.translate(-235, 0);
-  ctx.fillStyle = '#8ABCE8';
-  ctx.beginPath(); ctx.arc(54, 10, 6.5, 0, Math.PI * 2); ctx.fill();
-  ctx.beginPath();
-  ctx.moveTo(36, 20);
-  ctx.bezierCurveTo(43, 15, 50, 18, 60, 22);
-  ctx.bezierCurveTo(66, 19, 71, 18, 74, 21);
-  ctx.bezierCurveTo(67, 26, 64, 33, 67, 41);
-  ctx.bezierCurveTo(60, 37, 54, 37, 47, 42);
-  ctx.bezierCurveTo(42, 45, 37, 43, 40, 36);
-  ctx.bezierCurveTo(43, 29, 41, 24, 36, 20);
-  ctx.fill();
+  if (!imgCod && !imgCaj) return;
 
-  ctx.fillStyle = '#004A99';
-  ctx.beginPath(); ctx.arc(85, 10, 6.5, 0, Math.PI * 2); ctx.fill();
-  ctx.beginPath();
-  ctx.moveTo(67, 18);
-  ctx.bezierCurveTo(73, 16, 79, 18, 86, 22);
-  ctx.bezierCurveTo(94, 19, 100, 17, 105, 20);
-  ctx.bezierCurveTo(108, 24, 102, 28, 97, 32);
-  ctx.bezierCurveTo(94, 36, 96, 42, 99, 47);
-  ctx.bezierCurveTo(101, 52, 94, 54, 89, 48);
-  ctx.bezierCurveTo(83, 43, 77, 43, 70, 48);
-  ctx.bezierCurveTo(64, 53, 59, 49, 63, 43);
-  ctx.bezierCurveTo(67, 35, 69, 27, 67, 18);
-  ctx.fill();
+  const gap = Math.round(maxTotalWidth * 0.08);
+  const slotW = (maxTotalWidth - gap) / 2;
 
-  ctx.fillStyle = '#8ABCE8';
-  ctx.font = 'bold 38px "Fredoka", sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText('codegra', 65, 72);
-  ctx.restore();
+  if (imgCod) {
+    const ratio = Math.min(slotW / imgCod.width, maxHeight / imgCod.height);
+    const w = imgCod.width * ratio;
+    const h = imgCod.height * ratio;
+    const x = xCenter - gap / 2 - w;
+    const y = yTop + (maxHeight - h) / 2;
+    ctx.drawImage(imgCod, x, y, w, h);
+  }
 
-  // Separador
   ctx.fillStyle = '#CBD5E1';
-  ctx.fillRect(-15, 12, 2, 58);
+  ctx.fillRect(xCenter - 1, yTop + maxHeight * 0.15, 2, maxHeight * 0.7);
 
-  // 2. LOGO CAJA RURAL GRANADA
-  ctx.save();
-  ctx.translate(10, 4);
-  ctx.fillStyle = '#007A4D';
-  ctx.beginPath(); ctx.moveTo(6, 24); ctx.lineTo(22, 40); ctx.lineTo(22, 49); ctx.lineTo(6, 33); ctx.closePath(); ctx.fill();
-  ctx.beginPath(); ctx.moveTo(22, 24); ctx.lineTo(34, 36); ctx.lineTo(34, 45); ctx.lineTo(22, 33); ctx.closePath(); ctx.fill();
-  ctx.beginPath(); ctx.moveTo(6, 37); ctx.lineTo(22, 53); ctx.lineTo(22, 62); ctx.lineTo(6, 46); ctx.closePath(); ctx.fill();
-
-  ctx.beginPath(); ctx.moveTo(37, 8); ctx.lineTo(48, 19); ctx.lineTo(48, 28); ctx.lineTo(37, 17); ctx.closePath(); ctx.fill();
-  ctx.beginPath(); ctx.moveTo(48, 8); ctx.lineTo(59, 19); ctx.lineTo(59, 28); ctx.lineTo(48, 17); ctx.closePath(); ctx.fill();
-  ctx.beginPath(); ctx.moveTo(37, 21); ctx.lineTo(48, 32); ctx.lineTo(48, 41); ctx.lineTo(37, 30); ctx.closePath(); ctx.fill();
-  ctx.beginPath(); ctx.moveTo(48, 21); ctx.lineTo(59, 32); ctx.lineTo(59, 41); ctx.lineTo(48, 30); ctx.closePath(); ctx.fill();
-  ctx.beginPath(); ctx.moveTo(37, 34); ctx.lineTo(48, 45); ctx.lineTo(48, 62); ctx.lineTo(43, 62); ctx.lineTo(43, 49); ctx.lineTo(37, 43); ctx.closePath(); ctx.fill();
-  ctx.beginPath(); ctx.moveTo(48, 34); ctx.lineTo(59, 43); ctx.lineTo(59, 49); ctx.lineTo(53, 55); ctx.lineTo(53, 62); ctx.lineTo(48, 62); ctx.closePath(); ctx.fill();
-
-  ctx.beginPath(); ctx.moveTo(74, 24); ctx.lineTo(62, 36); ctx.lineTo(62, 45); ctx.lineTo(74, 33); ctx.closePath(); ctx.fill();
-  ctx.beginPath(); ctx.moveTo(90, 24); ctx.lineTo(74, 40); ctx.lineTo(74, 49); ctx.lineTo(90, 33); ctx.closePath(); ctx.fill();
-  ctx.beginPath(); ctx.moveTo(90, 37); ctx.lineTo(74, 53); ctx.lineTo(74, 62); ctx.lineTo(90, 46); ctx.closePath(); ctx.fill();
-
-  ctx.textAlign = 'left';
-  ctx.font = '900 18px "Plus Jakarta Sans", sans-serif';
-  ctx.fillText('CAJA RURAL', 100, 33);
-  ctx.font = '900 16px "Plus Jakarta Sans", sans-serif';
-  ctx.fillText('GRANADA', 100, 53);
-  ctx.restore();
-
-  ctx.restore();
+  if (imgCaj) {
+    const ratio = Math.min(slotW / imgCaj.width, (maxHeight * 0.85) / imgCaj.height);
+    const w = imgCaj.width * ratio;
+    const h = imgCaj.height * ratio;
+    const x = xCenter + gap / 2;
+    const y = yTop + (maxHeight - h) / 2;
+    ctx.drawImage(imgCaj, x, y, w, h);
+  }
 }
 
-function dibujarCopoNieve(ctx, cx, cy, r) {
+/* Elementos ilustrados del cartel: copos, estrellas, acebo y bastón de caramelo */
+function dibujarCopoNieve(ctx, cx, cy, r, alpha = 0.9) {
   ctx.save();
-  ctx.strokeStyle = 'rgba(255,255,255,0.9)';
-  ctx.lineWidth = Math.max(2, r * 0.14);
+  ctx.strokeStyle = `rgba(255,255,255,${alpha})`;
+  ctx.lineWidth = Math.max(2, r * 0.13);
   ctx.lineCap = 'round';
   for (let i = 0; i < 6; i++) {
     ctx.save();
@@ -143,16 +124,101 @@ function dibujarCopoNieve(ctx, cx, cy, r) {
     ctx.rotate((i * Math.PI) / 3);
     ctx.beginPath();
     ctx.moveTo(0, 0); ctx.lineTo(0, -r);
-    ctx.moveTo(0, -r * 0.6); ctx.lineTo(-r * 0.25, -r * 0.82);
-    ctx.moveTo(0, -r * 0.6); ctx.lineTo(r * 0.25, -r * 0.82);
+    ctx.moveTo(0, -r * 0.58); ctx.lineTo(-r * 0.26, -r * 0.82);
+    ctx.moveTo(0, -r * 0.58); ctx.lineTo(r * 0.26, -r * 0.82);
     ctx.stroke();
     ctx.restore();
   }
   ctx.restore();
 }
 
-/* Composición de foto con marco navideño y logotipos */
-function componerFotoConPlantilla(file, marco, fam) {
+function dibujarEstrellaDestello(ctx, cx, cy, r, color = '#EAB308') {
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 2.2;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(cx - r, cy); ctx.lineTo(cx + r, cy);
+  ctx.moveTo(cx, cy - r); ctx.lineTo(cx, cy + r);
+  ctx.moveTo(cx - r * 0.65, cy - r * 0.65); ctx.lineTo(cx + r * 0.65, cy + r * 0.65);
+  ctx.moveTo(cx + r * 0.65, cy - r * 0.65); ctx.lineTo(cx - r * 0.65, cy + r * 0.65);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function dibujarAcebo(ctx, cx, cy, flip = 1) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.scale(flip, 1);
+
+  // Dos hojas dentadas verde bosque
+  [-0.45, 0.35].forEach((ang, idx) => {
+    ctx.save();
+    ctx.rotate(ang);
+    ctx.fillStyle = idx === 0 ? '#1E6B40' : '#2E8B57';
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.quadraticCurveTo(18, -16, 36, -6);
+    ctx.quadraticCurveTo(32, 4, 42, 10);
+    ctx.quadraticCurveTo(22, 16, 0, 0);
+    ctx.fill();
+    ctx.restore();
+  });
+
+  // Tres bayas rojas
+  ctx.fillStyle = '#C81E2B';
+  ctx.strokeStyle = '#FFFFFF';
+  ctx.lineWidth = 1.5;
+  [[0, 0], [8, 5], [3, -6]].forEach(([bx, by]) => {
+    ctx.beginPath();
+    ctx.arc(bx, by, 5.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  });
+  ctx.restore();
+}
+
+function dibujarBastonCaramelo(ctx, cx, cy) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(0.22);
+
+  // Contorno blanco pegatina
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = '#FFFFFF';
+  ctx.lineWidth = 24;
+  ctx.beginPath();
+  ctx.moveTo(0, 48);
+  ctx.lineTo(0, -14);
+  ctx.arc(16, -14, 16, Math.PI, 0, false);
+  ctx.stroke();
+
+  // Base roja
+  ctx.strokeStyle = '#C81E2B';
+  ctx.lineWidth = 16;
+  ctx.stroke();
+
+  // Rayas blancas inclinadas
+  ctx.save();
+  ctx.clip();
+  ctx.strokeStyle = '#FFFFFF';
+  ctx.lineWidth = 6;
+  for (let y = -45; y <= 60; y += 16) {
+    ctx.beginPath();
+    ctx.moveTo(-25, y);
+    ctx.lineTo(45, y - 14);
+    ctx.stroke();
+  }
+  ctx.restore();
+  ctx.restore();
+}
+
+/* =====================================================================
+ * COMPOSICIÓN DE FOTOS DEL FOTOMATÓN CON PLANTILLAS NAVIDEÑAS Y LOGOS
+ * ===================================================================== */
+async function componerFotoConPlantilla(file, marco, fam) {
+  await asegurarAssetsMarca();
+
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = (e) => {
@@ -174,7 +240,7 @@ function componerFotoConPlantilla(file, marco, fam) {
         }
 
         const pad = Math.round(Math.min(iw, ih) * 0.055);
-        const footerH = Math.round(Math.max(150, Math.min(iw, ih) * 0.21));
+        const footerH = Math.round(Math.max(165, Math.min(iw, ih) * 0.22));
         const W = iw + pad * 2;
         const H = ih + pad + footerH;
 
@@ -240,7 +306,7 @@ function componerFotoConPlantilla(file, marco, fam) {
         }
 
         const pillW = Math.min(W * 0.56, 440);
-        const pillH = Math.round(footerH * 0.25);
+        const pillH = Math.round(footerH * 0.24);
         const pillX = (W - pillW) / 2;
         const pillY = faldY - pillH * 0.55;
 
@@ -259,13 +325,13 @@ function componerFotoConPlantilla(file, marco, fam) {
 
         if (marco === 'polaroid' && fam) {
           ctx.fillStyle = '#004A99';
-          ctx.font = `bold ${Math.round(footerH * 0.13)}px "Plus Jakarta Sans", sans-serif`;
-          ctx.fillText(`${fam.nombre}${fam.num ? ' · Col. ' + fam.num : ''}`, W / 2, pillY + pillH + Math.round(footerH * 0.17));
+          ctx.font = `bold ${Math.round(footerH * 0.12)}px "Plus Jakarta Sans", sans-serif`;
+          ctx.fillText(`${fam.nombre}${fam.num ? ' · Col. ' + fam.num : ''}`, W / 2, pillY + pillH + Math.round(footerH * 0.16));
         }
 
-        const logoScale = Math.min(1.15, (W * 0.82) / 520);
-        const logoY = faldY + footerH * (marco === 'polaroid' ? 0.36 : 0.26);
-        dibujarLogosInstitucionalesEnCanvas(ctx, W / 2, logoY, logoScale);
+        const logoY = faldY + footerH * (marco === 'polaroid' ? 0.35 : 0.24);
+        const logoMaxH = footerH * (marco === 'polaroid' ? 0.52 : 0.62);
+        dibujarLogosRealesEnCanvas(ctx, W / 2, logoY, W * 0.78, logoMaxH);
 
         const dataUrl = canvas.toDataURL('image/jpeg', 0.88);
         resolve({ dataUrl, base64: dataUrl.split(',')[1] });
@@ -278,7 +344,9 @@ function componerFotoConPlantilla(file, marco, fam) {
   });
 }
 
-/* Generación de tarjeta de invitación con QR firmado */
+/* =====================================================================
+ * TARJETA DE INVITACIÓN QR DISEÑADA EN BASE AL CARTEL + LOGOS REALES
+ * ===================================================================== */
 async function obtenerFirmaFamilia(id) {
   if (APP.firmasCache[id]) return APP.firmasCache[id];
   const ids = APP.familias.map(f => f.id);
@@ -289,6 +357,8 @@ async function obtenerFirmaFamilia(id) {
 }
 
 async function generarTarjetaInvitacionBase64(fam) {
+  await asegurarAssetsMarca();
+
   const firma = await obtenerFirmaFamilia(fam.id);
   const qrPayload = `${fam.id}:${firma}`;
 
@@ -296,8 +366,8 @@ async function generarTarjetaInvitacionBase64(fam) {
   holder.innerHTML = '';
   new QRCode(holder, {
     text: qrPayload,
-    width: 300,
-    height: 300,
+    width: 270,
+    height: 270,
     colorDark: '#004A99',
     colorLight: '#ffffff',
     correctLevel: QRCode.CorrectLevel.H
@@ -306,63 +376,154 @@ async function generarTarjetaInvitacionBase64(fam) {
   await new Promise(r => setTimeout(r, 60));
   const qrCanvas = holder.querySelector('canvas');
 
+  const W = 680;
+  const H = 980;
   const card = document.createElement('canvas');
-  card.width = 640;
-  card.height = 860;
+  card.width = W;
+  card.height = H;
   const ctx = card.getContext('2d');
 
-  const bgGrad = ctx.createLinearGradient(0, 0, 0, 860);
-  bgGrad.addColorStop(0, '#DCEAF8');
-  bgGrad.addColorStop(1, '#F7FAFD');
+  // 1. Fondo celeste invernal con halo cálido como en el cartel
+  const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
+  bgGrad.addColorStop(0, '#C8DFEF');
+  bgGrad.addColorStop(0.45, '#E4F0FA');
+  bgGrad.addColorStop(1, '#F8FBFE');
   ctx.fillStyle = bgGrad;
-  ctx.fillRect(0, 0, 640, 860);
+  ctx.fillRect(0, 0, W, H);
 
+  // Círculos bokeh luminosos de fondo
+  [
+    [110, 170, 55, 0.35], [560, 210, 70, 0.30], [180, 390, 45, 0.40],
+    [520, 420, 50, 0.35], [90, 620, 60, 0.25], [590, 710, 65, 0.25]
+  ].forEach(([bx, by, br, ba]) => {
+    ctx.fillStyle = `rgba(255, 255, 255, ${ba})`;
+    ctx.beginPath(); ctx.arc(bx, by, br, 0, Math.PI * 2); ctx.fill();
+  });
+
+  // Copos de nieve y destellos dorados del cartel
+  dibujarCopoNieve(ctx, 88, 175, 26, 0.92);
+  dibujarCopoNieve(ctx, 595, 265, 24, 0.92);
+  dibujarCopoNieve(ctx, 82, 415, 18, 0.85);
+  dibujarEstrellaDestello(ctx, 415, 165, 12, '#D97706');
+  dibujarEstrellaDestello(ctx, 145, 245, 9, '#C81E2B');
+  dibujarEstrellaDestello(ctx, 580, 375, 10, '#D97706');
+
+  // Marco blanco exterior redondeado
   ctx.strokeStyle = '#FFFFFF';
-  ctx.lineWidth = 16;
-  ctx.strokeRect(8, 8, 624, 844);
+  ctx.lineWidth = 18;
+  ctx.strokeRect(9, 9, W - 18, H - 18);
 
-  dibujarLogosInstitucionalesEnCanvas(ctx, 320, 22, 0.85);
+  // 2. Cabecera blanca con los 2 logotipos reales (Codegra + Caja Rural Granada)
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
+  ctx.beginPath(); ctx.roundRect(44, 28, W - 88, 92, 24); ctx.fill();
+  dibujarLogosRealesEnCanvas(ctx, W / 2, 36, 520, 76);
 
+  // 3. RÓTULO ESTILO CARTEL: "FIESTA / Infantil / NAVIDEÑA"
+  ctx.save();
+  ctx.translate(W / 2, 255);
+
+  // Hojas de acebo laterales
+  dibujarAcebo(ctx, -235, 38, -1);
+  dibujarAcebo(ctx, 235, 38, 1);
+
+  // Pastilla inclinada "FIESTA" (con ribete de nieve blanca arriba)
+  ctx.save();
+  ctx.translate(-95, -88);
+  ctx.rotate(-0.11);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.beginPath(); ctx.roundRect(-84, -27, 168, 52, 16); ctx.fill();
+  ctx.fillStyle = '#C81E2B';
+  ctx.beginPath(); ctx.roundRect(-78, -21, 156, 40, 12); ctx.fill();
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = 'bold 27px "Fredoka", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('FIESTA', 0, 8);
+  ctx.restore();
+
+  // Gran palabra central "Infantil" (letras blancas con borde rojo grueso y sombra)
+  ctx.save();
+  ctx.rotate(-0.05);
+  ctx.font = 'bold 92px "Fredoka", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = '#8F111B';
+  ctx.lineWidth = 22;
+  ctx.strokeText('Infantil', -12, 10);
+  ctx.strokeStyle = '#C81E2B';
+  ctx.lineWidth = 18;
+  ctx.strokeText('Infantil', -12, 4);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillText('Infantil', -12, 4);
+  ctx.restore();
+
+  // Bastón de caramelo pegado a la derecha de "Infantil"
+  dibujarBastonCaramelo(ctx, 185, -32);
+
+  // Cartelón inferior rojo "NAVIDEÑA" con borde blanco
+  ctx.save();
+  ctx.translate(0, 62);
+  ctx.rotate(-0.04);
   ctx.fillStyle = '#8F111B';
-  ctx.beginPath(); ctx.roundRect(66, 114, 508, 88, 26); ctx.fill();
-
+  ctx.beginPath(); ctx.roundRect(-216, -30, 432, 68, 22); ctx.fill();
   ctx.fillStyle = '#C81E2B';
   ctx.strokeStyle = '#FFFFFF';
   ctx.lineWidth = 6;
-  ctx.beginPath(); ctx.roundRect(66, 108, 508, 88, 26); ctx.fill(); ctx.stroke();
-
+  ctx.beginPath(); ctx.roundRect(-216, -36, 432, 68, 22); ctx.fill(); ctx.stroke();
   ctx.fillStyle = '#FFFFFF';
-  ctx.font = 'bold 34px "Fredoka", sans-serif';
+  ctx.font = 'bold 48px "Fredoka", sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText('Fiesta Infantil Navideña', 320, 154);
-  ctx.font = 'bold 14px "Plus Jakarta Sans", sans-serif';
-  ctx.fillStyle = '#FEF3C7';
-  ctx.fillText('PASE DE ACCESO FAMILIAR · 2026', 320, 180);
+  ctx.fillText('NAVIDEÑA', 0, 14);
+  ctx.restore();
 
+  ctx.restore();
+
+  // 4. Tarjeta blanca central con el QR firmado y los datos del colegiado
   ctx.fillStyle = '#FFFFFF';
-  ctx.beginPath(); ctx.roundRect(60, 222, 520, 580, 32); ctx.fill();
+  ctx.shadowColor = 'rgba(16, 43, 92, 0.12)';
+  ctx.shadowBlur = 24;
+  ctx.shadowOffsetY = 8;
+  ctx.beginPath(); ctx.roundRect(54, 385, W - 108, 540, 32); ctx.fill();
+  ctx.shadowColor = 'transparent';
 
-  if (qrCanvas) ctx.drawImage(qrCanvas, 170, 250, 300, 300);
+  ctx.strokeStyle = '#C81E2B';
+  ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.roundRect(54, 385, W - 108, 540, 32); ctx.stroke();
 
+  // Badge superior del pase
   ctx.fillStyle = '#004A99';
-  ctx.font = 'bold 24px monospace';
-  ctx.fillText(`${fam.id}${fam.num ? ' · Col. ' + fam.num : ''}`, 320, 596);
+  ctx.beginPath(); ctx.roundRect(W / 2 - 150, 368, 300, 34, 99); ctx.fill();
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = 'bold 14px "Plus Jakarta Sans", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('PASE DE ACCESO FAMILIAR · 2026', W / 2, 390);
 
+  // Código QR
+  if (qrCanvas) ctx.drawImage(qrCanvas, (W - 270) / 2, 422, 270, 270);
+
+  // ID y Colegiado
+  ctx.fillStyle = '#004A99';
+  ctx.font = 'bold 25px monospace';
+  ctx.fillText(`${fam.id}${fam.num ? ' · Col. ' + fam.num : ''}`, W / 2, 732);
+
+  // Nombre del Colegiado
   ctx.fillStyle = '#091A3A';
-  ctx.font = 'bold 23px "Plus Jakarta Sans", sans-serif';
-  ctx.fillText(String(fam.nombre || '').slice(0, 34), 320, 638);
+  ctx.font = 'bold 24px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText(String(fam.nombre || '').slice(0, 36), W / 2, 772);
 
+  // Niños inscritos
   ctx.fillStyle = '#2E8B57';
-  ctx.font = 'bold 17px "Plus Jakarta Sans", sans-serif';
+  ctx.font = 'bold 18px "Plus Jakarta Sans", sans-serif';
   const kidsTxt = fam.kids?.length ? `🎄 Niños: ${fam.kids.join(', ')}` : `Pases adultos: ${fam.n || 1}`;
-  ctx.fillText(kidsTxt.slice(0, 44), 320, 676);
+  ctx.fillText(kidsTxt.slice(0, 46), W / 2, 808);
 
+  // Instrucción final
   ctx.fillStyle = '#64748B';
   ctx.font = '13px "Plus Jakarta Sans", sans-serif';
-  ctx.fillText('Presenta este código QR en la entrada y en el fotomatón', 320, 730);
+  ctx.fillText('Presenta este código QR en la entrada y en el fotomatón', W / 2, 858);
+
   ctx.fillStyle = '#C81E2B';
-  ctx.font = 'bold 13px "Plus Jakarta Sans", sans-serif';
-  ctx.fillText('¡Feliz Navidad te desea Codegra!', 320, 758);
+  ctx.font = 'bold 14px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText('¡Feliz Navidad te desean Codegra y Caja Rural Granada!', W / 2, 886);
 
   const dataUrl = card.toDataURL('image/png');
   return { dataUrl, base64: dataUrl.split(',')[1] };
