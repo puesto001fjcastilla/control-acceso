@@ -262,6 +262,11 @@ function construirNavegacion() {
     const target = items.some(i => i.id === APP.tabActual) ? APP.tabActual : items[0].id;
     cambiarTab(target);
   }
+
+  if (esAdmin()) {
+    const btnVaciar = document.getElementById('btn-vaciar-censo');
+    if (btnVaciar) btnVaciar.classList.remove('hidden');
+  }
   refreshIcons();
 }
 
