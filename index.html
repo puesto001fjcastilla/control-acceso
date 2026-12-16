@@ -1,4 +1,3 @@
-<!-- https://script.google.com/a/macros/codegra.es/s/AKfycbxnlbNB0BMoyk7VwLr6egDzqQJCBBskYN-Vu262f3RuYgoLZDLDeD8kYwiwNe2TRz0JVQ/exec -->
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -731,7 +730,7 @@ function stats(){
   renderList()}
 renderList();
   /* ======== SESIONES, USUARIOS, FOTOS Y REGISTRO ======== */
-var API_BASE='PEGA-AQUI-TU-URL-QUE-ACABA-EN-/exec';
+var API_BASE='https://script.google.com/a/macros/codegra.es/s/AKfycbxnlbNB0BMoyk7VwLr6egDzqQJCBBskYN-Vu262f3RuYgoLZDLDeD8kYwiwNe2TRz0JVQ/exec';
 var TOKEN=guardado('qr_tok'),USER=null,ACTIVA=null,NAV='fam';
 function tiene(p){return !!USER&&(USER.rol==='admin'||USER.perm.indexOf(p)>=0)}
 function hora(){return new Date().toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})}
