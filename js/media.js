@@ -1,9 +1,16 @@
 /* =====================================================================
- * ESCÁNER QR, TARJETAS DE INVITACIÓN (ESTILO CARTEL) Y MARCOS CON LOGOS
+ * ESCÁNER QR, PLANTILLAS OFICIALES DE FOTOMATÓN Y TARJETAS QR ÚNICAS
  * ===================================================================== */
 const BRAND_ASSETS = {
   codegra: null,
   cajarural: null
+};
+
+const PLANTILLAS_FOTO = {
+  belen:    { src: './assets/photoframes/belen.jpeg',                   x: 0.258, y: 0.292, w: 0.484, h: 0.495, rot: 0 },
+  bastones: { src: './assets/photoframes/bastones%20y%20bolardos.jpeg', x: 0.184, y: 0.205, w: 0.632, h: 0.605, rot: 0 },
+  acebo:    { src: './assets/photoframes/acebo%20y%20bolas.jpeg',       x: 0.192, y: 0.214, w: 0.616, h: 0.562, rot: 0 },
+  postal:   { src: './assets/photoframes/postal%20y%20recuerdo.jpeg',   x: 0.238, y: 0.268, w: 0.525, h: 0.478, rot: -0.056 }
 };
 
 function cargarImagenAsset(src) {
@@ -23,6 +30,7 @@ async function asegurarAssetsMarca() {
 
 document.addEventListener('DOMContentLoaded', asegurarAssetsMarca);
 
+/* ---------- Escáner QR con cámara ---------- */
 function parsearCodigoQR(raw) {
   const clean = String(raw || '').trim();
   const parts = clean.split(':');
@@ -80,6 +88,7 @@ async function detenerCamaras() {
   }
 }
 
+/* ---------- Elementos gráficos para la tarjeta QR ---------- */
 function dibujarLogosRealesEnCanvas(ctx, xCenter, yTop, maxTotalWidth, maxHeight) {
   const imgCod = BRAND_ASSETS.codegra;
   const imgCaj = BRAND_ASSETS.cajarural;
@@ -207,134 +216,96 @@ function dibujarBastonCaramelo(ctx, cx, cy) {
 }
 
 /* =====================================================================
- * COMPOSICIÓN DE FOTOS DEL FOTOMATÓN CON PLANTILLAS NAVIDEÑAS Y LOGOS
+ * COMPOSICIÓN DE FOTOS CON LAS 4 PLANTILLAS OFICIALES DE /photoframes
  * ===================================================================== */
-async function componerFotoConPlantilla(file, marco, fam) {
-  await asegurarAssetsMarca();
+function dibujarFotoCoverEnRect(ctx, img, dx, dy, dw, dh) {
+  const imgRatio = img.width / img.height;
+  const boxRatio = dw / dh;
+  let sx = 0, sy = 0, sw = img.width, sh = img.height;
 
-  return new Promise((resolve, reject) => {
+  if (imgRatio > boxRatio) {
+    // La foto es más ancha: recortamos los lados centrando
+    sw = img.height * boxRatio;
+    sx = (img.width - sw) / 2;
+  } else {
+    // La foto es más alta: recortamos arriba/abajo (ligeramente hacia arriba para no cortar cabezas)
+    sh = img.width / boxRatio;
+    sy = (img.height - sh) * 0.35;
+  }
+  ctx.drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh);
+}
+
+async function componerFotoConPlantilla(file, marco) {
+  const fotoUser = await new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = (e) => {
       const img = new Image();
-      img.onload = () => {
-        const maxSide = 1600;
-        let iw = img.width, ih = img.height;
-        if (iw > maxSide || ih > maxSide) {
-          if (iw > ih) { ih = Math.round((ih * maxSide) / iw); iw = maxSide; }
-          else { iw = Math.round((iw * maxSide) / ih); ih = maxSide; }
-        }
-
-        if (marco === 'ninguno') {
-          const c = document.createElement('canvas');
-          c.width = iw; c.height = ih;
-          c.getContext('2d').drawImage(img, 0, 0, iw, ih);
-          const dataUrl = c.toDataURL('image/jpeg', 0.88);
-          return resolve({ dataUrl, base64: dataUrl.split(',')[1] });
-        }
-
-        const pad = Math.round(Math.min(iw, ih) * 0.055);
-        const footerH = Math.round(Math.max(165, Math.min(iw, ih) * 0.22));
-        const W = iw + pad * 2;
-        const H = ih + pad + footerH;
-
-        const canvas = document.createElement('canvas');
-        canvas.width = W;
-        canvas.height = H;
-        const ctx = canvas.getContext('2d');
-
-        if (marco === 'bastones') {
-          ctx.fillStyle = '#FFFFFF';
-          ctx.fillRect(0, 0, W, H);
-          ctx.save();
-          ctx.fillStyle = '#C81E2B';
-          const step = Math.round(pad * 1.15);
-          for (let x = -H; x < W + H; x += step * 2) {
-            ctx.beginPath();
-            ctx.moveTo(x, 0); ctx.lineTo(x + step, 0);
-            ctx.lineTo(x + step - H, H); ctx.lineTo(x - H, H);
-            ctx.closePath(); ctx.fill();
-          }
-          ctx.restore();
-        } else if (marco === 'navidad') {
-          const g = ctx.createLinearGradient(0, 0, W, H);
-          g.addColorStop(0, '#1E6B40'); g.addColorStop(0.5, '#2E8B57'); g.addColorStop(1, '#1E6B40');
-          ctx.fillStyle = g;
-          ctx.fillRect(0, 0, W, H);
-        } else {
-          const g = ctx.createLinearGradient(0, 0, 0, H);
-          g.addColorStop(0, '#DCEAF8'); g.addColorStop(1, '#FFFFFF');
-          ctx.fillStyle = g;
-          ctx.fillRect(0, 0, W, H);
-        }
-
-        const faldY = pad + ih;
-        ctx.fillStyle = '#FFFFFF';
-        ctx.fillRect(pad * 0.45, faldY, W - pad * 0.9, footerH - pad * 0.45);
-
-        ctx.fillStyle = '#FFFFFF';
-        ctx.fillRect(pad - 6, pad - 6, iw + 12, ih + 12);
-        ctx.drawImage(img, pad, pad, iw, ih);
-
-        if (marco === 'bastones') {
-          const rBol = Math.round(pad * 0.55);
-          [[pad, pad], [W - pad, pad], [pad, faldY], [W - pad, faldY]].forEach(([bx, by]) => {
-            ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.arc(bx, by, rBol + 4, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = '#C81E2B'; ctx.beginPath(); ctx.arc(bx, by, rBol, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = '#FBBF24'; ctx.beginPath(); ctx.arc(bx, by, rBol * 0.42, 0, Math.PI * 2); ctx.fill();
-          });
-          dibujarCopoNieve(ctx, pad + 38, pad + 38, 22);
-          dibujarCopoNieve(ctx, W - pad - 38, pad + 38, 22);
-        } else if (marco === 'navidad') {
-          [
-            { x: pad + 55, r: 22, c: '#C81E2B' },
-            { x: pad + 110, r: 16, c: '#F59E0B' },
-            { x: W - pad - 55, r: 22, c: '#C81E2B' },
-            { x: W - pad - 110, r: 16, c: '#F59E0B' }
-          ].forEach(b => {
-            ctx.strokeStyle = '#FBBF24'; ctx.lineWidth = 3;
-            ctx.beginPath(); ctx.moveTo(b.x, pad); ctx.lineTo(b.x, pad + 26); ctx.stroke();
-            ctx.fillStyle = b.c; ctx.beginPath(); ctx.arc(b.x, pad + 26 + b.r, b.r, 0, Math.PI * 2); ctx.fill();
-          });
-          dibujarCopoNieve(ctx, W / 2, pad + 36, 20);
-        }
-
-        const pillW = Math.min(W * 0.56, 440);
-        const pillH = Math.round(footerH * 0.24);
-        const pillX = (W - pillW) / 2;
-        const pillY = faldY - pillH * 0.55;
-
-        ctx.fillStyle = '#8F111B';
-        ctx.beginPath(); ctx.roundRect(pillX, pillY + 4, pillW, pillH, 99); ctx.fill();
-
-        ctx.fillStyle = '#C81E2B';
-        ctx.strokeStyle = '#FFFFFF';
-        ctx.lineWidth = 4;
-        ctx.beginPath(); ctx.roundRect(pillX, pillY, pillW, pillH, 99); ctx.fill(); ctx.stroke();
-
-        ctx.fillStyle = '#FFFFFF';
-        ctx.font = `bold ${Math.round(pillH * 0.54)}px "Fredoka", sans-serif`;
-        ctx.textAlign = 'center';
-        ctx.fillText('Fiesta Infantil Navideña 2026', W / 2, pillY + pillH * 0.68);
-
-        if (marco === 'polaroid' && fam) {
-          ctx.fillStyle = '#004A99';
-          ctx.font = `bold ${Math.round(footerH * 0.12)}px "Plus Jakarta Sans", sans-serif`;
-          ctx.fillText(`${nombreCompletoFam(fam)}${fam.num ? ' · Col. ' + fam.num : ''}`, W / 2, pillY + pillH + Math.round(footerH * 0.16));
-        }
-
-        const logoY = faldY + footerH * (marco === 'polaroid' ? 0.35 : 0.24);
-        const logoMaxH = footerH * (marco === 'polaroid' ? 0.52 : 0.62);
-        dibujarLogosRealesEnCanvas(ctx, W / 2, logoY, W * 0.78, logoMaxH);
-
-        const dataUrl = canvas.toDataURL('image/jpeg', 0.88);
-        resolve({ dataUrl, base64: dataUrl.split(',')[1] });
-      };
-      img.onerror = () => reject(new Error('No se pudo leer la imagen'));
+      img.onload = () => resolve(img);
+      img.onerror = () => reject(new Error('No se pudo leer la foto'));
       img.src = e.target.result;
     };
-    reader.onerror = () => reject(new Error('Error leyendo archivo'));
+    reader.onerror = () => reject(new Error('Error leyendo el archivo'));
     reader.readAsDataURL(file);
   });
+
+  // Opción sin marco: foto limpia original redimensionada
+  if (!marco || marco === 'ninguno' || !PLANTILLAS_FOTO[marco]) {
+    const maxSide = 1600;
+    let iw = fotoUser.width, ih = fotoUser.height;
+    if (iw > maxSide || ih > maxSide) {
+      if (iw > ih) { ih = Math.round((ih * maxSide) / iw); iw = maxSide; }
+      else { iw = Math.round((iw * maxSide) / ih); ih = maxSide; }
+    }
+    const c = document.createElement('canvas');
+    c.width = iw; c.height = ih;
+    c.getContext('2d').drawImage(fotoUser, 0, 0, iw, ih);
+    const dataUrl = c.toDataURL('image/jpeg', 0.88);
+    return { dataUrl, base64: dataUrl.split(',')[1] };
+  }
+
+  // Cargar la plantilla oficial seleccionada
+  const cfg = PLANTILLAS_FOTO[marco];
+  const tplImg = await cargarImagenAsset(cfg.src);
+  if (!tplImg) throw new Error(`No se encontró la plantilla ${cfg.src} en GitHub`);
+
+  const W = Math.min(1600, tplImg.width);
+  const H = Math.round((W * tplImg.height) / tplImg.width);
+
+  const canvas = document.createElement('canvas');
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext('2d');
+
+  // 1. Dibujamos la plantilla oficial como base
+  ctx.drawImage(tplImg, 0, 0, W, H);
+
+  // 2. Calculamos el hueco exacto "TU FOTO AQUÍ"
+  const bx = W * cfg.x;
+  const by = H * cfg.y;
+  const bw = W * cfg.w;
+  const bh = H * cfg.h;
+
+  // 3. Encajamos la foto en modo cover respetando la rotación (ej. postal inclinada)
+  ctx.save();
+  if (cfg.rot) {
+    const cx = bx + bw / 2;
+    const cy = by + bh / 2;
+    ctx.translate(cx, cy);
+    ctx.rotate(cfg.rot);
+    ctx.beginPath();
+    ctx.roundRect(-bw / 2, -bh / 2, bw, bh, 6);
+    ctx.clip();
+    dibujarFotoCoverEnRect(ctx, fotoUser, -bw / 2, -bh / 2, bw, bh);
+  } else {
+    ctx.beginPath();
+    ctx.roundRect(bx, by, bw, bh, 6);
+    ctx.clip();
+    dibujarFotoCoverEnRect(ctx, fotoUser, bx, by, bw, bh);
+  }
+  ctx.restore();
+
+  const dataUrl = canvas.toDataURL('image/jpeg', 0.88);
+  return { dataUrl, base64: dataUrl.split(',')[1] };
 }
 
 /* =====================================================================
