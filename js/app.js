@@ -424,11 +424,23 @@ async function procesarLecturaPuerta(raw) {
             <p class="text-xs text-slate-600 mt-1">
               ${fam && fam.kids?.length ? `Menores (${fam.kids.length}): <strong>${escapeHtml(fam.kids.join(', '))}</strong>` : 'Sin menores inscritos'}
             </p>
-            <div class="mt-3 pt-2.5 border-t border-elfo-200/70 flex flex-wrap items-center gap-2">
-              <input id="extra-nota-${id}" type="text" placeholder="Ej: +1 adulto / +1 niño (Nombre)" class="flex-1 min-w-[160px] px-2.5 py-1.5 rounded-lg bg-white border border-elfo-200 text-xs text-codegra-900" />
-              <button type="button" onclick="anotarExtraColegiado('${id}')" class="px-3 py-1.5 rounded-lg bg-codegra-800 hover:bg-codegra-900 text-white text-xs font-bold cursor-pointer">
-                Apuntar extra
-              </button>
+            <div class="mt-3 pt-2.5 border-t border-elfo-200/70 grid grid-cols-2 gap-2">
+              <div class="bg-white rounded-xl border border-elfo-200 px-2.5 py-2 flex items-center justify-between gap-1">
+                <span class="text-[11px] font-bold text-codegra-800">Adultos +</span>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" onclick="ajustarExtraRapido('${id}', 'adultos', -1)" class="w-7 h-7 rounded-lg bg-hielo-100 hover:bg-hielo-200 text-codegra-900 font-extrabold text-sm cursor-pointer">-</button>
+                  <span id="extra-adultos-${id}" class="w-5 text-center font-mono text-sm font-bold text-codegra-900">${Number(fam?.extraAdultos || 0)}</span>
+                  <button type="button" onclick="ajustarExtraRapido('${id}', 'adultos', 1)" class="w-7 h-7 rounded-lg bg-codegra-800 hover:bg-codegra-900 text-white font-extrabold text-sm cursor-pointer">+</button>
+                </div>
+              </div>
+              <div class="bg-white rounded-xl border border-elfo-200 px-2.5 py-2 flex items-center justify-between gap-1">
+                <span class="text-[11px] font-bold text-codegra-800">Niños +</span>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" onclick="ajustarExtraRapido('${id}', 'ninos', -1)" class="w-7 h-7 rounded-lg bg-hielo-100 hover:bg-hielo-200 text-codegra-900 font-extrabold text-sm cursor-pointer">-</button>
+                  <span id="extra-ninos-${id}" class="w-5 text-center font-mono text-sm font-bold text-codegra-900">${Number(fam?.extraNinos || 0)}</span>
+                  <button type="button" onclick="ajustarExtraRapido('${id}', 'ninos', 1)" class="w-7 h-7 rounded-lg bg-navidad-600 hover:bg-navidad-700 text-white font-extrabold text-sm cursor-pointer">+</button>
+                </div>
+              </div>
             </div>
           </div>
         </div>`;
