@@ -8,21 +8,11 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Fiesta Infantil Navideña 2026 · Codegra</title>
 
-  <!-- Tipografías -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-
-  <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@latest"></script>
-
-  <!-- QR Scanner & QR Generator -->
-  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-
   <script>
     tailwind.config = {
       theme: {
@@ -34,43 +24,15 @@
           },
           colors: {
             codegra: {
-              50: '#F0F5FC',
-              100: '#DCE7F7',
-              200: '#B9CFEE',
-              400: '#8ABCE8', // Celeste oficial logo Codegra
-              500: '#2554A3',
-              700: '#163A7A',
-              800: '#004A99', // Azul marino oficial logo Codegra
-              900: '#091A3A',
+              50: '#F0F5FC', 100: '#DCE7F7', 200: '#B9CFEE',
+              400: '#8ABCE8', 500: '#2554A3', 700: '#163A7A',
+              800: '#004A99', 900: '#091A3A',
             },
-            cajarural: {
-              600: '#007A4D', // Verde oficial Caja Rural Granada
-              700: '#005E3B',
-            },
-            navidad: {
-              50: '#FFF1F2',
-              100: '#FFE0E3',
-              500: '#E11D2E',
-              600: '#C81E2B',
-              700: '#A31521',
-            },
-            elfo: {
-              50: '#ECFDF5',
-              100: '#D1FAE5',
-              600: '#2E8B57',
-              700: '#1E6B40',
-            },
-            estrella: {
-              100: '#FEF3C7',
-              400: '#FBBF24',
-              500: '#F59E0B',
-              600: '#D97706',
-            },
-            hielo: {
-              50: '#F7FAFD',
-              100: '#EBF3FA',
-              200: '#D7E6F5',
-            }
+            cajarural: { 600: '#007A4D', 700: '#005E3B' },
+            navidad: { 50: '#FFF1F2', 100: '#FFE0E3', 500: '#E11D2E', 600: '#C81E2B', 700: '#A31521' },
+            elfo: { 50: '#ECFDF5', 100: '#D1FAE5', 600: '#2E8B57', 700: '#1E6B40' },
+            estrella: { 100: '#FEF3C7', 400: '#FBBF24', 500: '#F59E0B', 600: '#D97706' },
+            hielo: { 50: '#F7FAFD', 100: '#EBF3FA', 200: '#D7E6F5' }
           },
           boxShadow: {
             'soft': '0 4px 20px -2px rgba(16, 43, 92, 0.08)',
@@ -83,142 +45,24 @@
     }
   </script>
 
-  <style>
-    :root {
-      --safe-bottom: env(safe-area-inset-bottom, 0px);
-      --safe-top: env(safe-area-inset-top, 0px);
-    }
-
-    * {
-      -webkit-tap-highlight-color: transparent;
-      box-sizing: border-box;
-    }
-
-    body {
-      background-color: #EBF3FA;
-      background-image:
-        radial-gradient(circle at 15% 15%, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0) 22%),
-        radial-gradient(circle at 85% 12%, rgba(255, 255, 255, 0.75) 0%, rgba(255, 255, 255, 0) 26%),
-        radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.65) 0%, rgba(255, 255, 255, 0) 35%),
-        linear-gradient(180deg, #DDEAF7 0%, #EDF4FB 45%, #F8FBFE 100%);
-      background-attachment: fixed;
-      color: #091A3A;
-      overscroll-behavior-y: none;
-    }
-
-    .sticker-title {
-      font-family: 'Fredoka', sans-serif;
-      color: #FFFFFF;
-      background: linear-gradient(180deg, #DF2231 0%, #BE1825 100%);
-      border: 3.5px solid #FFFFFF;
-      box-shadow: 0 4px 0 #8F111B, 0 8px 18px rgba(16, 43, 92, 0.18);
-      text-shadow: 0 2px 0 rgba(120, 12, 22, 0.55);
-    }
-
-    .sticker-badge-pill {
-      font-family: 'Fredoka', sans-serif;
-      background: #C81E2B;
-      color: #FFFFFF;
-      border: 2.5px solid #FFFFFF;
-      box-shadow: 0 3px 0 #8F111B;
-    }
-
-    .glass-header {
-      background: rgba(255, 255, 255, 0.88);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-    }
-
-    .glass-tabbar {
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      padding-bottom: calc(0.5rem + var(--safe-bottom));
-    }
-
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-
-    #qr-reader {
-      border: none !important;
-      border-radius: 1.25rem;
-      overflow: hidden;
-    }
-    #qr-reader video {
-      object-fit: cover !important;
-      border-radius: 1.25rem;
-    }
-    #qr-reader__dashboard_section_csr span,
-    #qr-reader__dashboard_section_swaplink {
-      display: none !important;
-    }
-
-    @keyframes pulse-ring {
-      0% { transform: scale(0.95); opacity: 0.75; }
-      70% { transform: scale(1.06); opacity: 0; }
-      100% { transform: scale(1.06); opacity: 0; }
-    }
-    .scan-pulse::before {
-      content: '';
-      position: absolute;
-      inset: -8px;
-      border-radius: 1.5rem;
-      border: 2px solid #C81E2B;
-      animation: pulse-ring 2s cubic-bezier(0.24, 0, 0.38, 1) infinite;
-      pointer-events: none;
-    }
-
-    @keyframes sheetUp {
-      from { transform: translateY(100%); opacity: 0.5; }
-      to { transform: translateY(0); opacity: 1; }
-    }
-    @keyframes modalFade {
-      from { transform: scale(0.96) translateY(8px); opacity: 0; }
-      to { transform: scale(1) translateY(0); opacity: 1; }
-    }
-    .animate-sheet { animation: sheetUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-    @media (min-width: 768px) {
-      .animate-sheet { animation: modalFade 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-    }
-
-    .snowflake-bg {
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' opacity='0.65'%3E%3Cpath d='M30 16v28M16 30h28M20 20l20 20M40 20L20 40'/%3E%3Ccircle cx='90' cy='25' r='3' fill='%23ffffff'/%3E%3Ccircle cx='75' cy='85' r='2.5' fill='%23ffffff'/%3E%3Cpath d='M92 78v16M84 86h16' stroke='%23F59E0B' stroke-width='1.5' opacity='0.5'/%3E%3C/g%3E%3C/svg%3E");
-    }
-  </style>
+  <link rel="stylesheet" href="./css/styles.css?v=6" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 </head>
 <body class="antialiased selection:bg-navidad-600 selection:text-white min-h-screen flex flex-col snowflake-bg">
 
-  <!-- ===================================================================== -->
-  <!-- PANTALLA DE LOGIN                                                     -->
-  <!-- ===================================================================== -->
+  <!-- PANTALLA DE LOGIN CON LOGOS REALES -->
   <div id="view-login" class="min-h-screen flex flex-col justify-center items-center p-4 sm:p-6 relative overflow-hidden">
     <div class="pointer-events-none absolute -top-20 -left-20 w-80 h-80 rounded-full bg-white/70 blur-3xl"></div>
     <div class="pointer-events-none absolute -bottom-24 -right-20 w-96 h-96 rounded-full bg-codegra-200/50 blur-3xl"></div>
 
     <div class="w-full max-w-md z-10">
       <div class="text-center mb-6">
-        <!-- Logos institucionales Codegra + Caja Rural Granada -->
-        <div class="inline-flex items-center justify-center gap-4 mb-4 bg-white/90 backdrop-blur-md px-5 py-2.5 rounded-2xl border border-white shadow-soft">
-          <!-- Logo Codegra bicolor (celeste + azul marino) -->
-          <svg class="h-11 w-auto" viewBox="0 0 180 75" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Codegra">
-            <circle cx="94" cy="11" r="6" fill="#8ABCE8"/>
-            <path d="M77 20C83 16 90 18 99 22C105 19 109 18 112 20C106 25 103 31 106 39C100 35 94 35 88 40C84 43 79 41 81 35C84 29 82 24 77 20Z" fill="#8ABCE8"/>
-            <circle cx="122" cy="11" r="6" fill="#004A99"/>
-            <path d="M106 18C111 16 116 18 123 22C130 19 136 17 140 20C143 23 138 27 133 30C130 34 132 40 135 45C137 49 131 51 126 46C121 41 115 41 109 46C104 50 99 47 102 41C106 34 108 26 106 18Z" fill="#004A99"/>
-            <text x="90" y="64" text-anchor="middle" fill="#8ABCE8" font-family="'Fredoka', cursive, sans-serif" font-weight="700" font-size="34" letter-spacing="-0.8">codegra</text>
-          </svg>
-          <span class="h-8 w-px bg-hielo-200"></span>
-          <!-- Logo Caja Rural Granada -->
-          <svg class="h-10 w-auto" viewBox="0 0 210 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Caja Rural Granada">
-            <!-- Espiga izquierda -->
-            <path d="M10 22L24 36V44L10 30V22ZM24 22L34 32V40L24 30V22ZM10 33L24 47V54L10 40V33Z" fill="#007A4D"/>
-            <!-- Espiga central -->
-            <path d="M36 8L46 18V26L36 16V8ZM46 8L56 18V26L46 16V8ZM36 19L46 29V37L36 27V19ZM46 19L56 29V37L46 27V19ZM36 30L46 40V54H42V42L36 36V30ZM46 30L56 36V42L50 48V54H46V30Z" fill="#007A4D"/>
-            <!-- Espiga derecha -->
-            <path d="M68 22L58 32V40L68 30V22ZM82 22L68 36V44L82 30V22ZM82 33L68 47V54L82 40V33Z" fill="#007A4D"/>
-            <text x="145" y="30" text-anchor="middle" fill="#007A4D" font-family="'Plus Jakarta Sans', sans-serif" font-weight="900" font-size="16" letter-spacing="0.4">CAJA RURAL</text>
-            <text x="145" y="47" text-anchor="middle" fill="#007A4D" font-family="'Plus Jakarta Sans', sans-serif" font-weight="900" font-size="14" letter-spacing="0.6">GRANADA</text>
-          </svg>
+        <div class="inline-flex items-center justify-center gap-4 mb-4 bg-white/95 backdrop-blur-md px-5 py-3 rounded-2xl border-2 border-white shadow-soft">
+          <img src="./assets/logo-codegra.png" alt="Codegra" class="h-11 sm:h-12 w-auto object-contain" />
+          <span class="h-9 w-px bg-hielo-200"></span>
+          <img src="./assets/logo-cajarural.png" alt="Caja Rural Granada" class="h-10 sm:h-11 w-auto object-contain" />
         </div>
 
         <div class="flex flex-col items-center">
@@ -233,7 +77,6 @@
         </div>
       </div>
 
-      <!-- Tarjeta de Login -->
       <div class="bg-white/95 backdrop-blur-xl rounded-3xl shadow-card border-2 border-white p-6 sm:p-8">
         <div id="login-error-box" class="hidden mb-4 p-3.5 rounded-2xl bg-navidad-50 border border-navidad-200 text-navidad-700 text-xs flex items-start gap-2.5">
           <i data-lucide="alert-circle" class="w-4 h-4 shrink-0 mt-0.5 text-navidad-600"></i>
@@ -284,30 +127,16 @@
     </div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- APLICACIÓN PRINCIPAL                                                  -->
-  <!-- ===================================================================== -->
+  <!-- APLICACIÓN PRINCIPAL -->
   <div id="view-app" class="hidden flex-1 flex flex-col lg:flex-row min-h-screen">
 
     <!-- SIDEBAR DESKTOP -->
     <aside class="hidden lg:flex lg:w-72 lg:flex-col lg:fixed lg:inset-y-0 bg-codegra-900 text-white z-30 shadow-xl">
       <div class="p-5 border-b border-white/10 flex flex-col gap-3">
-        <div class="bg-white rounded-2xl px-3 py-2 flex items-center justify-around shadow-sm">
-          <svg class="h-8 w-auto" viewBox="0 0 180 75" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <circle cx="94" cy="11" r="6" fill="#8ABCE8"/>
-            <path d="M77 20C83 16 90 18 99 22C105 19 109 18 112 20C106 25 103 31 106 39C100 35 94 35 88 40C84 43 79 41 81 35C84 29 82 24 77 20Z" fill="#8ABCE8"/>
-            <circle cx="122" cy="11" r="6" fill="#004A99"/>
-            <path d="M106 18C111 16 116 18 123 22C130 19 136 17 140 20C143 23 138 27 133 30C130 34 132 40 135 45C137 49 131 51 126 46C121 41 115 41 109 46C104 50 99 47 102 41C106 34 108 26 106 18Z" fill="#004A99"/>
-            <text x="90" y="64" text-anchor="middle" fill="#8ABCE8" font-family="'Fredoka', cursive, sans-serif" font-weight="700" font-size="34" letter-spacing="-0.8">codegra</text>
-          </svg>
-          <span class="h-6 w-px bg-hielo-200"></span>
-          <svg class="h-7 w-auto" viewBox="0 0 210 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M10 22L24 36V44L10 30V22ZM24 22L34 32V40L24 30V22ZM10 33L24 47V54L10 40V33Z" fill="#007A4D"/>
-            <path d="M36 8L46 18V26L36 16V8ZM46 8L56 18V26L46 16V8ZM36 19L46 29V37L36 27V19ZM46 19L56 29V37L46 27V19ZM36 30L46 40V54H42V42L36 36V30ZM46 30L56 36V42L50 48V54H46V30Z" fill="#007A4D"/>
-            <path d="M68 22L58 32V40L68 30V22ZM82 22L68 36V44L82 30V22ZM82 33L68 47V54L82 40V33Z" fill="#007A4D"/>
-            <text x="145" y="30" text-anchor="middle" fill="#007A4D" font-family="'Plus Jakarta Sans', sans-serif" font-weight="900" font-size="16" letter-spacing="0.4">CAJA RURAL</text>
-            <text x="145" y="47" text-anchor="middle" fill="#007A4D" font-family="'Plus Jakarta Sans', sans-serif" font-weight="900" font-size="14" letter-spacing="0.6">GRANADA</text>
-          </svg>
+        <div class="bg-white rounded-2xl px-3 py-2.5 flex items-center justify-around shadow-sm">
+          <img src="./assets/logo-codegra.png" alt="Codegra" class="h-9 w-auto object-contain" />
+          <span class="h-7 w-px bg-hielo-200"></span>
+          <img src="./assets/logo-cajarural.png" alt="Caja Rural Granada" class="h-8 w-auto object-contain" />
         </div>
         <div class="flex items-center justify-between px-1">
           <span class="font-festive text-sm text-white tracking-wide flex items-center gap-1.5">
@@ -341,8 +170,6 @@
 
     <!-- CONTENIDO PRINCIPAL -->
     <div class="flex-1 lg:pl-72 flex flex-col min-w-0 pb-24 lg:pb-8">
-
-      <!-- Banner superior si Modo Demo está activo -->
       <div id="demo-top-banner" class="hidden bg-estrella-500 text-codegra-900 px-4 py-2 text-xs font-bold flex items-center justify-between gap-2 z-30 shadow-sm">
         <div class="flex items-center gap-2 min-w-0">
           <i data-lucide="flask-conical" class="w-4 h-4 shrink-0"></i>
@@ -354,7 +181,6 @@
         </div>
       </div>
 
-      <!-- TOP HEADER -->
       <header class="sticky top-0 z-20 glass-header border-b border-hielo-200 px-4 sm:px-6 lg:px-8 py-3">
         <div class="max-w-7xl mx-auto flex items-center justify-between gap-3">
           <div class="flex items-center gap-2.5 min-w-0">
@@ -378,12 +204,12 @@
             <div class="hidden sm:flex items-center gap-2 bg-white px-3.5 py-1.5 rounded-2xl border border-hielo-200 shadow-xs text-xs">
               <span class="flex items-center gap-1.5 font-extrabold text-elfo-600">
                 <span class="w-2 h-2 rounded-full bg-elfo-600 animate-pulse"></span>
-                <span id="kpi-dentro">0</span>/<span id="kpi-total">0</span> dentro
+                <span id="kpi-dentro">0</span>/<span id="kpi-total">0</span> colegiados
               </span>
               <span class="text-slate-300">|</span>
               <span class="font-bold text-estrella-600 flex items-center gap-1">
                 <i data-lucide="star" class="w-3.5 h-3.5 fill-estrella-400 text-estrella-500"></i>
-                <span id="kpi-ninos">0</span> niños
+                <span id="kpi-ninos">0/0</span> niños
               </span>
               <span class="text-slate-300">|</span>
               <span class="font-bold text-codegra-800 flex items-center gap-1">
@@ -404,21 +230,17 @@
         </div>
       </header>
 
-      <!-- ÁREA DE CONTENIDO POR PESTAÑAS -->
       <main class="flex-1 px-4 sm:px-6 lg:px-8 py-5 max-w-7xl w-full mx-auto">
-
-        <!-- =============================================================== -->
-        <!-- 1. SECCIÓN: PUERTA / CONTROL DE ACCESO                          -->
-        <!-- =============================================================== -->
+        <!-- 1. SECCIÓN: PUERTA -->
         <section id="tab-puerta" class="tab-panel space-y-5">
           <div class="grid grid-cols-3 gap-2.5 sm:hidden">
             <div class="bg-white/95 rounded-2xl p-3 border-2 border-white shadow-soft text-center">
-              <p class="text-[11px] font-bold text-slate-500">Dentro</p>
+              <p class="text-[11px] font-bold text-slate-500">Colegiados</p>
               <p class="font-festive text-xl font-bold text-elfo-600 mt-0.5"><span id="mob-kpi-dentro">0</span><span class="text-xs font-sans font-semibold text-slate-400">/<span id="mob-kpi-total">0</span></span></p>
             </div>
             <div class="bg-white/95 rounded-2xl p-3 border-2 border-white shadow-soft text-center">
               <p class="text-[11px] font-bold text-slate-500">Niños</p>
-              <p id="mob-kpi-ninos" class="font-festive text-xl font-bold text-estrella-600 mt-0.5">0</p>
+              <p id="mob-kpi-ninos" class="font-festive text-lg font-bold text-estrella-600 mt-0.5">0/0</p>
             </div>
             <div class="bg-white/95 rounded-2xl p-3 border-2 border-white shadow-soft text-center">
               <p class="text-[11px] font-bold text-slate-500">Fotos</p>
@@ -431,7 +253,7 @@
               <div class="flex items-center justify-between mb-4">
                 <div>
                   <h3 class="font-festive text-lg font-bold text-codegra-800">Escáner de Entrada</h3>
-                  <p class="text-xs text-slate-500">Lee el QR de la invitación navideña</p>
+                  <p class="text-xs text-slate-500">Lee el QR único del colegiado/a</p>
                 </div>
                 <button id="btn-toggle-cam-puerta" onclick="toggleCamara('puerta')"
                   class="px-3.5 py-2 rounded-xl bg-navidad-600 hover:bg-navidad-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all active:scale-95 cursor-pointer">
@@ -445,7 +267,7 @@
               </div>
 
               <form onsubmit="validarManualPuerta(event)" class="flex gap-2">
-                <input id="input-qr-puerta" type="text" placeholder="Código familia (ej. F001 o F001:firma)"
+                <input id="input-qr-puerta" type="text" placeholder="Código (ej. F001 o F001:firma)"
                   class="flex-1 px-3.5 py-2.5 rounded-xl bg-hielo-50 border-2 border-hielo-200 text-xs font-mono uppercase focus:outline-none focus:border-codegra-700 focus:bg-white" />
                 <button type="submit" class="px-4 py-2.5 rounded-xl bg-codegra-800 hover:bg-codegra-900 text-white text-xs font-bold transition-colors cursor-pointer">
                   Validar
@@ -458,8 +280,8 @@
             <div class="lg:col-span-7 bg-white/95 rounded-3xl border-2 border-white shadow-card p-5">
               <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
                 <div>
-                  <h3 class="font-festive text-lg font-bold text-codegra-800">Acceso Rápido por Listado</h3>
-                  <p class="text-xs text-slate-500">Busca por colegiado, apellidos o nombre del niño</p>
+                  <h3 class="font-festive text-lg font-bold text-codegra-800">Acceso Rápido por Colegiado</h3>
+                  <p class="text-xs text-slate-500">Busca por nº colegiado, nombre o menor inscrito</p>
                 </div>
                 <div class="flex gap-1.5 bg-hielo-100 p-1 rounded-xl self-start">
                   <button onclick="setFiltroPuerta('todos')" id="fp-todos" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-codegra-800 shadow-xs cursor-pointer">Todos</button>
@@ -470,7 +292,7 @@
 
               <div class="relative mb-4">
                 <i data-lucide="search" class="w-4 h-4 text-codegra-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                <input id="search-puerta" type="search" oninput="renderListaPuerta()" placeholder="Buscar familia, nº colegiado o niño..."
+                <input id="search-puerta" type="search" oninput="renderListaPuerta()" placeholder="Buscar colegiado/a, nº o menor..."
                   class="w-full pl-10 pr-4 py-3 rounded-2xl bg-hielo-50 border-2 border-hielo-200 text-sm focus:outline-none focus:border-codegra-700 focus:bg-white transition-all" />
               </div>
 
@@ -479,12 +301,9 @@
           </div>
         </section>
 
-        <!-- =============================================================== -->
-        <!-- 2. SECCIÓN: FOTOMATÓN CON PLANTILLAS Y MARCOS NAVIDEÑOS         -->
-        <!-- =============================================================== -->
+        <!-- 2. SECCIÓN: FOTOMATÓN -->
         <section id="tab-fotos" class="tab-panel hidden space-y-5">
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-            <!-- Paso 1: Acreditar familia en turno de fotos -->
             <div class="lg:col-span-5 bg-white/95 rounded-3xl border-2 border-white shadow-card p-5 space-y-4">
               <div class="flex items-center justify-between">
                 <div>
@@ -515,7 +334,6 @@
               <div id="res-foto-turno" class="hidden rounded-2xl p-4 border"></div>
             </div>
 
-            <!-- Paso 2: Selector de Plantilla Navideña + Captura y subida a Drive -->
             <div class="lg:col-span-7 bg-white/95 rounded-3xl border-2 border-white shadow-card p-5">
               <div class="flex items-center justify-between mb-4">
                 <div>
@@ -529,26 +347,24 @@
                 </span>
               </div>
 
-              <!-- Placeholder sin familia activa -->
               <div id="fotomaton-empty" class="py-12 px-4 text-center rounded-2xl border-2 border-dashed border-hielo-200 bg-hielo-50/70">
                 <div class="w-14 h-14 rounded-2xl bg-white shadow-soft text-navidad-600 flex items-center justify-center mx-auto mb-3">
                   <i data-lucide="camera" class="w-7 h-7"></i>
                 </div>
                 <p class="font-festive text-base font-bold text-codegra-800">Ninguna familia en el set todavía</p>
                 <p class="text-xs text-slate-500 max-w-xs mx-auto mt-1">
-                  Escanea el QR de una familia que ya haya entrado por puerta para aplicar plantillas navideñas y guardar sus fotos.
+                  Escanea el QR del colegiado que ya haya entrado por puerta para aplicar plantillas navideñas y guardar sus fotos.
                 </p>
               </div>
 
-              <!-- Panel de disparo activo -->
               <div id="fotomaton-activo" class="hidden space-y-4">
                 <div class="p-4 rounded-2xl bg-gradient-to-r from-codegra-800 to-codegra-700 text-white flex items-center justify-between gap-3">
                   <div>
                     <div class="flex items-center gap-2">
                       <span id="fm-fam-id" class="px-2 py-0.5 rounded-md bg-navidad-600 font-mono text-xs font-bold">F001</span>
-                      <span id="fm-fam-num" class="text-xs text-codegra-200 font-semibold">Col. 12345</span>
+                      <span id="fm-fam-num" class="text-xs text-codegra-200 font-semibold">Col. C03577</span>
                     </div>
-                    <h4 id="fm-fam-nombre" class="font-festive text-lg font-bold mt-1">Familia</h4>
+                    <h4 id="fm-fam-nombre" class="font-festive text-lg font-bold mt-1">Colegiado/a</h4>
                     <p id="fm-fam-kids" class="text-xs text-estrella-400 font-semibold mt-0.5"></p>
                   </div>
                   <div class="flex items-center gap-2">
@@ -561,13 +377,10 @@
                   </div>
                 </div>
 
-                <!-- SELECTOR DE PLANTILLA NAVIDEÑA (CON BOLARDOS/BASTONES, ACEBO Y LOGOS) -->
                 <div class="space-y-2">
-                  <div class="flex items-center justify-between">
-                    <label class="text-xs font-extrabold uppercase tracking-wider text-codegra-800">
-                      Elige el marco navideño (incluye logos Codegra y Caja Rural Granada)
-                    </label>
-                  </div>
+                  <label class="text-xs font-extrabold uppercase tracking-wider text-codegra-800">
+                    Elige el marco navideño (incluye logos oficiales Codegra y Caja Rural Granada)
+                  </label>
                   <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="marco-selector-grid">
                     <button type="button" onclick="seleccionarMarcoFoto('bastones')" id="marco-btn-bastones"
                       class="p-2.5 rounded-2xl border-2 border-navidad-600 bg-navidad-50 text-left transition-all cursor-pointer">
@@ -603,7 +416,6 @@
                   </div>
                 </div>
 
-                <!-- Botones de disparo -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <label class="cursor-pointer flex flex-col items-center justify-center gap-2 p-5 rounded-2xl bg-navidad-600 hover:bg-navidad-700 active:scale-[0.99] text-white shadow-sticker transition-all text-center">
                     <i data-lucide="camera" class="w-7 h-7"></i>
@@ -620,7 +432,6 @@
                   </label>
                 </div>
 
-                <!-- Previsualización del resultado con marco aplicado -->
                 <div id="fm-upload-status" class="hidden p-4 rounded-2xl bg-hielo-50 border border-hielo-200 flex flex-col sm:flex-row items-center gap-4">
                   <img id="fm-preview-img" src="" alt="Vista previa enmarcada" class="w-28 h-28 rounded-xl object-contain bg-white border border-hielo-200 shadow-xs shrink-0 cursor-pointer" onclick="ampliarImagenModal(this.src)" />
                   <div class="flex-1 min-w-0 text-center sm:text-left">
@@ -636,44 +447,43 @@
           </div>
         </section>
 
-        <!-- =============================================================== -->
-        <!-- 3. SECCIÓN: FAMILIAS / CENSO DE COLEGIADOS                      -->
-        <!-- =============================================================== -->
+        <!-- 3. SECCIÓN: CENSO DE COLEGIADOS / FAMILIAS -->
         <section id="tab-familias" class="tab-panel hidden space-y-5">
           <div class="bg-white/95 rounded-3xl border-2 border-white shadow-card p-5">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
               <div>
-                <h3 class="font-festive text-xl font-bold text-codegra-800">Censo de Familias y Colegiados</h3>
-                <p class="text-xs text-slate-500">Pulsa sobre cualquier familia para ver su perfil y sus fotos navideñas</p>
+                <h3 class="font-festive text-xl font-bold text-codegra-800">Censo de Colegiados y Menores Inscritos</h3>
+                <p class="text-xs text-slate-500">Una fila por colegiado/a · Pulsa para ver su ficha, pase QR y galería de fotos</p>
               </div>
               <div class="flex flex-wrap items-center gap-2">
                 <button id="btn-importar-csv" onclick="abrirModalImportar()" class="hidden px-3.5 py-2.5 rounded-xl bg-hielo-100 hover:bg-hielo-200 text-codegra-800 text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer">
-                  <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> Importar JSON/CSV
+                  <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> Importar CSV/JSON
                 </button>
                 <button id="btn-nueva-familia" onclick="abrirModalFamilia(null)" class="hidden px-4 py-2.5 rounded-xl bg-navidad-600 hover:bg-navidad-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all cursor-pointer">
-                  <i data-lucide="plus" class="w-4 h-4"></i> Nueva Familia
+                  <i data-lucide="plus" class="w-4 h-4"></i> Nuevo Colegiado
+                </button>
+                <button id="btn-vaciar-censo" onclick="abrirModalVaciarCenso()" class="hidden px-3.5 py-2.5 rounded-xl bg-navidad-50 hover:bg-navidad-100 text-navidad-700 border border-navidad-200 text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i> Vaciar Censo
                 </button>
               </div>
             </div>
 
             <div class="relative mb-4">
               <i data-lucide="search" class="w-4 h-4 text-codegra-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-              <input id="search-familias" type="search" oninput="renderTablaFamilias()" placeholder="Filtrar por ID, nº colegiado, nombre, email o teléfono..."
+              <input id="search-familias" type="search" oninput="renderTablaFamilias()" placeholder="Filtrar por ID, nº colegiado, nombre, apellidos, menor, email o móvil..."
                 class="w-full pl-10 pr-4 py-3 rounded-2xl bg-hielo-50 border-2 border-hielo-200 text-sm focus:outline-none focus:border-codegra-700 focus:bg-white transition-all" />
             </div>
 
-            <!-- Vista Móvil: Tarjetas -->
             <div id="familias-cards-mobile" class="grid grid-cols-1 gap-3 md:hidden"></div>
 
-            <!-- Vista Desktop: Tabla -->
             <div class="hidden md:block overflow-x-auto rounded-2xl border border-hielo-200">
               <table class="w-full text-left border-collapse">
                 <thead>
                   <tr class="bg-hielo-100/80 border-b border-hielo-200 text-[11px] font-extrabold uppercase tracking-wider text-codegra-800">
-                    <th class="py-3.5 px-4">ID / Col.</th>
-                    <th class="py-3.5 px-4">Colegiado / Familia</th>
-                    <th class="py-3.5 px-4">Niños</th>
-                    <th class="py-3.5 px-4">Contacto</th>
+                    <th class="py-3.5 px-4">ID / Nº Col.</th>
+                    <th class="py-3.5 px-4">Colegiada/o</th>
+                    <th class="py-3.5 px-4">Menores Inscritos</th>
+                    <th class="py-3.5 px-4">Móvil / Email</th>
                     <th class="py-3.5 px-4">Estado / Fotos</th>
                     <th class="py-3.5 px-4 text-right">Acciones</th>
                   </tr>
@@ -684,9 +494,7 @@
           </div>
         </section>
 
-        <!-- =============================================================== -->
-        <!-- 4. SECCIÓN: INVITACIONES Y ENVÍO DE CORREOS CODEGRA             -->
-        <!-- =============================================================== -->
+        <!-- 4. SECCIÓN: CORREOS -->
         <section id="tab-correos" class="tab-panel hidden space-y-5">
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
             <div class="lg:col-span-5 bg-white/95 rounded-3xl border-2 border-white shadow-card p-5 space-y-4">
@@ -735,7 +543,7 @@
                   <textarea id="mail-cuerpo" rows="4"
                     class="w-full px-3.5 py-2.5 rounded-xl bg-hielo-50 border-2 border-hielo-200 text-sm focus:outline-none focus:border-codegra-700">Estimado/a colegiado/a,
 
-Adjuntamos vuestra invitación oficial con código QR personal para acceder a la Fiesta Infantil Navideña 2026 del Colegio Oficial de Enfermería de Granada.
+Adjuntamos vuestra invitación oficial con código QR único para acceder a la Fiesta Infantil Navideña 2026 del Colegio Oficial de Enfermería de Granada.
 
 ¡Os esperamos con mucha ilusión!</textarea>
                 </div>
@@ -745,8 +553,8 @@ Adjuntamos vuestra invitación oficial con código QR personal para acceder a la
             <div class="lg:col-span-7 bg-white/95 rounded-3xl border-2 border-white shadow-card p-5 space-y-4">
               <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                  <h3 class="font-festive text-lg font-bold text-codegra-800">Invitaciones con QR Firmado</h3>
-                  <p class="text-xs text-slate-500">Genera la tarjeta festiva con QR HMAC y envíala por email</p>
+                  <h3 class="font-festive text-lg font-bold text-codegra-800">Tarjetas QR Únicas por Colegiado</h3>
+                  <p class="text-xs text-slate-500">Cada tarjeta incluye el QR del colegiado y el nombre de todos sus menores</p>
                 </div>
                 <button onclick="enviarCorreoPrueba()" class="px-3.5 py-2 rounded-xl bg-estrella-100 hover:bg-amber-200/70 text-amber-900 border border-estrella-400/50 text-xs font-bold flex items-center gap-1.5 self-start cursor-pointer">
                   <i data-lucide="send" class="w-3.5 h-3.5"></i> Enviar Prueba
@@ -755,7 +563,7 @@ Adjuntamos vuestra invitación oficial con código QR personal para acceder a la
 
               <div class="relative">
                 <i data-lucide="search" class="w-4 h-4 text-codegra-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                <input id="search-correos" type="search" oninput="renderListaCorreos()" placeholder="Buscar familia para enviar o previsualizar invitación..."
+                <input id="search-correos" type="search" oninput="renderListaCorreos()" placeholder="Buscar colegiado/a para enviar o previsualizar tarjeta QR..."
                   class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-hielo-50 border-2 border-hielo-200 text-sm focus:outline-none focus:border-codegra-700" />
               </div>
 
@@ -764,11 +572,8 @@ Adjuntamos vuestra invitación oficial con código QR personal para acceder a la
           </div>
         </section>
 
-        <!-- =============================================================== -->
-        <!-- 5. SECCIÓN: LOG Y ADMINISTRACIÓN (CONTROLES SOLO ADMIN)         -->
-        <!-- =============================================================== -->
+        <!-- 5. SECCIÓN: ADMIN -->
         <section id="tab-admin" class="tab-panel hidden space-y-5">
-
           <div id="admin-system-controls" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-5">
             <div class="bg-white/95 rounded-3xl border-2 border-white shadow-card p-5 flex flex-col justify-between gap-4">
               <div class="flex items-start justify-between gap-3">
@@ -871,7 +676,7 @@ Adjuntamos vuestra invitación oficial con código QR personal para acceder a la
                       <th class="py-2.5 px-3">Hora</th>
                       <th class="py-2.5 px-3">Usuario</th>
                       <th class="py-2.5 px-3">Acción</th>
-                      <th class="py-2.5 px-3">Familia / Detalle</th>
+                      <th class="py-2.5 px-3">Colegiado / Detalle</th>
                     </tr>
                   </thead>
                   <tbody id="log-table-body" class="divide-y divide-hielo-100"></tbody>
@@ -880,28 +685,22 @@ Adjuntamos vuestra invitación oficial con código QR personal para acceder a la
             </div>
           </div>
         </section>
-
       </main>
     </div>
 
-    <!-- BOTTOM TAB BAR MÓVIL -->
     <nav id="mobile-tabbar" class="lg:hidden fixed bottom-0 inset-x-0 z-30 glass-tabbar border-t border-hielo-200 px-2 pt-1.5 flex items-center justify-around shadow-float"></nav>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- MODALES / BOTTOM SHEETS                                               -->
-  <!-- ===================================================================== -->
-
-  <!-- MODAL PERFIL COMPLETO DE FAMILIA Y GALERÍA DE FOTOS -->
+  <!-- MODALES -->
+  <!-- Modal Perfil de Colegiado y Galería de Fotos -->
   <div id="modal-perfil-familia" class="hidden fixed inset-0 z-50 bg-codegra-900/65 backdrop-blur-xs flex items-end md:items-center justify-center p-0 md:p-4">
     <div class="bg-white w-full md:max-w-2xl rounded-t-3xl md:rounded-3xl shadow-float overflow-hidden animate-sheet max-h-[92vh] flex flex-col">
-      <!-- Cabecera festiva del perfil -->
       <div class="px-6 py-4 border-b border-hielo-200 flex items-center justify-between bg-gradient-to-r from-codegra-800 to-codegra-700 text-white">
         <div class="flex items-center gap-3 min-w-0">
           <span id="pf-id" class="px-2.5 py-1 rounded-lg bg-navidad-600 font-mono text-xs font-bold shrink-0">F001</span>
           <div class="min-w-0">
             <h3 id="pf-nombre" class="font-festive text-lg font-bold truncate">Nombre Colegiado</h3>
-            <p id="pf-sub" class="text-xs text-codegra-200 truncate">Col. 12345 · 2 adultos</p>
+            <p id="pf-sub" class="text-xs text-codegra-200 truncate">Col. C03577</p>
           </div>
         </div>
         <button onclick="cerrarModal('modal-perfil-familia')" class="p-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white cursor-pointer">
@@ -910,10 +709,9 @@ Adjuntamos vuestra invitación oficial con código QR personal para acceder a la
       </div>
 
       <div class="p-6 space-y-5 overflow-y-auto">
-        <!-- Datos rápidos de la familia -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div class="p-3 rounded-2xl bg-hielo-50 border border-hielo-200">
-            <p class="text-[11px] font-bold text-slate-500 uppercase">Niños inscritos</p>
+            <p class="text-[11px] font-bold text-slate-500 uppercase">Menores inscritos</p>
             <p id="pf-kids" class="text-xs font-bold text-codegra-900 mt-1">—</p>
           </div>
           <div class="p-3 rounded-2xl bg-hielo-50 border border-hielo-200">
@@ -926,7 +724,6 @@ Adjuntamos vuestra invitación oficial con código QR personal para acceder a la
           </div>
         </div>
 
-        <!-- Galería de Fotos del Colegiado -->
         <div class="space-y-3">
           <div class="flex items-center justify-between">
             <h4 class="font-festive text-base font-bold text-codegra-800 flex items-center gap-2">
@@ -962,11 +759,11 @@ Adjuntamos vuestra invitación oficial con código QR personal para acceder a la
     </div>
   </div>
 
-  <!-- Modal Familia (Crear / Editar) -->
+  <!-- Modal Alta / Edición de Colegiado (Estructura exacta del CSV) -->
   <div id="modal-familia" class="hidden fixed inset-0 z-50 bg-codegra-900/60 backdrop-blur-xs flex items-end md:items-center justify-center p-0 md:p-4">
     <div class="bg-white w-full md:max-w-lg rounded-t-3xl md:rounded-3xl shadow-float overflow-hidden animate-sheet max-h-[92vh] flex flex-col">
       <div class="px-6 py-4 border-b border-hielo-200 flex items-center justify-between bg-hielo-50">
-        <h3 id="modal-fam-title" class="font-festive text-lg font-bold text-codegra-800">Nueva Familia</h3>
+        <h3 id="modal-fam-title" class="font-festive text-lg font-bold text-codegra-800">Nuevo Colegiado/a</h3>
         <button onclick="cerrarModal('modal-familia')" class="p-1.5 rounded-xl text-slate-400 hover:bg-hielo-200 cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <form onsubmit="guardarFamiliaForm(event)" class="p-6 space-y-4 overflow-y-auto">
@@ -977,45 +774,46 @@ Adjuntamos vuestra invitación oficial con código QR personal para acceder a la
             <input id="fam-id" type="text" required placeholder="M001" class="w-full px-3.5 py-2.5 rounded-xl bg-hielo-50 border-2 border-hielo-200 text-sm font-mono uppercase" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-codegra-800 mb-1">Nº Colegiado</label>
-            <input id="fam-num" type="text" placeholder="12345" class="w-full px-3.5 py-2.5 rounded-xl bg-hielo-50 border-2 border-hielo-200 text-sm font-mono" />
+            <label class="block text-xs font-bold text-codegra-800 mb-1">Nº Colegiado/a</label>
+            <input id="fam-num" type="text" placeholder="C03577" class="w-full px-3.5 py-2.5 rounded-xl bg-hielo-50 border-2 border-hielo-200 text-sm font-mono uppercase" />
           </div>
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-codegra-800 mb-1">Nombre Colegiado / Familia *</label>
-          <input id="fam-nombre" type="text" required placeholder="María García López" class="w-full px-3.5 py-2.5 rounded-xl bg-hielo-50 border-2 border-hielo-200 text-sm" />
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-bold text-codegra-800 mb-1">Email</label>
-            <input id="fam-email" type="email" placeholder="colegiado@email.com" class="w-full px-3.5 py-2.5 rounded-xl bg-hielo-50 border-2 border-hielo-200 text-sm" />
+            <label class="block text-xs font-bold text-codegra-800 mb-1">Nombre colegiada/o *</label>
+            <input id="fam-nombre" type="text" required placeholder="Maravillas" class="w-full px-3.5 py-2.5 rounded-xl bg-hielo-50 border-2 border-hielo-200 text-sm" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-codegra-800 mb-1">Teléfono Móvil</label>
-            <input id="fam-movil" type="tel" placeholder="600123456" class="w-full px-3.5 py-2.5 rounded-xl bg-hielo-50 border-2 border-hielo-200 text-sm" />
+            <label class="block text-xs font-bold text-codegra-800 mb-1">Apellidos colegiada/o *</label>
+            <input id="fam-apellidos" type="text" required placeholder="García Perez" class="w-full px-3.5 py-2.5 rounded-xl bg-hielo-50 border-2 border-hielo-200 text-sm" />
           </div>
         </div>
-        <div>
-          <label class="block text-xs font-bold text-codegra-800 mb-1">Niños asistentes (separados por coma)</label>
-          <input id="fam-kids" type="text" placeholder="Lucía (6), Mateo (3)" class="w-full px-3.5 py-2.5 rounded-xl bg-hielo-50 border-2 border-hielo-200 text-sm" />
-        </div>
-        <div class="grid grid-cols-2 gap-3 items-center">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-bold text-codegra-800 mb-1">Adultos / Pases</label>
-            <input id="fam-n" type="number" min="1" max="10" value="2" class="w-full px-3.5 py-2.5 rounded-xl bg-hielo-50 border-2 border-hielo-200 text-sm" />
+            <label class="block text-xs font-bold text-codegra-800 mb-1">Email colegiada/o</label>
+            <input id="fam-email" type="email" placeholder="colegiada@email.com" class="w-full px-3.5 py-2.5 rounded-xl bg-hielo-50 border-2 border-hielo-200 text-sm" />
           </div>
-          <label class="flex items-center gap-2.5 pt-5 cursor-pointer">
-            <input id="fam-verified" type="checkbox" checked class="w-4 h-4 rounded text-codegra-800 focus:ring-codegra-700" />
-            <span class="text-xs font-bold text-codegra-800">Colegiado verificado</span>
-          </label>
+          <div>
+            <label class="block text-xs font-bold text-codegra-800 mb-1">Móvil</label>
+            <input id="fam-movil" type="tel" placeholder="675100658" class="w-full px-3.5 py-2.5 rounded-xl bg-hielo-50 border-2 border-hielo-200 text-sm" />
+          </div>
+        </div>
+        <div class="space-y-2">
+          <label class="block text-xs font-bold text-codegra-800">Menores inscritos (dejar vacío los que no apliquen)</label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <input id="fam-menor1" type="text" placeholder="Nombre menor 1" class="w-full px-3 py-2 rounded-xl bg-hielo-50 border-2 border-hielo-200 text-xs" />
+            <input id="fam-menor2" type="text" placeholder="Nombre menor 2" class="w-full px-3 py-2 rounded-xl bg-hielo-50 border-2 border-hielo-200 text-xs" />
+            <input id="fam-menor3" type="text" placeholder="Nombre menor 3" class="w-full px-3 py-2 rounded-xl bg-hielo-50 border-2 border-hielo-200 text-xs" />
+            <input id="fam-menor4" type="text" placeholder="Nombre menor 4" class="w-full px-3 py-2 rounded-xl bg-hielo-50 border-2 border-hielo-200 text-xs" />
+          </div>
         </div>
         <div>
           <label class="block text-xs font-bold text-codegra-800 mb-1">Observaciones</label>
-          <textarea id="fam-obs" rows="2" placeholder="Alergias, carrito bebé..." class="w-full px-3.5 py-2.5 rounded-xl bg-hielo-50 border-2 border-hielo-200 text-sm"></textarea>
+          <textarea id="fam-obs" rows="2" placeholder="Alergias, adultos adicionales, observaciones..." class="w-full px-3.5 py-2.5 rounded-xl bg-hielo-50 border-2 border-hielo-200 text-sm"></textarea>
         </div>
         <div class="flex gap-2.5 pt-2">
           <button type="button" onclick="cerrarModal('modal-familia')" class="flex-1 py-3 rounded-xl bg-hielo-100 text-codegra-800 text-xs font-bold cursor-pointer">Cancelar</button>
-          <button type="submit" class="flex-1 py-3 rounded-xl bg-navidad-600 text-white text-xs font-bold shadow-sm cursor-pointer">Guardar Familia</button>
+          <button type="submit" class="flex-1 py-3 rounded-xl bg-navidad-600 text-white text-xs font-bold shadow-sm cursor-pointer">Guardar Colegiado</button>
         </div>
       </form>
     </div>
@@ -1077,11 +875,11 @@ Adjuntamos vuestra invitación oficial con código QR personal para acceder a la
   <div id="modal-qr-preview" class="hidden fixed inset-0 z-50 bg-codegra-900/60 backdrop-blur-xs flex items-end md:items-center justify-center p-0 md:p-4">
     <div class="bg-white w-full md:max-w-md rounded-t-3xl md:rounded-3xl shadow-float overflow-hidden animate-sheet">
       <div class="px-6 py-4 border-b border-hielo-200 flex items-center justify-between bg-hielo-50">
-        <h3 class="font-festive text-lg font-bold text-codegra-800">Invitación Navideña con QR</h3>
+        <h3 class="font-festive text-lg font-bold text-codegra-800">Tarjeta QR del Colegiado</h3>
         <button onclick="cerrarModal('modal-qr-preview')" class="p-1.5 rounded-xl text-slate-400 hover:bg-hielo-200 cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <div class="p-6 flex flex-col items-center text-center space-y-4">
-        <img id="qr-card-img" src="" alt="Tarjeta QR" class="w-full max-w-[300px] rounded-2xl shadow-card border-2 border-white" />
+        <img id="qr-card-img" src="" alt="Tarjeta QR" class="w-full max-w-[310px] rounded-2xl shadow-card border-2 border-white" />
         <div class="flex gap-2.5 w-full">
           <a id="qr-card-download" download="invitacion_navidad_2026.png" href="#" class="flex-1 py-3 rounded-xl bg-codegra-800 text-white text-xs font-bold flex items-center justify-center gap-1.5">
             <i data-lucide="download" class="w-4 h-4"></i> Descargar PNG
@@ -1113,25 +911,125 @@ Adjuntamos vuestra invitación oficial con código QR personal para acceder a la
     </div>
   </div>
 
-  <!-- Modal Importar JSON / CSV -->
-  <div id="modal-importar" class="hidden fixed inset-0 z-50 bg-codegra-900/60 backdrop-blur-xs flex items-end md:items-center justify-center p-0 md:p-4">
-    <div class="bg-white w-full md:max-w-lg rounded-t-3xl md:rounded-3xl shadow-float overflow-hidden animate-sheet">
-      <div class="px-6 py-4 border-b border-hielo-200 flex items-center justify-between bg-hielo-50">
-        <h3 class="font-festive text-lg font-bold text-codegra-800">Importar Censo de Familias</h3>
+  <!-- Modal Importar CSV / JSON con Mapeo Visual -->
+  <div id="modal-importar" class="hidden fixed inset-0 z-50 bg-codegra-900/65 backdrop-blur-xs flex items-end md:items-center justify-center p-0 md:p-4">
+    <div class="bg-white w-full md:max-w-3xl rounded-t-3xl md:rounded-3xl shadow-float overflow-hidden animate-sheet max-h-[92vh] flex flex-col">
+      <div class="px-6 py-4 border-b border-hielo-200 flex items-center justify-between bg-hielo-50 shrink-0">
+        <div>
+          <h3 class="font-festive text-lg font-bold text-codegra-800">Importar Censo de Colegiados (CSV / JSON)</h3>
+          <p class="text-[11px] text-slate-500">1 fila por colegiado/a · Mapea las columnas antes de confirmar</p>
+        </div>
         <button onclick="cerrarModal('modal-importar')" class="p-1.5 rounded-xl text-slate-400 hover:bg-hielo-200 cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
-      <div class="p-6 space-y-4">
-        <p class="text-xs text-slate-600 leading-relaxed">
-          Pega el JSON de familias o selecciona un archivo <code class="font-mono bg-hielo-100 px-1 rounded">.json</code> / <code class="font-mono bg-hielo-100 px-1 rounded">.csv</code>. Esta acción reemplaza el listado completo en <code class="font-mono">PropertiesService</code>.
-        </p>
-        <input type="file" accept=".json,.csv" onchange="leerArchivoImportacion(event)" class="block w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-codegra-50 file:text-codegra-800 hover:file:bg-codegra-100" />
-        <textarea id="import-json-text" rows="5" placeholder='[{"id":"F001","num":"12345","nombre":"Familia López","email":"...","kids":["Leo (5)"],"n":2,"verified":true}]'
-          class="w-full p-3 rounded-xl bg-hielo-50 border-2 border-hielo-200 text-xs font-mono"></textarea>
-        <div class="flex gap-2.5">
-          <button onclick="cerrarModal('modal-importar')" class="flex-1 py-3 rounded-xl bg-hielo-100 text-codegra-800 text-xs font-bold cursor-pointer">Cancelar</button>
-          <button onclick="ejecutarImportacion()" class="flex-1 py-3 rounded-xl bg-navidad-600 text-white text-xs font-bold cursor-pointer">Reemplazar Base de Datos</button>
+
+      <div class="p-6 space-y-4 overflow-y-auto">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+          <div>
+            <label class="block text-xs font-bold text-codegra-800 mb-1">1. Selecciona archivo (.csv o .json)</label>
+            <input id="import-file-input" type="file" accept=".json,.csv,.txt" onchange="leerArchivoImportacion(event)"
+              class="block w-full text-xs text-slate-500 file:mr-3 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-codegra-800 file:text-white hover:file:bg-codegra-900 cursor-pointer" />
+          </div>
+          <div class="flex items-center gap-4 pt-4 sm:pt-5">
+            <label class="flex items-center gap-2 text-xs font-bold text-codegra-800 cursor-pointer">
+              <input id="import-has-header" type="checkbox" checked onchange="reprocesarImportacionRaw()" class="w-4 h-4 rounded text-codegra-800" />
+              <span>La 1ª fila son cabeceras</span>
+            </label>
+            <select id="import-delimiter" onchange="reprocesarImportacionRaw()" class="px-2.5 py-1.5 rounded-xl bg-hielo-50 border border-hielo-200 text-xs font-bold text-codegra-800">
+              <option value="auto">Separador: Auto</option>
+              <option value=";">Punto y coma (;)</option>
+              <option value=",">Coma (,)</option>
+              <option value="\t">Tabulador</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="import-mapper-box" class="hidden space-y-3 p-4 rounded-2xl bg-hielo-50 border-2 border-hielo-200">
+          <div class="flex items-center justify-between">
+            <h4 class="text-xs font-extrabold uppercase tracking-wider text-codegra-800 flex items-center gap-1.5">
+              <i data-lucide="columns-3" class="w-4 h-4 text-navidad-600"></i>
+              <span>2. Mapeo de Columnas (<span id="import-rows-count">0</span> filas en CSV)</span>
+            </h4>
+            <span class="text-[11px] text-slate-500">Se agrupa 1 fila por Nº de colegiado</span>
+          </div>
+
+          <div id="import-mapping-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-56 overflow-y-auto pr-1"></div>
+        </div>
+
+        <div id="import-preview-box" class="hidden space-y-2">
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-elfo-700">
+            3. Vista previa (1 fila = 1 colegiado/a · Total niños calculado)
+          </h4>
+          <div class="overflow-x-auto rounded-2xl border border-hielo-200">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead class="bg-hielo-100 text-[10px] font-extrabold uppercase text-codegra-800">
+                <tr>
+                  <th class="py-2 px-3">ID</th>
+                  <th class="py-2 px-3">Nº Col.</th>
+                  <th class="py-2 px-3">Colegiada/o</th>
+                  <th class="py-2 px-3 text-center">Total Niños</th>
+                  <th class="py-2 px-3">Menores Inscritos</th>
+                  <th class="py-2 px-3">Móvil / Email</th>
+                </tr>
+              </thead>
+              <tbody id="import-preview-body" class="divide-y divide-hielo-100 bg-white"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <details id="import-raw-details" class="text-xs">
+          <summary class="cursor-pointer font-bold text-codegra-700 hover:text-codegra-900 select-none">
+            Ver o pegar JSON / CSV en bruto
+          </summary>
+          <textarea id="import-json-text" rows="4" oninput="onManualTextImportInput()"
+            placeholder='Pega aquí el contenido de tu CSV o un array JSON'
+            class="mt-2 w-full p-3 rounded-xl bg-hielo-50 border-2 border-hielo-200 text-xs font-mono"></textarea>
+        </details>
+
+        <div class="flex gap-2.5 pt-2 shrink-0">
+          <button type="button" onclick="cerrarModal('modal-importar')" class="flex-1 py-3 rounded-xl bg-hielo-100 text-codegra-800 text-xs font-bold cursor-pointer">Cancelar</button>
+          <button id="btn-ejecutar-import" type="button" onclick="ejecutarImportacion()" class="flex-1 py-3 rounded-xl bg-navidad-600 hover:bg-navidad-700 text-white text-xs font-bold shadow-sm cursor-pointer">
+            Importar Colegiados
+          </button>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- Modal Vaciar Censo Completo (Solo Admin + Contraseña) -->
+  <div id="modal-vaciar-censo" class="hidden fixed inset-0 z-50 bg-codegra-900/70 backdrop-blur-xs flex items-end md:items-center justify-center p-0 md:p-4">
+    <div class="bg-white w-full md:max-w-md rounded-t-3xl md:rounded-3xl shadow-float overflow-hidden animate-sheet">
+      <div class="px-6 py-4 border-b border-navidad-200 flex items-center justify-between bg-navidad-50">
+        <div class="flex items-center gap-2 text-navidad-700">
+          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+          <h3 class="font-festive text-lg font-bold">Vaciar Censo Completo</h3>
+        </div>
+        <button onclick="cerrarModal('modal-vaciar-censo')" class="p-1.5 rounded-xl text-navidad-700/60 hover:bg-navidad-100 cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form onsubmit="ejecutarVaciarCenso(event)" class="p-6 space-y-4">
+        <div class="p-3.5 rounded-2xl bg-navidad-50 border border-navidad-200 text-xs text-navidad-800 leading-relaxed">
+          <strong>Acción irreversible:</strong> Se eliminarán todos los colegiados inscritos (<span id="vaciar-count-label" class="font-bold">0</span>), sus registros de entrada en puerta, turnos de fotomatón y contadores, dejando el censo a <strong>0</strong>.
+        </div>
+
+        <div>
+          <label for="vaciar-censo-pass" class="block text-xs font-extrabold uppercase tracking-wider text-codegra-800 mb-1.5">
+            Confirma tu contraseña de administrador
+          </label>
+          <input id="vaciar-censo-pass" type="password" required autocomplete="current-password" placeholder="Introduce tu contraseña..."
+            class="w-full px-3.5 py-3 rounded-xl bg-hielo-50 border-2 border-hielo-200 text-sm font-semibold focus:outline-none focus:border-navidad-600 focus:bg-white" />
+        </div>
+
+        <div class="flex gap-2.5 pt-2">
+          <button type="button" onclick="cerrarModal('modal-vaciar-censo')" class="flex-1 py-3 rounded-xl bg-hielo-100 text-codegra-800 text-xs font-bold cursor-pointer">
+            Cancelar
+          </button>
+          <button id="btn-confirm-vaciar" type="submit" class="flex-1 py-3 rounded-xl bg-navidad-600 hover:bg-navidad-700 text-white text-xs font-bold shadow-sm cursor-pointer">
+            Eliminar Todo (Dejar a 0)
+          </button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -1158,1887 +1056,9 @@ Adjuntamos vuestra invitación oficial con código QR personal para acceder a la
   <div id="hidden-qr-canvas" class="hidden"></div>
   <div id="toast-container" class="fixed top-4 right-4 left-4 sm:left-auto sm:w-96 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-  <!-- ===================================================================== -->
-  <!-- LÓGICA DE APLICACIÓN                                                  -->
-  <!-- ===================================================================== -->
-  <script>
-    const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbxnlbNB0BMoyk7VwLr6egDzqQJCBBskYN-Vu262f3RuYgoLZDLDeD8kYwiwNe2TRz0JVQ/exec';
-
-    const STORAGE_KEYS = {
-      API_URL_OVERRIDE: 'navidad2026_api_url_override',
-      TOKEN: 'navidad2026_token',
-      USER: 'navidad2026_user',
-      DEMO_ENABLED: 'navidad2026_demo_enabled',
-      DEMO_ACTIVE: 'navidad2026_demo_active'
-    };
-
-    const APP = {
-      apiUrl: localStorage.getItem(STORAGE_KEYS.API_URL_OVERRIDE) || DEFAULT_API_URL,
-      token: localStorage.getItem(STORAGE_KEYS.TOKEN) || '',
-      user: JSON.parse(localStorage.getItem(STORAGE_KEYS.USER) || 'null'),
-      demoEnabled: localStorage.getItem(STORAGE_KEYS.DEMO_ENABLED) !== 'false',
-      demoMode: localStorage.getItem(STORAGE_KEYS.DEMO_ACTIVE) === 'true',
-      familias: [],
-      estado: { sent: {}, cuota: 1500, entradas: {}, fotos: {}, nfotos: {} },
-      firmasCache: {},
-      correoCfg: null,
-      filtroPuerta: 'todos',
-      tabActual: 'puerta',
-      familiaFotoActiva: null,
-      marcoSeleccionado: 'bastones',
-      perfilFamiliaId: null,
-      fotosPorFamiliaCache: {}, // almacena fotos subidas en sesión o recuperadas de Drive
-      scanners: { puerta: null, fotos: null },
-      demoDB: null
-    };
-
-    function crearDatosDemoIniciales() {
-      return {
-        familias: [
-          { id: 'F001', num: '18402', nombre: 'Elena Morales Ruiz', email: 'elena.morales@ejemplo.es', movil: '611223344', kids: ['Sofía (6)', 'Hugo (3)'], n: 2, verified: true, obs: '' },
-          { id: 'F002', num: '19115', nombre: 'Carlos Mendoza Ortega', email: 'cmendoza@ejemplo.es', movil: '622334455', kids: ['Valeria (8)'], n: 2, verified: true, obs: 'Acceso con carrito' },
-          { id: 'F003', num: '20489', nombre: 'Patricia Navarro Gil', email: 'pnavarro@ejemplo.es', movil: '633445566', kids: ['Mateo (4)', 'Lucas (2)', 'Noa (7)'], n: 2, verified: true, obs: '' },
-          { id: 'F004', num: '15730', nombre: 'Javier Torres Romero', email: 'jtorres@ejemplo.es', movil: '644556677', kids: ['Martina (5)'], n: 1, verified: false, obs: 'Pendiente confirmar nº colegiado' },
-          { id: 'F005', num: '21004', nombre: 'Laura Jiménez Castro', email: 'ljimenez@ejemplo.es', movil: '655667788', kids: ['Daniel (9)', 'Paula (6)'], n: 2, verified: true, obs: '' }
-        ],
-        entradas: { F001: '17:05', F003: '17:12' },
-        fotos: { F001: '17:18' },
-        fotou: { F001: 'admin' },
-        nfotos: { F001: 1 },
-        fotosGaleria: {},
-        sent: { F001: '14/12/2026 10:30', F002: '14/12/2026 10:31' },
-        log: [
-          ['16/12/2026 17:18:10', 'admin', 'foto_activada', 'F001', '18402', 'Elena Morales Ruiz', 'QR'],
-          ['16/12/2026 17:12:44', 'puerta1', 'entrada', 'F003', '20489', 'Patricia Navarro Gil', 'QR'],
-          ['16/12/2026 17:05:02', 'puerta1', 'entrada', 'F001', '18402', 'Elena Morales Ruiz', 'QR']
-        ],
-        usuarios: [
-          { u: 'fjcastilla.admin', nombre: 'Administrador Codegra', rol: 'admin', perm: [], activo: true },
-          { u: 'puerta1', nombre: 'Control Puerta Principal', rol: 'user', perm: ['entrada'], activo: true },
-          { u: 'fotomaton', nombre: 'Set Papá Noel', rol: 'user', perm: ['foto'], activo: true },
-          { u: 'secretaria', nombre: 'Secretaría Codegra', rol: 'user', perm: ['familias_editar', 'correos', 'exportar', 'log'], activo: true }
-        ]
-      };
-    }
-
-    APP.demoDB = crearDatosDemoIniciales();
-
-    function refreshIcons() {
-      if (window.lucide && typeof window.lucide.createIcons === 'function') {
-        window.lucide.createIcons();
-      }
-    }
-
-    function showToast(msg, tipo = 'info') {
-      const container = document.getElementById('toast-container');
-      const colors = {
-        success: 'bg-elfo-600 text-white border-elfo-700',
-        error: 'bg-navidad-600 text-white border-navidad-700',
-        warning: 'bg-estrella-500 text-codegra-900 border-estrella-600',
-        info: 'bg-codegra-800 text-white border-codegra-700'
-      };
-      const icons = { success: 'check-circle-2', error: 'alert-circle', warning: 'alert-triangle', info: 'info' };
-      const el = document.createElement('div');
-      el.className = `pointer-events-auto flex items-center gap-3 px-4 py-3.5 rounded-2xl shadow-float border text-xs font-bold transition-all duration-300 ${colors[tipo] || colors.info}`;
-      el.innerHTML = `<i data-lucide="${icons[tipo] || 'info'}" class="w-4 h-4 shrink-0"></i><span class="flex-1 leading-snug">${escapeHtml(msg)}</span>`;
-      container.appendChild(el);
-      refreshIcons();
-      setTimeout(() => {
-        el.style.opacity = '0';
-        el.style.transform = 'translateY(-8px)';
-        setTimeout(() => el.remove(), 300);
-      }, 3600);
-    }
-
-    function escapeHtml(str) {
-      return String(str == null ? '' : str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-    }
-
-    function horaActual() {
-      return new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
-    }
-
-    function tienePermiso(perm) {
-      if (!APP.user) return false;
-      if (APP.user.rol === 'admin') return true;
-      if (perm === '*') return true;
-      if (perm === 'admin') return false;
-      return [].concat(perm).some(p => (APP.user.perm || []).includes(p));
-    }
-
-    function esAdmin() {
-      return APP.user && APP.user.rol === 'admin';
-    }
-
-    /* =====================================================================
-     * GESTIÓN DE MODO DEMO Y CONFIGURACIÓN DE SERVIDOR (SOLO ADMIN)
-     * ===================================================================== */
-    function actualizarUIEntorno() {
-      const loginDemoWrap = document.getElementById('login-demo-wrapper');
-      if (loginDemoWrap) {
-        if (APP.demoEnabled) loginDemoWrap.classList.remove('hidden');
-        else loginDemoWrap.classList.add('hidden');
-      }
-
-      const topBanner = document.getElementById('demo-top-banner');
-      const bannerAdminBtns = document.getElementById('demo-banner-admin-actions');
-      if (topBanner) {
-        if (APP.demoMode) {
-          topBanner.classList.remove('hidden');
-          if (esAdmin()) bannerAdminBtns.classList.remove('hidden');
-          else bannerAdminBtns.classList.add('hidden');
-        } else {
-          topBanner.classList.add('hidden');
-        }
-      }
-
-      const badge = document.getElementById('env-status-badge');
-      const dot = document.getElementById('env-status-dot');
-      const label = document.getElementById('env-status-label');
-      if (badge && dot && label) {
-        if (APP.demoMode) {
-          badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold border bg-estrella-100 text-amber-900 border-estrella-400 ' + (esAdmin() ? 'cursor-pointer hover:bg-amber-200' : 'cursor-default');
-          dot.className = 'w-2 h-2 rounded-full bg-estrella-600 animate-pulse';
-          label.textContent = 'MODO DEMO';
-        } else {
-          badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold border bg-elfo-50 text-elfo-700 border-elfo-200 ' + (esAdmin() ? 'cursor-pointer hover:bg-elfo-100' : 'cursor-default');
-          dot.className = 'w-2 h-2 rounded-full bg-elfo-600';
-          label.textContent = 'EN VIVO';
-        }
-      }
-
-      const adminControls = document.getElementById('admin-system-controls');
-      const adminSwitch = document.getElementById('admin-demo-switch');
-      const adminStatusTxt = document.getElementById('admin-demo-status-text');
-      const btnResetDemo = document.getElementById('btn-reset-demo-admin');
-      const adminApiInput = document.getElementById('admin-api-url');
-
-      if (adminControls) {
-        if (esAdmin()) {
-          adminControls.classList.remove('hidden');
-          if (adminSwitch) adminSwitch.checked = APP.demoMode || APP.demoEnabled;
-          if (adminStatusTxt) {
-            adminStatusTxt.textContent = APP.demoMode
-              ? 'Activo ahora · Simulacro en curso'
-              : (APP.demoEnabled ? 'Habilitado en login (sesión actual en Real)' : 'Desactivado (oculto en login)');
-          }
-          if (btnResetDemo) {
-            if (APP.demoMode) btnResetDemo.classList.remove('hidden');
-            else btnResetDemo.classList.add('hidden');
-          }
-          if (adminApiInput && !adminApiInput.value) {
-            adminApiInput.value = APP.apiUrl;
-          }
-        } else {
-          adminControls.classList.add('hidden');
-        }
-      }
-      refreshIcons();
-    }
-
-    function onEnvBadgeClick() {
-      if (!esAdmin()) return;
-      cambiarTab('admin');
-    }
-
-    async function toggleDemoModeDesdeAdmin(activar) {
-      if (!esAdmin()) {
-        showToast('Solo un administrador puede cambiar el modo demo', 'error');
-        return;
-      }
-
-      APP.demoEnabled = activar;
-      APP.demoMode = activar;
-      localStorage.setItem(STORAGE_KEYS.DEMO_ENABLED, String(activar));
-      localStorage.setItem(STORAGE_KEYS.DEMO_ACTIVE, String(activar));
-
-      if (activar) {
-        showToast('Modo Demo activado para simulacro', 'warning');
-        actualizarUIEntorno();
-        await sincronizarTodo(false);
-      } else {
-        if (APP.token && APP.apiUrl) {
-          showToast('Modo Demo desactivado. Conectando a producción...', 'success');
-          actualizarUIEntorno();
-          try {
-            await sincronizarTodo(true);
-          } catch (e) {
-            cerrarSesion();
-          }
-        } else {
-          showToast('Modo Demo desactivado. Inicia sesión con credenciales reales.', 'info');
-          cerrarSesion();
-        }
-      }
-    }
-
-    function reiniciarDatosDemo() {
-      if (!esAdmin() || !APP.demoMode) return;
-      APP.demoDB = crearDatosDemoIniciales();
-      APP.fotosPorFamiliaCache = {};
-      APP.familiaFotoActiva = null;
-      document.getElementById('fotomaton-activo').classList.add('hidden');
-      document.getElementById('fotomaton-empty').classList.remove('hidden');
-      sincronizarTodo(false);
-      showToast('Datos de simulacro reiniciados al estado inicial', 'success');
-    }
-
-    function restaurarApiUrlDefecto() {
-      if (!esAdmin()) return;
-      localStorage.removeItem(STORAGE_KEYS.API_URL_OVERRIDE);
-      APP.apiUrl = DEFAULT_API_URL;
-      document.getElementById('admin-api-url').value = DEFAULT_API_URL;
-      document.getElementById('admin-api-ping-status').textContent = 'Restaurada URL por defecto';
-      showToast('URL del servidor restaurada al valor por defecto', 'info');
-    }
-
-    async function probarYGuardarApiAdmin() {
-      if (!esAdmin()) return;
-      const input = document.getElementById('admin-api-url');
-      const statusEl = document.getElementById('admin-api-ping-status');
-      const url = input.value.trim();
-
-      if (!url || !url.startsWith('https://')) {
-        showToast('Introduce una URL HTTPS válida terminada en /exec', 'error');
-        return;
-      }
-
-      statusEl.textContent = 'Probando conexión...';
-      try {
-        const res = await fetch(url);
-        const text = await res.text();
-        if (text.includes('API Navidad 2026')) {
-          APP.apiUrl = url;
-          if (url === DEFAULT_API_URL) localStorage.removeItem(STORAGE_KEYS.API_URL_OVERRIDE);
-          else localStorage.setItem(STORAGE_KEYS.API_URL_OVERRIDE, url);
-          statusEl.textContent = '✅ Conectado: API Navidad 2026';
-          showToast('Servidor verificado y guardado correctamente', 'success');
-        } else {
-          statusEl.textContent = '⚠️ Respuesta inesperada (revisa permisos de despliegue)';
-          showToast('El servidor respondió pero no devolvió la cabecera esperada', 'warning');
-        }
-      } catch (e) {
-        statusEl.textContent = '❌ Error de red o CORS';
-        showToast('No se pudo contactar con esa URL', 'error');
-      }
-    }
-
-    /* =====================================================================
-     * CLIENTE API
-     * ===================================================================== */
-    async function apiCall(fn, ...args) {
-      if (APP.demoMode) return mockApiCall(fn, ...args);
-
-      if (!APP.apiUrl || !APP.apiUrl.startsWith('http')) {
-        throw new Error('No hay URL de servidor configurada.');
-      }
-
-      let res;
-      try {
-        res = await fetch(APP.apiUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ fn, token: APP.token, args })
-        });
-      } catch (netErr) {
-        throw new Error('Error de red al conectar con Google Apps Script.');
-      }
-
-      const rawText = await res.text();
-      let json;
-      try {
-        json = JSON.parse(rawText);
-      } catch (parseErr) {
-        throw new Error('Google devolvió HTML en lugar de JSON. Verifica el despliegue.');
-      }
-
-      if (!json.ok) {
-        if (json.auth) {
-          cerrarSesion();
-          throw new Error(json.error || 'Sesión caducada');
-        }
-        throw new Error(json.error || 'Error en el servidor');
-      }
-      return json.data;
-    }
-
-    async function mockApiCall(fn, ...args) {
-      await new Promise(r => setTimeout(r, 150));
-      const db = APP.demoDB;
-      switch (fn) {
-        case 'yo': return APP.user;
-        case 'cargar': return JSON.stringify(db.familias);
-        case 'estado': return { sent: db.sent, cuota: 1480, entradas: db.entradas, fotos: db.fotos, nfotos: db.nfotos };
-        case 'pasar': {
-          const [id, hora] = args;
-          const fam = db.familias.find(f => f.id === id);
-          if (!fam) throw new Error('Código no válido');
-          if (db.entradas[id]) return { ok: false, when: db.entradas[id] };
-          db.entradas[id] = hora || horaActual();
-          db.log.unshift([new Date().toLocaleString('es-ES'), APP.user.u, 'entrada', id, fam.num, fam.nombre, 'Demo']);
-          return { ok: true, when: db.entradas[id] };
-        }
-        case 'entrada': {
-          const [id, marcada, hora] = args;
-          if (marcada) db.entradas[id] = hora || horaActual();
-          else delete db.entradas[id];
-          return true;
-        }
-        case 'pasarFoto': {
-          const [id, hora] = args;
-          if (!db.entradas[id]) return { ok: false, motivo: 'sin_entrada' };
-          if (db.fotos[id]) return { ok: true, reanuda: true, when: db.fotos[id], n: db.nfotos[id] || 0 };
-          db.fotos[id] = hora || horaActual();
-          db.fotou[id] = APP.user.u;
-          return { ok: true, when: db.fotos[id], n: 0 };
-        }
-        case 'subirFoto': {
-          const [{ id, b64 }] = args;
-          db.nfotos[id] = (db.nfotos[id] || 0) + 1;
-          if (!db.fotosGaleria[id]) db.fotosGaleria[id] = [];
-          db.fotosGaleria[id].push({
-            id: 'demo_' + Date.now(),
-            nombre: `${id}_foto_${db.nfotos[id]}.jpg`,
-            fecha: horaActual(),
-            dataUrl: 'data:image/jpeg;base64,' + b64
-          });
-          const fam = db.familias.find(f => f.id === id);
-          db.log.unshift([new Date().toLocaleString('es-ES'), APP.user.u, 'foto', id, fam?.num || '', fam?.nombre || '', 'Drive Demo #' + db.nfotos[id]]);
-          return { ok: true, n: db.nfotos[id] };
-        }
-        case 'fotosFamilia': {
-          const [id] = args;
-          return db.fotosGaleria[id] || [];
-        }
-        case 'familiaGuardar': {
-          const [f] = args;
-          const idx = db.familias.findIndex(x => x.id === f.id);
-          if (idx >= 0) db.familias[idx] = f; else db.familias.push(f);
-          return { id: f.id };
-        }
-        case 'familiaBorrar': {
-          db.familias = db.familias.filter(x => x.id !== args[0]);
-          return true;
-        }
-        case 'guardar': {
-          db.familias = JSON.parse(args[0]);
-          return true;
-        }
-        case 'firmas': {
-          const o = {};
-          args[0].forEach(id => o[id] = 'demo' + id.toLowerCase());
-          return o;
-        }
-        case 'estadoCorreo':
-          return { remitente: 'no-responder@codegra.es', nombre: 'Colegio de Enfermería de Granada', responder: 'secretaria@codegra.es', sent: db.sent, cuota: 1480, cuenta: 'secretaria@codegra.es', autorizado: true };
-        case 'guardarRemitente':
-          return { ...args[0], sent: db.sent, cuota: 1480, cuenta: 'secretaria@codegra.es', autorizado: true };
-        case 'enviarCodegra': {
-          const [o] = args;
-          const fecha = new Date().toLocaleString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-          if (!o.prueba) db.sent[o.id] = fecha;
-          db.log.unshift([new Date().toLocaleString('es-ES'), APP.user.u, o.prueba ? 'correo_prueba' : 'correo', o.id || '', '', '', o.to]);
-          return { fecha };
-        }
-        case 'verLog':
-          return { url: 'https://docs.google.com/spreadsheets', filas: db.log };
-        case 'usuarios':
-          return db.usuarios;
-        case 'guardarUsuario': {
-          const [u] = args;
-          const idx = db.usuarios.findIndex(x => x.u === u.u);
-          const pub = { u: u.u, nombre: u.nombre || u.u, rol: u.rol, perm: u.perm || [], activo: u.activo !== false };
-          if (idx >= 0) db.usuarios[idx] = pub; else db.usuarios.push(pub);
-          return pub;
-        }
-        case 'borrarUsuario':
-          db.usuarios = db.usuarios.filter(x => x.u !== args[0]);
-          return true;
-        case 'cambiarClave':
-          return { token: APP.token };
-        default:
-          return true;
-      }
-    }
-
-    /* =====================================================================
-     * AUTENTICACIÓN Y NAVEGACIÓN
-     * ===================================================================== */
-    function togglePassVisibility() {
-      const inp = document.getElementById('login-pass');
-      const icon = document.getElementById('pass-eye-icon');
-      const isPass = inp.type === 'password';
-      inp.type = isPass ? 'text' : 'password';
-      icon.setAttribute('data-lucide', isPass ? 'eye-off' : 'eye');
-      refreshIcons();
-    }
-
-    function mostrarErrorLogin(msg) {
-      const box = document.getElementById('login-error-box');
-      const txt = document.getElementById('login-error-text');
-      if (!msg) {
-        box.classList.add('hidden');
-        return;
-      }
-      txt.textContent = msg;
-      box.classList.remove('hidden');
-      refreshIcons();
-    }
-
-    async function manejarLogin(e) {
-      e.preventDefault();
-      mostrarErrorLogin('');
-
-      const u = document.getElementById('login-user').value.trim();
-      const clave = document.getElementById('login-pass').value;
-      if (!u || !clave) {
-        mostrarErrorLogin('Introduce tu usuario y contraseña.');
-        return;
-      }
-
-      const btn = document.getElementById('btn-login-submit');
-      btn.disabled = true;
-      btn.innerHTML = `<i data-lucide="loader-2" class="w-5 h-5 animate-spin"></i><span>Verificando acceso...</span>`;
-      refreshIcons();
-
-      try {
-        APP.demoMode = false;
-        localStorage.setItem(STORAGE_KEYS.DEMO_ACTIVE, 'false');
-
-        const data = await apiCall('login', u, clave);
-        APP.token = data.token;
-        APP.user = data.usuario;
-        localStorage.setItem(STORAGE_KEYS.TOKEN, APP.token);
-        localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(APP.user));
-
-        iniciarApp();
-        showToast(`¡Bienvenido/a, ${APP.user.nombre}!`, 'success');
-      } catch (err) {
-        mostrarErrorLogin(err.message);
-        showToast(err.message, 'error');
-      } finally {
-        btn.disabled = false;
-        btn.innerHTML = `<span>Entrar al Evento</span><i data-lucide="sparkles" class="w-5 h-5"></i>`;
-        refreshIcons();
-      }
-    }
-
-    function entrarModoDemo() {
-      if (!APP.demoEnabled) {
-        showToast('El modo demo ha sido desactivado por el administrador.', 'error');
-        return;
-      }
-      APP.demoMode = true;
-      localStorage.setItem(STORAGE_KEYS.DEMO_ACTIVE, 'true');
-      APP.token = 'demo-token';
-      APP.user = { u: 'fjcastilla.admin', nombre: 'Administrador (Demo)', rol: 'admin', perm: [], activo: true };
-      iniciarApp();
-      showToast('Modo Demo activado · Puedes desactivarlo en Actividad y Admin', 'warning');
-    }
-
-    function cerrarSesion() {
-      detenerCamaras();
-      APP.token = '';
-      APP.user = null;
-      APP.demoMode = false;
-      localStorage.removeItem(STORAGE_KEYS.TOKEN);
-      localStorage.removeItem(STORAGE_KEYS.USER);
-      localStorage.setItem(STORAGE_KEYS.DEMO_ACTIVE, 'false');
-      document.getElementById('view-app').classList.add('hidden');
-      document.getElementById('view-login').classList.remove('hidden');
-      actualizarUIEntorno();
-    }
-
-    function iniciarApp() {
-      document.getElementById('view-login').classList.add('hidden');
-      document.getElementById('view-app').classList.remove('hidden');
-
-      const inicial = (APP.user.nombre || APP.user.u || 'U').charAt(0).toUpperCase();
-      document.getElementById('desk-user-avatar').textContent = inicial;
-      document.getElementById('mob-user-avatar').textContent = inicial;
-      document.getElementById('sheet-user-avatar').textContent = inicial;
-      document.getElementById('desk-user-name').textContent = APP.user.nombre || APP.user.u;
-      document.getElementById('sheet-user-name').textContent = APP.user.nombre || APP.user.u;
-
-      const rolText = APP.user.rol === 'admin' ? 'Administrador Total' : `Operador (${(APP.user.perm || []).join(', ') || 'Consulta'})`;
-      document.getElementById('desk-user-role').textContent = rolText;
-      document.getElementById('sheet-user-role').textContent = rolText;
-
-      actualizarUIEntorno();
-      construirNavegacion();
-      sincronizarTodo(false);
-    }
-
-    function construirNavegacion() {
-      const items = [
-        { id: 'puerta', label: 'Puerta', fullLabel: 'Control de Puerta', icon: 'scan-line', show: tienePermiso('entrada') },
-        { id: 'fotos', label: 'Fotomatón', fullLabel: 'Fotomatón Papá Noel', icon: 'camera', show: tienePermiso('foto') },
-        { id: 'familias', label: 'Familias', fullLabel: 'Censo de Familias', icon: 'users', show: true },
-        { id: 'correos', label: 'Invitaciones', fullLabel: 'Invitaciones y QR', icon: 'mail', show: tienePermiso('correos') },
-        { id: 'admin', label: 'Admin', fullLabel: 'Actividad y Admin', icon: 'shield-check', show: tienePermiso(['log', 'admin']) }
-      ].filter(x => x.show);
-
-      const deskNav = document.getElementById('desktop-nav');
-      const mobNav = document.getElementById('mobile-tabbar');
-      deskNav.innerHTML = '';
-      mobNav.innerHTML = '';
-
-      items.forEach(it => {
-        const bDesk = document.createElement('button');
-        bDesk.id = `nav-desk-${it.id}`;
-        bDesk.onclick = () => cambiarTab(it.id);
-        bDesk.className = 'w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-bold transition-all text-codegra-100 hover:bg-white/10 cursor-pointer';
-        bDesk.innerHTML = `<i data-lucide="${it.icon}" class="w-5 h-5"></i><span>${it.fullLabel}</span>`;
-        deskNav.appendChild(bDesk);
-
-        const bMob = document.createElement('button');
-        bMob.id = `nav-mob-${it.id}`;
-        bMob.onclick = () => cambiarTab(it.id);
-        bMob.className = 'flex-1 flex flex-col items-center justify-center py-1.5 gap-1 rounded-2xl text-[11px] font-bold text-slate-400 transition-all cursor-pointer';
-        bMob.innerHTML = `<i data-lucide="${it.icon}" class="w-5 h-5"></i><span>${it.label}</span>`;
-        mobNav.appendChild(bMob);
-      });
-
-      if (tienePermiso('familias_editar')) {
-        document.getElementById('btn-importar-csv').classList.remove('hidden');
-        document.getElementById('btn-nueva-familia').classList.remove('hidden');
-      }
-
-      if (items.length > 0) {
-        const target = items.some(i => i.id === APP.tabActual) ? APP.tabActual : items[0].id;
-        cambiarTab(target);
-      }
-      refreshIcons();
-    }
-
-    function cambiarTab(id) {
-      detenerCamaras();
-      APP.tabActual = id;
-
-      document.querySelectorAll('.tab-panel').forEach(el => el.classList.add('hidden'));
-      const panel = document.getElementById(`tab-${id}`);
-      if (panel) panel.classList.remove('hidden');
-
-      const titulos = {
-        puerta: ['Control de Puerta', 'Acreditación rápida con QR o listado'],
-        fotos: ['Fotomatón Papá Noel', 'Marcos navideños con logos oficiales y Drive'],
-        familias: ['Censo de Familias', 'Listado de colegiados, niños y galería de fotos'],
-        correos: ['Invitaciones y QR', 'Envío oficial desde @codegra.es'],
-        admin: ['Actividad y Admin', 'Configuración del sistema, auditoría y usuarios']
-      };
-      if (titulos[id]) {
-        document.getElementById('header-title').textContent = titulos[id][0];
-        document.getElementById('header-subtitle').textContent = titulos[id][1];
-      }
-
-      document.querySelectorAll('[id^="nav-desk-"]').forEach(b => {
-        const active = b.id === `nav-desk-${id}`;
-        b.className = active
-          ? 'w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-bold bg-navidad-600 text-white shadow-md cursor-pointer'
-          : 'w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-bold text-codegra-100 hover:bg-white/10 cursor-pointer';
-      });
-
-      document.querySelectorAll('[id^="nav-mob-"]').forEach(b => {
-        const active = b.id === `nav-mob-${id}`;
-        b.className = active
-          ? 'flex-1 flex flex-col items-center justify-center py-1.5 gap-1 rounded-2xl text-[11px] font-extrabold text-navidad-600 bg-navidad-50 cursor-pointer'
-          : 'flex-1 flex flex-col items-center justify-center py-1.5 gap-1 rounded-2xl text-[11px] font-bold text-slate-400 cursor-pointer';
-      });
-
-      if (id === 'correos') cargarEstadoCorreo();
-      if (id === 'admin') {
-        actualizarUIEntorno();
-        if (tienePermiso('log')) cargarLog();
-        if (esAdmin()) {
-          document.getElementById('panel-usuarios-admin').classList.remove('hidden');
-          cargarUsuariosAdmin();
-        }
-      }
-      refreshIcons();
-    }
-
-    /* =====================================================================
-     * SINCRONIZACIÓN Y KPIs
-     * ===================================================================== */
-    async function sincronizarTodo(notificar = false) {
-      const icon = document.getElementById('sync-icon');
-      if (icon) icon.classList.add('animate-spin');
-      try {
-        const [rawFam, est] = await Promise.all([apiCall('cargar'), apiCall('estado')]);
-        APP.familias = typeof rawFam === 'string' ? JSON.parse(rawFam) : rawFam;
-        APP.estado = est || { sent: {}, cuota: 0, entradas: {}, fotos: {}, nfotos: {} };
-
-        actualizarKPIs();
-        renderListaPuerta();
-        renderTablaFamilias();
-        renderListaCorreos();
-
-        if (notificar) showToast('Datos actualizados correctamente', 'success');
-      } catch (e) {
-        showToast(e.message, 'error');
-        throw e;
-      } finally {
-        if (icon) icon.classList.remove('animate-spin');
-      }
-    }
-
-    function actualizarKPIs() {
-      const total = APP.familias.length;
-      const dentroIds = Object.keys(APP.estado.entradas || {});
-      const dentro = dentroIds.length;
-      let ninosDentro = 0;
-      dentroIds.forEach(id => {
-        const f = APP.familias.find(x => x.id === id);
-        if (f && Array.isArray(f.kids)) ninosDentro += f.kids.length;
-      });
-      const totalFotos = Object.values(APP.estado.nfotos || {}).reduce((acc, n) => acc + Number(n || 0), 0);
-
-      ['kpi-dentro', 'mob-kpi-dentro'].forEach(i => document.getElementById(i).textContent = dentro);
-      ['kpi-total', 'mob-kpi-total'].forEach(i => document.getElementById(i).textContent = total);
-      ['kpi-ninos', 'mob-kpi-ninos'].forEach(i => document.getElementById(i).textContent = ninosDentro);
-      ['kpi-fotos', 'mob-kpi-fotos'].forEach(i => document.getElementById(i).textContent = totalFotos);
-    }
-
-    /* =====================================================================
-     * 1. CONTROL DE PUERTA & ESCÁNER QR
-     * ===================================================================== */
-    function parsearCodigoQR(raw) {
-      const clean = String(raw || '').trim();
-      const parts = clean.split(':');
-      return { id: parts[0].toUpperCase(), firma: parts[1] || '' };
-    }
-
-    async function toggleCamara(modo) {
-      const box = document.getElementById(`box-cam-${modo}`);
-      const txt = document.getElementById(`txt-cam-${modo}`);
-      const containerId = `qr-reader-${modo}`;
-
-      if (APP.scanners[modo]) {
-        await detenerCamaras();
-        return;
-      }
-
-      await detenerCamaras();
-      box.classList.remove('hidden');
-      txt.textContent = 'Cerrar Cámara';
-
-      try {
-        const html5QrCode = new Html5Qrcode(containerId);
-        APP.scanners[modo] = html5QrCode;
-        await html5QrCode.start(
-          { facingMode: 'environment' },
-          { fps: 10, qrbox: { width: 220, height: 220 } },
-          async (decodedText) => {
-            await detenerCamaras();
-            if (modo === 'puerta') procesarLecturaPuerta(decodedText);
-            else procesarLecturaFoto(decodedText);
-          },
-          () => {}
-        );
-      } catch (err) {
-        box.classList.add('hidden');
-        txt.textContent = modo === 'puerta' ? 'Activar Cámara' : 'Escanear QR';
-        APP.scanners[modo] = null;
-        showToast('No se pudo acceder a la cámara. Revisa los permisos del navegador.', 'error');
-      }
-    }
-
-    async function detenerCamaras() {
-      for (const modo of ['puerta', 'fotos']) {
-        if (APP.scanners[modo]) {
-          try {
-            await APP.scanners[modo].stop();
-            APP.scanners[modo].clear();
-          } catch (e) {}
-          APP.scanners[modo] = null;
-        }
-        const box = document.getElementById(`box-cam-${modo}`);
-        const txt = document.getElementById(`txt-cam-${modo}`);
-        if (box) box.classList.add('hidden');
-        if (txt) txt.textContent = modo === 'puerta' ? 'Activar Cámara' : 'Escanear QR';
-      }
-    }
-
-    function validarManualPuerta(e) {
-      e.preventDefault();
-      const val = document.getElementById('input-qr-puerta').value.trim();
-      if (!val) return;
-      document.getElementById('input-qr-puerta').value = '';
-      procesarLecturaPuerta(val);
-    }
-
-    async function procesarLecturaPuerta(raw) {
-      const { id, firma } = parsearCodigoQR(raw);
-      const resBox = document.getElementById('res-puerta');
-      const fam = APP.familias.find(f => f.id === id);
-
-      try {
-        const r = await apiCall('pasar', id, horaActual(), firma);
-        resBox.classList.remove('hidden');
-
-        if (r.ok) {
-          APP.estado.entradas[id] = r.when;
-          actualizarKPIs();
-          renderListaPuerta();
-          renderTablaFamilias();
-          resBox.className = 'mt-4 rounded-2xl p-4 border-2 bg-elfo-50 border-elfo-600/30 text-elfo-700';
-          resBox.innerHTML = `
-            <div class="flex items-start gap-3">
-              <div class="w-10 h-10 rounded-xl bg-elfo-600 text-white flex items-center justify-center shrink-0">
-                <i data-lucide="check" class="w-6 h-6"></i>
-              </div>
-              <div>
-                <p class="font-festive text-sm font-bold">¡ACCESO AUTORIZADO! (${escapeHtml(r.when)})</p>
-                <p class="text-sm font-bold text-codegra-800 mt-0.5">${escapeHtml(fam ? fam.nombre : id)}</p>
-                <p class="text-xs text-slate-600 mt-1">
-                  ${fam && fam.kids?.length ? `Niños: <strong>${escapeHtml(fam.kids.join(', '))}</strong>` : 'Sin niños detallados'} · Pases: ${fam?.n || 1}
-                </p>
-              </div>
-            </div>`;
-          showToast(`Entrada registrada: ${fam ? fam.nombre : id}`, 'success');
-        } else if (r.motivo === 'qr_invalido') {
-          resBox.className = 'mt-4 rounded-2xl p-4 border-2 bg-navidad-50 border-navidad-200 text-navidad-700';
-          resBox.innerHTML = `<p class="font-bold text-sm">⛔ QR NO VÁLIDO O MANIPULADO</p><p class="text-xs mt-1">La firma criptográfica no coincide con el código ${escapeHtml(id)}.</p>`;
-          showToast('QR inválido detectado', 'error');
-        } else {
-          resBox.className = 'mt-4 rounded-2xl p-4 border-2 bg-estrella-100/70 border-estrella-400 text-amber-900';
-          resBox.innerHTML = `
-            <p class="font-festive text-sm font-bold">⚠️ ESTA FAMILIA YA ENTRÓ (${escapeHtml(r.when)})</p>
-            <p class="text-xs font-semibold mt-0.5">${escapeHtml(fam ? fam.nombre : id)}</p>`;
-          showToast(`Ya había entrado a las ${r.when}`, 'warning');
-        }
-        refreshIcons();
-      } catch (err) {
-        showToast(err.message, 'error');
-      }
-    }
-
-    function setFiltroPuerta(f) {
-      APP.filtroPuerta = f;
-      ['todos', 'pendientes', 'dentro'].forEach(k => {
-        const btn = document.getElementById(`fp-${k}`);
-        btn.className = k === f
-          ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-codegra-800 shadow-xs cursor-pointer'
-          : 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 cursor-pointer';
-      });
-      renderListaPuerta();
-    }
-
-    function renderListaPuerta() {
-      const q = (document.getElementById('search-puerta')?.value || '').toLowerCase().trim();
-      const cont = document.getElementById('lista-puerta');
-      if (!cont) return;
-
-      const filtradas = APP.familias.filter(f => {
-        const dentro = !!APP.estado.entradas[f.id];
-        if (APP.filtroPuerta === 'pendientes' && dentro) return false;
-        if (APP.filtroPuerta === 'dentro' && !dentro) return false;
-        if (!q) return true;
-        const txt = `${f.id} ${f.num} ${f.nombre} ${(f.kids || []).join(' ')}`.toLowerCase();
-        return txt.includes(q);
-      });
-
-      if (filtradas.length === 0) {
-        cont.innerHTML = `<div class="py-10 text-center text-xs text-slate-400">No hay familias que coincidan con el filtro actual.</div>`;
-        return;
-      }
-
-      cont.innerHTML = filtradas.map(f => {
-        const hora = APP.estado.entradas[f.id];
-        const dentro = !!hora;
-        return `
-          <div class="p-3.5 rounded-2xl border ${dentro ? 'bg-elfo-50/70 border-elfo-200' : 'bg-white border-hielo-200'} flex items-center justify-between gap-3 transition-all">
-            <div class="min-w-0 flex-1">
-              <div class="flex items-center gap-2 flex-wrap">
-                <span class="px-2 py-0.5 rounded-md bg-codegra-800 text-white font-mono text-[11px] font-bold">${escapeHtml(f.id)}</span>
-                ${f.num ? `<span class="text-[11px] font-bold text-codegra-600">Col. ${escapeHtml(f.num)}</span>` : ''}
-                ${dentro ? `<span class="px-2 py-0.5 rounded-full bg-elfo-100 text-elfo-700 text-[11px] font-bold">✓ Entró ${escapeHtml(hora)}</span>` : ''}
-              </div>
-              <p class="text-sm font-bold text-codegra-900 truncate mt-1">${escapeHtml(f.nombre)}</p>
-              <p class="text-xs text-slate-500 truncate">
-                ${f.kids?.length ? `🎄 ${escapeHtml(f.kids.join(', '))}` : 'Sin niños'} · ${f.n || 1} adultos
-              </p>
-            </div>
-            <div class="shrink-0">
-              ${dentro
-                ? `<button onclick="alternarEntradaManual('${f.id}', false)" class="px-3 py-2 rounded-xl bg-white hover:bg-navidad-50 text-slate-500 hover:text-navidad-600 border border-hielo-200 text-xs font-bold transition-colors cursor-pointer">Anular</button>`
-                : `<button onclick="procesarLecturaPuerta('${f.id}')" class="px-4 py-2.5 rounded-xl bg-navidad-600 hover:bg-navidad-700 active:scale-95 text-white text-xs font-bold shadow-xs transition-all cursor-pointer">Dar Paso</button>`
-              }
-            </div>
-          </div>`;
-      }).join('');
-    }
-
-    async function alternarEntradaManual(id, marcar) {
-      try {
-        await apiCall('entrada', id, marcar, marcar ? horaActual() : '');
-        if (marcar) APP.estado.entradas[id] = horaActual();
-        else delete APP.estado.entradas[id];
-        actualizarKPIs();
-        renderListaPuerta();
-        renderTablaFamilias();
-        showToast(marcar ? 'Entrada marcada manualmente' : 'Entrada anulada', 'info');
-      } catch (e) {
-        showToast(e.message, 'error');
-      }
-    }
-
-    /* =====================================================================
-     * 2. FOTOMATÓN CON PLANTILLAS NAVIDEÑAS + LOGOS CODEGRA & CAJA RURAL
-     * ===================================================================== */
-    function seleccionarMarcoFoto(marco) {
-      APP.marcoSeleccionado = marco;
-      ['bastones', 'navidad', 'polaroid', 'ninguno'].forEach(m => {
-        const btn = document.getElementById(`marco-btn-${m}`);
-        if (!btn) return;
-        btn.className = m === marco
-          ? 'p-2.5 rounded-2xl border-2 border-navidad-600 bg-navidad-50 text-left transition-all cursor-pointer shadow-xs'
-          : 'p-2.5 rounded-2xl border-2 border-hielo-200 bg-white hover:bg-hielo-50 text-left transition-all cursor-pointer';
-      });
-    }
-
-    function validarManualFoto(e) {
-      e.preventDefault();
-      const val = document.getElementById('input-qr-fotos').value.trim();
-      if (!val) return;
-      document.getElementById('input-qr-fotos').value = '';
-      procesarLecturaFoto(val);
-    }
-
-    async function procesarLecturaFoto(raw) {
-      const { id, firma } = parsearCodigoQR(raw);
-      const resBox = document.getElementById('res-foto-turno');
-      const fam = APP.familias.find(f => f.id === id);
-
-      try {
-        const r = await apiCall('pasarFoto', id, horaActual(), firma);
-        resBox.classList.remove('hidden');
-
-        if (r.ok) {
-          APP.estado.fotos[id] = r.when;
-          APP.estado.nfotos[id] = r.n || 0;
-          APP.familiaFotoActiva = fam || { id, nombre: id, num: '', kids: [] };
-
-          resBox.className = 'rounded-2xl p-3.5 border bg-elfo-50 border-elfo-200 text-elfo-700 text-xs font-bold';
-          resBox.textContent = r.reanuda
-            ? `✓ Sesión reanudada para ${APP.familiaFotoActiva.nombre} (${r.n} fotos previas)`
-            : `✓ Turno de fotos activado para ${APP.familiaFotoActiva.nombre}`;
-
-          activarPanelDisparoFoto();
-          showToast('Familia lista en el set de fotos', 'success');
-        } else {
-          resBox.className = 'rounded-2xl p-3.5 border bg-navidad-50 border-navidad-200 text-navidad-700 text-xs';
-          if (r.motivo === 'sin_entrada') {
-            resBox.innerHTML = `<strong>⛔ No ha pasado por puerta:</strong> Esta familia aún no ha registrado su entrada.`;
-          } else if (r.motivo === 'ya_foto') {
-            resBox.innerHTML = `<strong>⚠️ Turno ocupado:</strong> Sesión iniciada por <strong>${escapeHtml(r.por)}</strong> a las ${escapeHtml(r.when)}.`;
-          } else {
-            resBox.innerHTML = `<strong>⛔ QR no válido.</strong>`;
-          }
-          showToast('No se pudo activar el turno de fotos', 'error');
-        }
-      } catch (err) {
-        showToast(err.message, 'error');
-      }
-    }
-
-    function activarPanelDisparoFoto() {
-      const f = APP.familiaFotoActiva;
-      if (!f) return;
-      document.getElementById('fotomaton-empty').classList.add('hidden');
-      document.getElementById('fotomaton-activo').classList.remove('hidden');
-      document.getElementById('fm-fam-id').textContent = f.id;
-      document.getElementById('fm-fam-num').textContent = f.num ? `Col. ${f.num}` : 'Sin nº colegiado';
-      document.getElementById('fm-fam-nombre').textContent = f.nombre;
-      document.getElementById('fm-fam-kids').textContent = f.kids?.length ? `Niños: ${f.kids.join(', ')}` : '';
-
-      const n = APP.estado.nfotos[f.id] || 0;
-      const badge = document.getElementById('badge-fotos-subidas');
-      badge.classList.remove('hidden');
-      badge.textContent = `${n} ${n === 1 ? 'foto subida' : 'fotos subidas'}`;
-    }
-
-    function cerrarTurnoFoto() {
-      APP.familiaFotoActiva = null;
-      document.getElementById('fotomaton-activo').classList.add('hidden');
-      document.getElementById('fotomaton-empty').classList.remove('hidden');
-      document.getElementById('badge-fotos-subidas').classList.add('hidden');
-      document.getElementById('fm-upload-status').classList.add('hidden');
-    }
-
-    /* Dibujo vectorial nítido de ambos logotipos sobre Canvas */
-    function dibujarLogosInstitucionalesEnCanvas(ctx, xCenter, yTop, scale = 1) {
-      ctx.save();
-      ctx.translate(xCenter, yTop);
-      ctx.scale(scale, scale);
-
-      // --- 1. LOGO CODEGRA (Izquierda del bloque) ---
-      ctx.save();
-      ctx.translate(-235, 0);
-      // Figura celeste izquierda
-      ctx.fillStyle = '#8ABCE8';
-      ctx.beginPath(); ctx.arc(54, 10, 6.5, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath();
-      ctx.moveTo(36, 20);
-      ctx.bezierCurveTo(43, 15, 50, 18, 60, 22);
-      ctx.bezierCurveTo(66, 19, 71, 18, 74, 21);
-      ctx.bezierCurveTo(67, 26, 64, 33, 67, 41);
-      ctx.bezierCurveTo(60, 37, 54, 37, 47, 42);
-      ctx.bezierCurveTo(42, 45, 37, 43, 40, 36);
-      ctx.bezierCurveTo(43, 29, 41, 24, 36, 20);
-      ctx.fill();
-
-      // Figura azul marino derecha
-      ctx.fillStyle = '#004A99';
-      ctx.beginPath(); ctx.arc(85, 10, 6.5, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath();
-      ctx.moveTo(67, 18);
-      ctx.bezierCurveTo(73, 16, 79, 18, 86, 22);
-      ctx.bezierCurveTo(94, 19, 100, 17, 105, 20);
-      ctx.bezierCurveTo(108, 24, 102, 28, 97, 32);
-      ctx.bezierCurveTo(94, 36, 96, 42, 99, 47);
-      ctx.bezierCurveTo(101, 52, 94, 54, 89, 48);
-      ctx.bezierCurveTo(83, 43, 77, 43, 70, 48);
-      ctx.bezierCurveTo(64, 53, 59, 49, 63, 43);
-      ctx.bezierCurveTo(67, 35, 69, 27, 67, 18);
-      ctx.fill();
-
-      // Palabra codegra
-      ctx.fillStyle = '#8ABCE8';
-      ctx.font = 'bold 38px "Fredoka", sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('codegra', 65, 72);
-      ctx.restore();
-
-      // Separador central
-      ctx.fillStyle = '#CBD5E1';
-      ctx.fillRect(-15, 12, 2, 58);
-
-      // --- 2. LOGO CAJA RURAL GRANADA (Derecha del bloque) ---
-      ctx.save();
-      ctx.translate(10, 4);
-      ctx.fillStyle = '#007A4D';
-      // Espiga izquierda
-      ctx.beginPath(); ctx.moveTo(6, 24); ctx.lineTo(22, 40); ctx.lineTo(22, 49); ctx.lineTo(6, 33); ctx.closePath(); ctx.fill();
-      ctx.beginPath(); ctx.moveTo(22, 24); ctx.lineTo(34, 36); ctx.lineTo(34, 45); ctx.lineTo(22, 33); ctx.closePath(); ctx.fill();
-      ctx.beginPath(); ctx.moveTo(6, 37); ctx.lineTo(22, 53); ctx.lineTo(22, 62); ctx.lineTo(6, 46); ctx.closePath(); ctx.fill();
-      // Espiga central
-      ctx.beginPath(); ctx.moveTo(37, 8); ctx.lineTo(48, 19); ctx.lineTo(48, 28); ctx.lineTo(37, 17); ctx.closePath(); ctx.fill();
-      ctx.beginPath(); ctx.moveTo(48, 8); ctx.lineTo(59, 19); ctx.lineTo(59, 28); ctx.lineTo(48, 17); ctx.closePath(); ctx.fill();
-      ctx.beginPath(); ctx.moveTo(37, 21); ctx.lineTo(48, 32); ctx.lineTo(48, 41); ctx.lineTo(37, 30); ctx.closePath(); ctx.fill();
-      ctx.beginPath(); ctx.moveTo(48, 21); ctx.lineTo(59, 32); ctx.lineTo(59, 41); ctx.lineTo(48, 30); ctx.closePath(); ctx.fill();
-      ctx.beginPath(); ctx.moveTo(37, 34); ctx.lineTo(48, 45); ctx.lineTo(48, 62); ctx.lineTo(43, 62); ctx.lineTo(43, 49); ctx.lineTo(37, 43); ctx.closePath(); ctx.fill();
-      ctx.beginPath(); ctx.moveTo(48, 34); ctx.lineTo(59, 43); ctx.lineTo(59, 49); ctx.lineTo(53, 55); ctx.lineTo(53, 62); ctx.lineTo(48, 62); ctx.closePath(); ctx.fill();
-      // Espiga derecha
-      ctx.beginPath(); ctx.moveTo(74, 24); ctx.lineTo(62, 36); ctx.lineTo(62, 45); ctx.lineTo(74, 33); ctx.closePath(); ctx.fill();
-      ctx.beginPath(); ctx.moveTo(90, 24); ctx.lineTo(74, 40); ctx.lineTo(74, 49); ctx.lineTo(90, 33); ctx.closePath(); ctx.fill();
-      ctx.beginPath(); ctx.moveTo(90, 37); ctx.lineTo(74, 53); ctx.lineTo(74, 62); ctx.lineTo(90, 46); ctx.closePath(); ctx.fill();
-
-      // Texto CAJA RURAL GRANADA
-      ctx.textAlign = 'left';
-      ctx.font = '900 18px "Plus Jakarta Sans", sans-serif';
-      ctx.fillText('CAJA RURAL', 100, 33);
-      ctx.font = '900 16px "Plus Jakarta Sans", sans-serif';
-      ctx.fillText('GRANADA', 100, 53);
-      ctx.restore();
-
-      ctx.restore();
-    }
-
-    function dibujarCopoNieve(ctx, cx, cy, r) {
-      ctx.save();
-      ctx.strokeStyle = 'rgba(255,255,255,0.9)';
-      ctx.lineWidth = Math.max(2, r * 0.14);
-      ctx.lineCap = 'round';
-      for (let i = 0; i < 6; i++) {
-        ctx.save();
-        ctx.translate(cx, cy);
-        ctx.rotate((i * Math.PI) / 3);
-        ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.lineTo(0, -r);
-        ctx.moveTo(0, -r * 0.6);
-        ctx.lineTo(-r * 0.25, -r * 0.82);
-        ctx.moveTo(0, -r * 0.6);
-        ctx.lineTo(r * 0.25, -r * 0.82);
-        ctx.stroke();
-        ctx.restore();
-      }
-      ctx.restore();
-    }
-
-    function componerFotoConPlantilla(file, marco, fam) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          const img = new Image();
-          img.onload = () => {
-            const maxSide = 1600;
-            let iw = img.width, ih = img.height;
-            if (iw > maxSide || ih > maxSide) {
-              if (iw > ih) { ih = Math.round((ih * maxSide) / iw); iw = maxSide; }
-              else { iw = Math.round((iw * maxSide) / ih); ih = maxSide; }
-            }
-
-            if (marco === 'ninguno') {
-              const c = document.createElement('canvas');
-              c.width = iw; c.height = ih;
-              c.getContext('2d').drawImage(img, 0, 0, iw, ih);
-              const dataUrl = c.toDataURL('image/jpeg', 0.88);
-              return resolve({ dataUrl, base64: dataUrl.split(',')[1] });
-            }
-
-            // Lienzo con marco navideño y faldón inferior institucional
-            const pad = Math.round(Math.min(iw, ih) * 0.055);
-            const footerH = Math.round(Math.max(150, Math.min(iw, ih) * 0.21));
-            const W = iw + pad * 2;
-            const H = ih + pad + footerH;
-
-            const canvas = document.createElement('canvas');
-            canvas.width = W;
-            canvas.height = H;
-            const ctx = canvas.getContext('2d');
-
-            // 1. Fondo base según plantilla
-            if (marco === 'bastones') {
-              // Borde rayado rojo y blanco estilo bastones de caramelo / bolardos navideños
-              ctx.fillStyle = '#FFFFFF';
-              ctx.fillRect(0, 0, W, H);
-              ctx.save();
-              ctx.fillStyle = '#C81E2B';
-              const step = Math.round(pad * 1.15);
-              for (let x = -H; x < W + H; x += step * 2) {
-                ctx.beginPath();
-                ctx.moveTo(x, 0);
-                ctx.lineTo(x + step, 0);
-                ctx.lineTo(x + step - H, H);
-                ctx.lineTo(x - H, H);
-                ctx.closePath();
-                ctx.fill();
-              }
-              ctx.restore();
-            } else if (marco === 'navidad') {
-              const g = ctx.createLinearGradient(0, 0, W, H);
-              g.addColorStop(0, '#1E6B40');
-              g.addColorStop(0.5, '#2E8B57');
-              g.addColorStop(1, '#1E6B40');
-              ctx.fillStyle = g;
-              ctx.fillRect(0, 0, W, H);
-            } else {
-              // Polaroid invernal celeste pastel
-              const g = ctx.createLinearGradient(0, 0, 0, H);
-              g.addColorStop(0, '#DCEAF8');
-              g.addColorStop(1, '#FFFFFF');
-              ctx.fillStyle = g;
-              ctx.fillRect(0, 0, W, H);
-            }
-
-            // 2. Faldón inferior blanco limpio para los logotipos y rótulo
-            const faldY = pad + ih;
-            ctx.fillStyle = '#FFFFFF';
-            ctx.fillRect(pad * 0.45, faldY, W - pad * 0.9, footerH - pad * 0.45);
-
-            // 3. Dibujar la fotografía con contorno blanco interior
-            ctx.fillStyle = '#FFFFFF';
-            ctx.fillRect(pad - 6, pad - 6, iw + 12, ih + 12);
-            ctx.drawImage(img, pad, pad, iw, ih);
-
-            // 4. Adornos navideños según estilo
-            if (marco === 'bastones') {
-              // Bolardos navideños decorativos en las 4 esquinas interiores
-              const rBol = Math.round(pad * 0.55);
-              [[pad, pad], [W - pad, pad], [pad, faldY], [W - pad, faldY]].forEach(([bx, by]) => {
-                ctx.fillStyle = '#FFFFFF';
-                ctx.beginPath(); ctx.arc(bx, by, rBol + 4, 0, Math.PI * 2); ctx.fill();
-                ctx.fillStyle = '#C81E2B';
-                ctx.beginPath(); ctx.arc(bx, by, rBol, 0, Math.PI * 2); ctx.fill();
-                ctx.fillStyle = '#FBBF24';
-                ctx.beginPath(); ctx.arc(bx, by, rBol * 0.42, 0, Math.PI * 2); ctx.fill();
-              });
-              dibujarCopoNieve(ctx, pad + 38, pad + 38, 22);
-              dibujarCopoNieve(ctx, W - pad - 38, pad + 38, 22);
-            } else if (marco === 'navidad') {
-              // Bolas navideñas rojas y doradas colgando arriba
-              const bolas = [
-                { x: pad + 55, r: 22, c: '#C81E2B' },
-                { x: pad + 110, r: 16, c: '#F59E0B' },
-                { x: W - pad - 55, r: 22, c: '#C81E2B' },
-                { x: W - pad - 110, r: 16, c: '#F59E0B' }
-              ];
-              bolas.forEach(b => {
-                ctx.strokeStyle = '#FBBF24';
-                ctx.lineWidth = 3;
-                ctx.beginPath(); ctx.moveTo(b.x, pad); ctx.lineTo(b.x, pad + 26); ctx.stroke();
-                ctx.fillStyle = b.c;
-                ctx.beginPath(); ctx.arc(b.x, pad + 26 + b.r, b.r, 0, Math.PI * 2); ctx.fill();
-              });
-              dibujarCopoNieve(ctx, W / 2, pad + 36, 20);
-            }
-
-            // 5. Pegatina superior "FIESTA INFANTIL NAVIDEÑA 2026"
-            const pillW = Math.min(W * 0.56, 440);
-            const pillH = Math.round(footerH * 0.25);
-            const pillX = (W - pillW) / 2;
-            const pillY = faldY - pillH * 0.55;
-
-            ctx.fillStyle = '#8F111B';
-            ctx.beginPath(); ctx.roundRect(pillX, pillY + 4, pillW, pillH, 99); ctx.fill();
-
-            ctx.fillStyle = '#C81E2B';
-            ctx.strokeStyle = '#FFFFFF';
-            ctx.lineWidth = 4;
-            ctx.beginPath(); ctx.roundRect(pillX, pillY, pillW, pillH, 99); ctx.fill(); ctx.stroke();
-
-            ctx.fillStyle = '#FFFFFF';
-            ctx.font = `bold ${Math.round(pillH * 0.54)}px "Fredoka", sans-serif`;
-            ctx.textAlign = 'center';
-            ctx.fillText('Fiesta Infantil Navideña 2026', W / 2, pillY + pillH * 0.68);
-
-            // 6. Nombre de la familia si es estilo Polaroid
-            if (marco === 'polaroid' && fam) {
-              ctx.fillStyle = '#004A99';
-              ctx.font = `bold ${Math.round(footerH * 0.13)}px "Plus Jakarta Sans", sans-serif`;
-              ctx.fillText(`${fam.nombre}${fam.num ? ' · Col. ' + fam.num : ''}`, W / 2, pillY + pillH + Math.round(footerH * 0.17));
-            }
-
-            // 7. Dibujar ambos logotipos institucionales (Codegra + Caja Rural Granada)
-            const logoScale = Math.min(1.15, (W * 0.82) / 520);
-            const logoY = faldY + footerH * (marco === 'polaroid' ? 0.36 : 0.26);
-            dibujarLogosInstitucionalesEnCanvas(ctx, W / 2, logoY, logoScale);
-
-            const dataUrl = canvas.toDataURL('image/jpeg', 0.88);
-            resolve({ dataUrl, base64: dataUrl.split(',')[1] });
-          };
-          img.onerror = () => reject(new Error('No se pudo leer la imagen'));
-          img.src = e.target.result;
-        };
-        reader.onerror = () => reject(new Error('Error leyendo archivo'));
-        reader.readAsDataURL(file);
-      });
-    }
-
-    async function procesarFotoCapturada(event) {
-      const file = event.target.files?.[0];
-      event.target.value = '';
-      if (!file || !APP.familiaFotoActiva) return;
-
-      const statusBox = document.getElementById('fm-upload-status');
-      const statusTitle = document.getElementById('fm-status-title');
-      const statusSub = document.getElementById('fm-status-sub');
-      const previewImg = document.getElementById('fm-preview-img');
-      const dlLink = document.getElementById('fm-download-framed');
-
-      statusBox.classList.remove('hidden');
-      dlLink.classList.add('hidden');
-      statusTitle.textContent = 'Aplicando plantilla navideña y logos...';
-      statusSub.textContent = 'Preparando envío seguro a Google Drive';
-
-      try {
-        const f = APP.familiaFotoActiva;
-        const { dataUrl, base64 } = await componerFotoConPlantilla(file, APP.marcoSeleccionado, f);
-        previewImg.src = dataUrl;
-        dlLink.href = dataUrl;
-        dlLink.download = `navidad2026_${f.id}_${Date.now()}.jpg`;
-        dlLink.classList.remove('hidden');
-
-        statusTitle.textContent = 'Subiendo retrato a carpeta del colegiado...';
-        const r = await apiCall('subirFoto', { id: f.id, b64: base64, ts: Date.now() });
-
-        APP.estado.nfotos[f.id] = r.n;
-        if (!APP.fotosPorFamiliaCache[f.id]) APP.fotosPorFamiliaCache[f.id] = [];
-        APP.fotosPorFamiliaCache[f.id].push({
-          id: 'local_' + Date.now(),
-          nombre: `${f.num || f.id}_${r.n}.jpg`,
-          fecha: horaActual(),
-          dataUrl
-        });
-
-        actualizarKPIs();
-        activarPanelDisparoFoto();
-        renderTablaFamilias();
-
-        statusTitle.textContent = `✅ Guardada en Drive y en Perfil Familiar (Foto #${r.n})`;
-        statusSub.textContent = `Carpeta: ${f.num || f.id} - ${f.nombre}`;
-        showToast(`Foto #${r.n} enmarcada y subida correctamente`, 'success');
-      } catch (err) {
-        statusTitle.textContent = '❌ Error al procesar o subir la foto';
-        statusSub.textContent = err.message;
-        showToast(err.message, 'error');
-      }
-      refreshIcons();
-    }
-
-    /* =====================================================================
-     * 3. CENSO DE FAMILIAS Y GALERÍA EN EL PERFIL DE CADA COLEGIADO
-     * ===================================================================== */
-    function renderTablaFamilias() {
-      const q = (document.getElementById('search-familias')?.value || '').toLowerCase().trim();
-      const canEdit = tienePermiso('familias_editar');
-      const lista = APP.familias.filter(f => {
-        if (!q) return true;
-        return `${f.id} ${f.num} ${f.nombre} ${f.email || ''} ${f.movil || ''} ${(f.kids || []).join(' ')}`.toLowerCase().includes(q);
-      });
-
-      const tbody = document.getElementById('familias-table-body');
-      const mobCards = document.getElementById('familias-cards-mobile');
-      if (!tbody || !mobCards) return;
-
-      tbody.innerHTML = lista.map(f => {
-        const entro = APP.estado.entradas[f.id];
-        const nf = APP.estado.nfotos[f.id] || 0;
-        return `
-          <tr onclick="abrirPerfilFamilia('${f.id}')" class="hover:bg-hielo-100/70 transition-colors cursor-pointer">
-            <td class="py-3.5 px-4">
-              <span class="px-2 py-0.5 rounded-md bg-codegra-800 text-white font-mono text-xs font-bold">${escapeHtml(f.id)}</span>
-              <div class="text-xs text-slate-500 font-semibold mt-0.5">${f.num ? 'Col. ' + escapeHtml(f.num) : '—'}</div>
-            </td>
-            <td class="py-3.5 px-4">
-              <p class="font-bold text-codegra-900 hover:text-navidad-600 transition-colors">${escapeHtml(f.nombre)}</p>
-              ${f.obs ? `<p class="text-[11px] text-estrella-600 font-semibold mt-0.5">📝 ${escapeHtml(f.obs)}</p>` : ''}
-            </td>
-            <td class="py-3.5 px-4">
-              <span class="text-xs font-semibold text-slate-700">${f.kids?.length ? escapeHtml(f.kids.join(', ')) : '—'}</span>
-              <div class="text-[11px] text-slate-400">${f.n || 1} adultos</div>
-            </td>
-            <td class="py-3.5 px-4 text-xs text-slate-600">
-              ${f.email ? `<div>${escapeHtml(f.email)}</div>` : '<span class="text-slate-300">Oculto</span>'}
-              ${f.movil ? `<div class="text-slate-400">${escapeHtml(f.movil)}</div>` : ''}
-            </td>
-            <td class="py-3.5 px-4">
-              <div class="flex flex-col gap-1 items-start">
-                ${entro
-                  ? `<span class="px-2 py-0.5 rounded-full bg-elfo-100 text-elfo-700 text-[11px] font-bold">Entró ${escapeHtml(entro)}</span>`
-                  : `<span class="px-2 py-0.5 rounded-full bg-hielo-100 text-slate-500 text-[11px] font-semibold">Pendiente</span>`}
-                <span class="px-2 py-0.5 rounded-full ${nf > 0 ? 'bg-navidad-100 text-navidad-700 font-bold' : 'bg-slate-100 text-slate-400'} text-[11px]">
-                  📸 ${nf} ${nf === 1 ? 'foto' : 'fotos'}
-                </span>
-              </div>
-            </td>
-            <td class="py-3.5 px-4 text-right space-x-1" onclick="event.stopPropagation()">
-              <button onclick="abrirPerfilFamilia('${f.id}')" class="p-2 rounded-xl bg-navidad-50 hover:bg-navidad-100 text-navidad-600 cursor-pointer" title="Ver Perfil y Fotos">
-                <i data-lucide="images" class="w-4 h-4"></i>
-              </button>
-              <button onclick="verTarjetaQR('${f.id}')" class="p-2 rounded-xl bg-hielo-100 hover:bg-codegra-100 text-codegra-800 cursor-pointer" title="Ver QR">
-                <i data-lucide="qr-code" class="w-4 h-4"></i>
-              </button>
-              ${canEdit ? `
-                <button onclick="abrirModalFamilia('${f.id}')" class="p-2 rounded-xl bg-hielo-100 hover:bg-estrella-100 text-codegra-800 cursor-pointer" title="Editar">
-                  <i data-lucide="pencil" class="w-4 h-4"></i>
-                </button>
-                <button onclick="eliminarFamilia('${f.id}')" class="p-2 rounded-xl bg-hielo-100 hover:bg-navidad-100 text-navidad-600 cursor-pointer" title="Borrar">
-                  <i data-lucide="trash-2" class="w-4 h-4"></i>
-                </button>` : ''}
-            </td>
-          </tr>`;
-      }).join('');
-
-      mobCards.innerHTML = lista.map(f => {
-        const entro = APP.estado.entradas[f.id];
-        const nf = APP.estado.nfotos[f.id] || 0;
-        return `
-          <div onclick="abrirPerfilFamilia('${f.id}')" class="p-4 rounded-2xl border border-hielo-200 bg-white space-y-2.5 cursor-pointer active:scale-[0.99] transition-all">
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <div class="flex items-center gap-2 flex-wrap">
-                  <span class="px-2 py-0.5 rounded-md bg-codegra-800 text-white font-mono text-xs font-bold">${escapeHtml(f.id)}</span>
-                  ${f.num ? `<span class="text-xs font-bold text-codegra-600">Col. ${escapeHtml(f.num)}</span>` : ''}
-                  ${entro ? `<span class="px-2 py-0.5 rounded-full bg-elfo-100 text-elfo-700 text-[11px] font-bold">✓ ${escapeHtml(entro)}</span>` : ''}
-                  <span class="px-2 py-0.5 rounded-full ${nf > 0 ? 'bg-navidad-100 text-navidad-700 font-bold' : 'bg-slate-100 text-slate-400'} text-[11px]">📸 ${nf}</span>
-                </div>
-                <p class="font-bold text-codegra-900 mt-1">${escapeHtml(f.nombre)}</p>
-              </div>
-              <div class="flex gap-1" onclick="event.stopPropagation()">
-                <button onclick="abrirPerfilFamilia('${f.id}')" class="p-2 rounded-xl bg-navidad-50 text-navidad-600"><i data-lucide="images" class="w-4 h-4"></i></button>
-                <button onclick="verTarjetaQR('${f.id}')" class="p-2 rounded-xl bg-hielo-100 text-codegra-800"><i data-lucide="qr-code" class="w-4 h-4"></i></button>
-                ${canEdit ? `<button onclick="abrirModalFamilia('${f.id}')" class="p-2 rounded-xl bg-hielo-100 text-codegra-800"><i data-lucide="pencil" class="w-4 h-4"></i></button>` : ''}
-              </div>
-            </div>
-            <p class="text-xs text-slate-600">${f.kids?.length ? `🎄 ${escapeHtml(f.kids.join(', '))}` : 'Sin niños'} · ${f.n || 1} adultos</p>
-          </div>`;
-      }).join('');
-
-      refreshIcons();
-    }
-
-    async function abrirPerfilFamilia(id) {
-      const f = APP.familias.find(x => x.id === id);
-      if (!f) return;
-      APP.perfilFamiliaId = id;
-
-      document.getElementById('pf-id').textContent = f.id;
-      document.getElementById('pf-nombre').textContent = f.nombre;
-      document.getElementById('pf-sub').textContent = `${f.num ? 'Colegiado Nº ' + f.num : 'Sin nº colegiado'} · ${f.n || 1} adultos`;
-      document.getElementById('pf-kids').textContent = f.kids?.length ? f.kids.join(', ') : 'Sin niños detallados';
-
-      const horaEnt = APP.estado.entradas[f.id];
-      const entEl = document.getElementById('pf-entrada');
-      if (horaEnt) {
-        entEl.textContent = `✓ Dentro desde las ${horaEnt}`;
-        entEl.className = 'text-xs font-bold text-elfo-700 mt-1';
-      } else {
-        entEl.textContent = 'Aún no ha entrado';
-        entEl.className = 'text-xs font-semibold text-slate-400 mt-1';
-      }
-
-      document.getElementById('pf-contacto').textContent = [f.email, f.movil].filter(Boolean).join(' · ') || 'No visible';
-
-      const btnFoto = document.getElementById('pf-btn-ir-fotomaton');
-      if (tienePermiso('foto') && horaEnt) btnFoto.classList.remove('hidden');
-      else btnFoto.classList.add('hidden');
-
-      const grid = document.getElementById('pf-galeria-grid');
-      const countEl = document.getElementById('pf-fotos-count');
-      const numEsperado = APP.estado.nfotos[f.id] || 0;
-      countEl.textContent = numEsperado;
-
-      grid.innerHTML = `<div class="col-span-full py-8 text-center text-xs text-slate-400 flex flex-col items-center gap-2">
-        <i data-lucide="loader-2" class="w-5 h-5 animate-spin text-codegra-700"></i>
-        <span>Cargando galería del colegiado desde Drive...</span>
-      </div>`;
-
-      document.getElementById('modal-perfil-familia').classList.remove('hidden');
-      refreshIcons();
-
-      try {
-        let fotos = await apiCall('fotosFamilia', id);
-        if ((!fotos || fotos.length === 0) && APP.fotosPorFamiliaCache[id]) {
-          fotos = APP.fotosPorFamiliaCache[id];
-        }
-        renderGaleriaPerfil(fotos || []);
-      } catch (e) {
-        const cached = APP.fotosPorFamiliaCache[id] || [];
-        renderGaleriaPerfil(cached, e.message);
-      }
-    }
-
-    function renderGaleriaPerfil(fotos, errorMsg = '') {
-      const grid = document.getElementById('pf-galeria-grid');
-      const countEl = document.getElementById('pf-fotos-count');
-      countEl.textContent = fotos.length;
-
-      if (fotos.length === 0) {
-        grid.innerHTML = `
-          <div class="col-span-full py-8 px-4 text-center rounded-2xl border-2 border-dashed border-hielo-200 bg-hielo-50/70">
-            <p class="text-xs font-bold text-codegra-800">Esta familia aún no tiene retratos en su carpeta</p>
-            <p class="text-[11px] text-slate-500 mt-1">${errorMsg ? escapeHtml(errorMsg) : 'Cuando pasen por el fotomatón aparecerán aquí automáticamente.'}</p>
-          </div>`;
-        return;
-      }
-
-      grid.innerHTML = fotos.map((ft, idx) => `
-        <div class="group relative rounded-2xl overflow-hidden border-2 border-hielo-200 bg-hielo-50 aspect-[3/4] shadow-xs">
-          <img src="${ft.dataUrl}" alt="Retrato ${idx + 1}" onclick="ampliarImagenModal('${ft.dataUrl}')"
-            class="w-full h-full object-cover cursor-pointer group-hover:scale-105 transition-transform duration-300" />
-          <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/30 to-transparent p-2.5 flex items-center justify-between text-white">
-            <span class="text-[11px] font-bold">#${idx + 1} · ${escapeHtml(ft.fecha || '')}</span>
-            <a href="${ft.dataUrl}" download="${escapeHtml(ft.nombre || 'foto_navidad.jpg')}" onclick="event.stopPropagation()"
-              class="p-1.5 rounded-lg bg-white/20 hover:bg-white/40 text-white" title="Descargar">
-              <i data-lucide="download" class="w-3.5 h-3.5"></i>
-            </a>
-          </div>
-        </div>`).join('');
-      refreshIcons();
-    }
-
-    function ampliarImagenModal(src) {
-      if (!src) return;
-      document.getElementById('zoom-img-src').src = src;
-      document.getElementById('zoom-img-dl').href = src;
-      document.getElementById('modal-foto-zoom').classList.remove('hidden');
-      refreshIcons();
-    }
-
-    async function irAFotomatonDesdePerfil() {
-      const id = APP.perfilFamiliaId;
-      cerrarModal('modal-perfil-familia');
-      cambiarTab('fotos');
-      if (id) await procesarLecturaFoto(id);
-    }
-
-    function abrirModalFamilia(id) {
-      const isNew = !id;
-      document.getElementById('fam-is-new').value = isNew ? '1' : '0';
-      document.getElementById('modal-fam-title').textContent = isNew ? 'Alta Manual de Familia' : `Editar Familia ${id}`;
-
-      if (isNew) {
-        let maxM = 0;
-        APP.familias.forEach(x => { if (x.id.startsWith('M')) maxM = Math.max(maxM, parseInt(x.id.slice(1), 10) || 0); });
-        document.getElementById('fam-id').value = 'M' + String(maxM + 1).padStart(3, '0');
-        document.getElementById('fam-id').readOnly = false;
-        document.getElementById('fam-num').value = '';
-        document.getElementById('fam-nombre').value = '';
-        document.getElementById('fam-email').value = '';
-        document.getElementById('fam-movil').value = '';
-        document.getElementById('fam-kids').value = '';
-        document.getElementById('fam-n').value = 2;
-        document.getElementById('fam-verified').checked = true;
-        document.getElementById('fam-obs').value = '';
-      } else {
-        const f = APP.familias.find(x => x.id === id);
-        if (!f) return;
-        document.getElementById('fam-id').value = f.id;
-        document.getElementById('fam-id').readOnly = true;
-        document.getElementById('fam-num').value = f.num || '';
-        document.getElementById('fam-nombre').value = f.nombre || '';
-        document.getElementById('fam-email').value = f.email || '';
-        document.getElementById('fam-movil').value = f.movil || '';
-        document.getElementById('fam-kids').value = (f.kids || []).join(', ');
-        document.getElementById('fam-n').value = f.n || 1;
-        document.getElementById('fam-verified').checked = !!f.verified;
-        document.getElementById('fam-obs').value = f.obs || '';
-      }
-
-      document.getElementById('modal-familia').classList.remove('hidden');
-      refreshIcons();
-    }
-
-    async function guardarFamiliaForm(e) {
-      e.preventDefault();
-      const nueva = document.getElementById('fam-is-new').value === '1';
-      const kidsRaw = document.getElementById('fam-kids').value;
-      const payload = {
-        id: document.getElementById('fam-id').value.trim().toUpperCase(),
-        num: document.getElementById('fam-num').value.trim(),
-        nombre: document.getElementById('fam-nombre').value.trim(),
-        email: document.getElementById('fam-email').value.trim(),
-        movil: document.getElementById('fam-movil').value.trim(),
-        kids: kidsRaw ? kidsRaw.split(',').map(s => s.trim()).filter(Boolean) : [],
-        n: Number(document.getElementById('fam-n').value) || 1,
-        verified: document.getElementById('fam-verified').checked,
-        obs: document.getElementById('fam-obs').value.trim()
-      };
-
-      try {
-        const res = await apiCall('familiaGuardar', payload, nueva);
-        cerrarModal('modal-familia');
-        await sincronizarTodo(false);
-        showToast(`Familia ${res.id} guardada correctamente`, 'success');
-      } catch (err) {
-        showToast(err.message, 'error');
-      }
-    }
-
-    async function eliminarFamilia(id) {
-      if (!confirm(`¿Seguro que quieres borrar la familia ${id}?`)) return;
-      try {
-        await apiCall('familiaBorrar', id);
-        await sincronizarTodo(false);
-        showToast(`Familia ${id} eliminada`, 'info');
-      } catch (err) {
-        showToast(err.message, 'error');
-      }
-    }
-
-    function abrirModalImportar() {
-      document.getElementById('import-json-text').value = '';
-      document.getElementById('modal-importar').classList.remove('hidden');
-    }
-
-    function leerArchivoImportacion(e) {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        const txt = ev.target.result;
-        if (file.name.endsWith('.json')) {
-          document.getElementById('import-json-text').value = txt;
-        } else {
-          const lines = txt.split(/\r?\n/).filter(Boolean);
-          const arr = lines.slice(1).map((line, i) => {
-            const cols = line.split(/[;,]/).map(c => c.trim().replace(/^"|"$/g, ''));
-            return {
-              id: cols[0] || 'F' + String(i + 1).padStart(3, '0'),
-              num: cols[1] || '',
-              nombre: cols[2] || 'Sin nombre',
-              email: cols[3] || '',
-              movil: cols[4] || '',
-              kids: cols[5] ? cols[5].split('|').map(s => s.trim()) : [],
-              n: Number(cols[6]) || 2,
-              verified: true,
-              obs: cols[7] || ''
-            };
-          });
-          document.getElementById('import-json-text').value = JSON.stringify(arr, null, 2);
-        }
-      };
-      reader.readAsText(file);
-    }
-
-    async function ejecutarImportacion() {
-      const raw = document.getElementById('import-json-text').value.trim();
-      if (!raw) return;
-      try {
-        const parsed = JSON.parse(raw);
-        if (!Array.isArray(parsed)) throw new Error('Debe ser un array JSON');
-        await apiCall('guardar', JSON.stringify(parsed));
-        cerrarModal('modal-importar');
-        await sincronizarTodo(false);
-        showToast(`${parsed.length} familias importadas con éxito`, 'success');
-      } catch (e) {
-        showToast('Error al importar: ' + e.message, 'error');
-      }
-    }
-
-    /* =====================================================================
-     * 4. INVITACIONES QR FESTIVAS Y CORREOS
-     * ===================================================================== */
-    async function obtenerFirmaFamilia(id) {
-      if (APP.firmasCache[id]) return APP.firmasCache[id];
-      const ids = APP.familias.map(f => f.id);
-      if (!ids.includes(id)) ids.push(id);
-      const map = await apiCall('firmas', ids);
-      Object.assign(APP.firmasCache, map);
-      return APP.firmasCache[id];
-    }
-
-    async function generarTarjetaInvitacionBase64(fam) {
-      const firma = await obtenerFirmaFamilia(fam.id);
-      const qrPayload = `${fam.id}:${firma}`;
-
-      const holder = document.getElementById('hidden-qr-canvas');
-      holder.innerHTML = '';
-      new QRCode(holder, {
-        text: qrPayload,
-        width: 300,
-        height: 300,
-        colorDark: '#004A99',
-        colorLight: '#ffffff',
-        correctLevel: QRCode.CorrectLevel.H
-      });
-
-      await new Promise(r => setTimeout(r, 60));
-      const qrCanvas = holder.querySelector('canvas');
-
-      const card = document.createElement('canvas');
-      card.width = 640;
-      card.height = 860;
-      const ctx = card.getContext('2d');
-
-      const bgGrad = ctx.createLinearGradient(0, 0, 0, 860);
-      bgGrad.addColorStop(0, '#DCEAF8');
-      bgGrad.addColorStop(1, '#F7FAFD');
-      ctx.fillStyle = bgGrad;
-      ctx.fillRect(0, 0, 640, 860);
-
-      ctx.strokeStyle = '#FFFFFF';
-      ctx.lineWidth = 16;
-      ctx.strokeRect(8, 8, 624, 844);
-
-      // Logos institucionales arriba
-      dibujarLogosInstitucionalesEnCanvas(ctx, 320, 22, 0.85);
-
-      // Rótulo rojo tipo pegatina
-      ctx.fillStyle = '#8F111B';
-      ctx.beginPath(); ctx.roundRect(66, 114, 508, 88, 26); ctx.fill();
-
-      ctx.fillStyle = '#C81E2B';
-      ctx.strokeStyle = '#FFFFFF';
-      ctx.lineWidth = 6;
-      ctx.beginPath(); ctx.roundRect(66, 108, 508, 88, 26); ctx.fill(); ctx.stroke();
-
-      ctx.fillStyle = '#FFFFFF';
-      ctx.font = 'bold 34px "Fredoka", sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('Fiesta Infantil Navideña', 320, 154);
-      ctx.font = 'bold 14px "Plus Jakarta Sans", sans-serif';
-      ctx.fillStyle = '#FEF3C7';
-      ctx.fillText('PASE DE ACCESO FAMILIAR · 2026', 320, 180);
-
-      ctx.fillStyle = '#FFFFFF';
-      ctx.beginPath(); ctx.roundRect(60, 222, 520, 580, 32); ctx.fill();
-
-      if (qrCanvas) ctx.drawImage(qrCanvas, 170, 250, 300, 300);
-
-      ctx.fillStyle = '#004A99';
-      ctx.font = 'bold 24px monospace';
-      ctx.fillText(`${fam.id}${fam.num ? ' · Col. ' + fam.num : ''}`, 320, 596);
-
-      ctx.fillStyle = '#091A3A';
-      ctx.font = 'bold 23px "Plus Jakarta Sans", sans-serif';
-      ctx.fillText(String(fam.nombre || '').slice(0, 34), 320, 638);
-
-      ctx.fillStyle = '#2E8B57';
-      ctx.font = 'bold 17px "Plus Jakarta Sans", sans-serif';
-      const kidsTxt = fam.kids?.length ? `🎄 Niños: ${fam.kids.join(', ')}` : `Pases adultos: ${fam.n || 1}`;
-      ctx.fillText(kidsTxt.slice(0, 44), 320, 676);
-
-      ctx.fillStyle = '#64748B';
-      ctx.font = '13px "Plus Jakarta Sans", sans-serif';
-      ctx.fillText('Presenta este código QR en la entrada y en el fotomatón', 320, 730);
-      ctx.fillStyle = '#C81E2B';
-      ctx.font = 'bold 13px "Plus Jakarta Sans", sans-serif';
-      ctx.fillText('¡Feliz Navidad te desea Codegra!', 320, 758);
-
-      const dataUrl = card.toDataURL('image/png');
-      return { dataUrl, base64: dataUrl.split(',')[1] };
-    }
-
-    async function verTarjetaQR(id) {
-      const fam = APP.familias.find(f => f.id === id);
-      if (!fam) return;
-      try {
-        const { dataUrl } = await generarTarjetaInvitacionBase64(fam);
-        document.getElementById('qr-card-img').src = dataUrl;
-        const dl = document.getElementById('qr-card-download');
-        dl.href = dataUrl;
-        dl.download = `invitacion_${fam.id}_${fam.num || 'codegra'}.png`;
-        document.getElementById('modal-qr-preview').classList.remove('hidden');
-      } catch (e) {
-        showToast(e.message, 'error');
-      }
-    }
-
-    async function cargarEstadoCorreo() {
-      try {
-        const c = await apiCall('estadoCorreo');
-        APP.correoCfg = c;
-        document.getElementById('cfg-remitente').value = c.remitente || '';
-        document.getElementById('cfg-nombre').value = c.nombre || '';
-        document.getElementById('cfg-responder').value = c.responder || '';
-        document.getElementById('correo-cuota-badge').textContent = `Cuota: ${c.cuota} hoy`;
-        if (c.sent) Object.assign(APP.estado.sent, c.sent);
-        renderListaCorreos();
-      } catch (e) {
-        showToast(e.message, 'error');
-      }
-    }
-
-    async function guardarConfigCorreo() {
-      try {
-        const payload = {
-          remitente: document.getElementById('cfg-remitente').value.trim(),
-          nombre: document.getElementById('cfg-nombre').value.trim(),
-          responder: document.getElementById('cfg-responder').value.trim()
-        };
-        const c = await apiCall('guardarRemitente', payload);
-        APP.correoCfg = c;
-        showToast('Remitente @codegra.es guardado', 'success');
-      } catch (e) {
-        showToast(e.message, 'error');
-      }
-    }
-
-    function renderListaCorreos() {
-      const q = (document.getElementById('search-correos')?.value || '').toLowerCase().trim();
-      const cont = document.getElementById('lista-correos');
-      if (!cont) return;
-
-      const filtradas = APP.familias.filter(f => {
-        if (!q) return true;
-        return `${f.id} ${f.num} ${f.nombre} ${f.email || ''}`.toLowerCase().includes(q);
-      });
-
-      cont.innerHTML = filtradas.map(f => {
-        const enviado = APP.estado.sent?.[f.id];
-        return `
-          <div class="p-3.5 rounded-2xl border border-hielo-200 bg-white flex items-center justify-between gap-3">
-            <div class="min-w-0 flex-1">
-              <div class="flex items-center gap-2 flex-wrap">
-                <span class="px-2 py-0.5 rounded-md bg-codegra-800 text-white font-mono text-[11px] font-bold">${escapeHtml(f.id)}</span>
-                <span class="text-sm font-bold text-codegra-900 truncate">${escapeHtml(f.nombre)}</span>
-              </div>
-              <p class="text-xs text-slate-500 truncate mt-0.5">${f.email ? escapeHtml(f.email) : '<span class="text-navidad-600 font-semibold">Sin email registrado</span>'}</p>
-              ${enviado ? `<p class="text-[11px] text-elfo-600 font-bold mt-1">✓ Enviado el ${escapeHtml(enviado)}</p>` : ''}
-            </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <button onclick="verTarjetaQR('${f.id}')" class="p-2.5 rounded-xl bg-hielo-100 hover:bg-codegra-100 text-codegra-800 cursor-pointer" title="Previsualizar QR">
-                <i data-lucide="eye" class="w-4 h-4"></i>
-              </button>
-              <button ${!f.email ? 'disabled' : ''} onclick="enviarInvitacionFamilia('${f.id}')"
-                class="px-3.5 py-2.5 rounded-xl ${f.email ? 'bg-navidad-600 hover:bg-navidad-700 text-white cursor-pointer' : 'bg-hielo-100 text-slate-400 cursor-not-allowed'} text-xs font-bold flex items-center gap-1.5 transition-all">
-                <i data-lucide="send" class="w-3.5 h-3.5"></i> ${enviado ? 'Reenviar' : 'Enviar'}
-              </button>
-            </div>
-          </div>`;
-      }).join('');
-      refreshIcons();
-    }
-
-    async function enviarInvitacionFamilia(id) {
-      const fam = APP.familias.find(f => f.id === id);
-      if (!fam || !fam.email) return;
-
-      showToast(`Generando QR y enviando a ${fam.email}...`, 'info');
-      try {
-        const { base64 } = await generarTarjetaInvitacionBase64(fam);
-        const asunto = document.getElementById('mail-asunto').value.trim();
-        const cuerpo = document.getElementById('mail-cuerpo').value;
-        const r = await apiCall('enviarCodegra', { id: fam.id, to: fam.email, asunto, cuerpo, png: base64, prueba: false });
-        APP.estado.sent[fam.id] = r.fecha;
-        renderListaCorreos();
-        showToast(`Invitación enviada a ${fam.email}`, 'success');
-      } catch (e) {
-        showToast(e.message, 'error');
-      }
-    }
-
-    async function enviarCorreoPrueba() {
-      const destino = prompt('Introduce el email donde quieres recibir la invitación de prueba:');
-      if (!destino || !destino.includes('@')) return;
-      const famEjemplo = APP.familias[0] || { id: 'F001', num: '12345', nombre: 'Familia de Prueba', kids: ['Leo (5)'], n: 2 };
-      try {
-        const { base64 } = await generarTarjetaInvitacionBase64(famEjemplo);
-        const asunto = '[PRUEBA] ' + document.getElementById('mail-asunto').value.trim();
-        const cuerpo = document.getElementById('mail-cuerpo').value;
-        await apiCall('enviarCodegra', { id: famEjemplo.id, to: destino.trim(), asunto, cuerpo, png: base64, prueba: true });
-        showToast(`Correo de prueba enviado a ${destino}`, 'success');
-      } catch (e) {
-        showToast(e.message, 'error');
-      }
-    }
-
-    /* =====================================================================
-     * 5. LOG DE ACTIVIDAD Y GESTIÓN DE USUARIOS (ADMIN)
-     * ===================================================================== */
-    async function cargarLog() {
-      try {
-        const data = await apiCall('verLog', 200);
-        const link = document.getElementById('link-log-sheet');
-        if (data.url) {
-          link.href = data.url;
-          link.classList.remove('hidden');
-          link.classList.add('inline-flex');
-        }
-        const tbody = document.getElementById('log-table-body');
-        tbody.innerHTML = (data.filas || []).map(row => `
-          <tr class="hover:bg-hielo-50">
-            <td class="py-2.5 px-3 font-mono text-[11px] text-slate-500 whitespace-nowrap">${escapeHtml(row[0])}</td>
-            <td class="py-2.5 px-3 font-bold text-codegra-800">${escapeHtml(row[1])}</td>
-            <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-md bg-hielo-100 text-codegra-800 font-mono text-[11px] font-bold">${escapeHtml(row[2])}</span></td>
-            <td class="py-2.5 px-3 text-slate-600">${escapeHtml([row[3], row[5], row[6]].filter(Boolean).join(' · '))}</td>
-          </tr>`).join('') || `<tr><td colspan="4" class="py-8 text-center text-slate-400">Sin registros todavía</td></tr>`;
-      } catch (e) {
-        showToast(e.message, 'error');
-      }
-    }
-
-    async function cargarUsuariosAdmin() {
-      try {
-        const lista = await apiCall('usuarios');
-        const cont = document.getElementById('lista-usuarios');
-        cont.innerHTML = lista.map(u => `
-          <div class="p-3.5 rounded-2xl border border-hielo-200 bg-white flex items-center justify-between gap-2">
-            <div class="min-w-0">
-              <div class="flex items-center gap-2">
-                <span class="font-mono text-xs font-bold text-codegra-900">${escapeHtml(u.u)}</span>
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase ${u.rol === 'admin' ? 'bg-navidad-100 text-navidad-700' : 'bg-codegra-100 text-codegra-800'}">${escapeHtml(u.rol)}</span>
-                ${u.activo === false ? '<span class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-600 text-[10px] font-bold">Inactivo</span>' : ''}
-              </div>
-              <p class="text-xs text-slate-500 truncate mt-0.5">${escapeHtml(u.nombre)} ${u.perm?.length ? '· ' + escapeHtml(u.perm.join(', ')) : ''}</p>
-            </div>
-            <div class="flex gap-1 shrink-0">
-              <button onclick='abrirModalUsuario(${JSON.stringify(u)})' class="p-2 rounded-xl bg-hielo-100 hover:bg-codegra-100 text-codegra-800 cursor-pointer"><i data-lucide="pencil" class="w-4 h-4"></i></button>
-              ${u.u !== APP.user.u ? `<button onclick="eliminarUsuarioAdmin('${u.u}')" class="p-2 rounded-xl bg-hielo-100 hover:bg-navidad-100 text-navidad-600 cursor-pointer"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ''}
-            </div>
-          </div>`).join('');
-        refreshIcons();
-      } catch (e) {
-        showToast(e.message, 'error');
-      }
-    }
-
-    function abrirModalUsuario(u) {
-      const isNew = !u;
-      document.getElementById('modal-usr-title').textContent = isNew ? 'Nuevo Usuario del Equipo' : `Editar ${u.u}`;
-      document.getElementById('usr-u').value = isNew ? '' : u.u;
-      document.getElementById('usr-u').readOnly = !isNew;
-      document.getElementById('usr-rol').value = isNew ? 'user' : u.rol;
-      document.getElementById('usr-nombre').value = isNew ? '' : (u.nombre || '');
-      document.getElementById('usr-clave').value = '';
-      document.getElementById('usr-clave').required = isNew;
-      document.getElementById('usr-activo').checked = isNew ? true : u.activo !== false;
-
-      const perms = isNew ? ['entrada'] : (u.perm || []);
-      document.querySelectorAll('input[name="usr-perm"]').forEach(cb => cb.checked = perms.includes(cb.value));
-      togglePermisosBox();
-      document.getElementById('modal-usuario').classList.remove('hidden');
-    }
-
-    function togglePermisosBox() {
-      const isAdmin = document.getElementById('usr-rol').value === 'admin';
-      document.getElementById('usr-permisos-box').classList.toggle('opacity-40', isAdmin);
-    }
-
-    async function guardarUsuarioForm(e) {
-      e.preventDefault();
-      const perm = [];
-      document.querySelectorAll('input[name="usr-perm"]:checked').forEach(cb => perm.push(cb.value));
-      const payload = {
-        u: document.getElementById('usr-u').value.trim().toLowerCase(),
-        rol: document.getElementById('usr-rol').value,
-        nombre: document.getElementById('usr-nombre').value.trim(),
-        clave: document.getElementById('usr-clave').value,
-        perm,
-        activo: document.getElementById('usr-activo').checked
-      };
-      try {
-        await apiCall('guardarUsuario', payload);
-        cerrarModal('modal-usuario');
-        cargarUsuariosAdmin();
-        showToast('Usuario guardado correctamente', 'success');
-      } catch (err) {
-        showToast(err.message, 'error');
-      }
-    }
-
-    async function eliminarUsuarioAdmin(u) {
-      if (!confirm(`¿Eliminar definitivamente al usuario ${u}?`)) return;
-      try {
-        await apiCall('borrarUsuario', u);
-        cargarUsuariosAdmin();
-        showToast(`Usuario ${u} eliminado`, 'info');
-      } catch (err) {
-        showToast(err.message, 'error');
-      }
-    }
-
-    /* =====================================================================
-     * UTILIDADES DE MODALES Y CLAVE PROPIA
-     * ===================================================================== */
-    function cerrarModal(id) {
-      document.getElementById(id).classList.add('hidden');
-    }
-
-    function abrirMenuPerfilMovil() {
-      document.getElementById('modal-perfil-movil').classList.remove('hidden');
-      refreshIcons();
-    }
-
-    function abrirModalClave() {
-      document.getElementById('clave-vieja').value = '';
-      document.getElementById('clave-nueva').value = '';
-      document.getElementById('modal-clave').classList.remove('hidden');
-    }
-
-    async function cambiarClaveForm(e) {
-      e.preventDefault();
-      try {
-        const res = await apiCall('cambiarClave', document.getElementById('clave-vieja').value, document.getElementById('clave-nueva').value);
-        if (res.token) {
-          APP.token = res.token;
-          localStorage.setItem(STORAGE_KEYS.TOKEN, APP.token);
-        }
-        cerrarModal('modal-clave');
-        showToast('Contraseña actualizada con éxito', 'success');
-      } catch (err) {
-        showToast(err.message, 'error');
-      }
-    }
-
-    /* =====================================================================
-     * ARRANQUE INICIAL
-     * ===================================================================== */
-    document.addEventListener('DOMContentLoaded', () => {
-      actualizarUIEntorno();
-      refreshIcons();
-
-      if (APP.demoMode && APP.demoEnabled) {
-        entrarModoDemo();
-      } else if (APP.token && APP.user) {
-        APP.demoMode = false;
-        iniciarApp();
-      }
-    });
-  </script>
+  <script src="./js/config.js?v=6"></script>
+  <script src="./js/api.js?v=6"></script>
+  <script src="./js/media.js?v=6"></script>
+  <script src="./js/app.js?v=6"></script>
 </body>
 </html>
