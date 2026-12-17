@@ -1,0 +1,77 @@
+<!-- 4. SECCIÓN: CORREOS -->
+        <section id="tab-correos" class="tab-panel hidden space-y-5">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <div class="lg:col-span-5 bg-white/95 rounded-3xl border-2 border-white shadow-card p-5 space-y-4">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h3 class="font-festive text-lg font-bold text-codegra-800">Remitente @codegra.es</h3>
+                  <p class="text-xs text-slate-500">Envío oficial vía Google Workspace</p>
+                </div>
+                <span id="correo-cuota-badge" class="px-2.5 py-1 rounded-full bg-codegra-50 text-codegra-800 border border-codegra-200 text-xs font-bold">
+                  Cuota: --
+                </span>
+              </div>
+
+              <div class="space-y-3">
+                <div>
+                  <label class="block text-xs font-bold text-codegra-800 mb-1">Dirección remitente (@codegra.es)</label>
+                  <input id="cfg-remitente" type="email" placeholder="no-responder@codegra.es"
+                    class="w-full px-3.5 py-2.5 rounded-xl bg-hielo-50 border-2 border-hielo-200 text-sm focus:outline-none focus:border-codegra-700" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-codegra-800 mb-1">Nombre visible</label>
+                  <input id="cfg-nombre" type="text" placeholder="Colegio de Enfermería de Granada"
+                    class="w-full px-3.5 py-2.5 rounded-xl bg-hielo-50 border-2 border-hielo-200 text-sm focus:outline-none focus:border-codegra-700" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-codegra-800 mb-1">Responder a (opcional)</label>
+                  <input id="cfg-responder" type="email" placeholder="secretaria@codegra.es"
+                    class="w-full px-3.5 py-2.5 rounded-xl bg-hielo-50 border-2 border-hielo-200 text-sm focus:outline-none focus:border-codegra-700" />
+                </div>
+                <button onclick="guardarConfigCorreo()" class="w-full py-2.5 px-4 rounded-xl bg-codegra-800 hover:bg-codegra-900 text-white text-xs font-bold transition-colors cursor-pointer">
+                  Guardar Configuración de Correo
+                </button>
+              </div>
+
+              <hr class="border-hielo-200" />
+
+              <div class="space-y-3">
+                <h4 class="text-xs font-extrabold uppercase tracking-wider text-codegra-700">Plantilla del Mensaje</h4>
+                <div>
+                  <label class="block text-xs font-bold text-codegra-800 mb-1">Asunto</label>
+                  <input id="mail-asunto" type="text" value="🎄 Invitación Fiesta Infantil Navideña 2026 · Codegra"
+                    class="w-full px-3.5 py-2.5 rounded-xl bg-hielo-50 border-2 border-hielo-200 text-sm focus:outline-none focus:border-codegra-700" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-codegra-800 mb-1">Texto del correo</label>
+                  <textarea id="mail-cuerpo" rows="4"
+                    class="w-full px-3.5 py-2.5 rounded-xl bg-hielo-50 border-2 border-hielo-200 text-sm focus:outline-none focus:border-codegra-700">Estimado/a colegiado/a,
+
+Adjuntamos vuestra invitación oficial con código QR único para acceder a la Fiesta Infantil Navideña 2026 del Colegio Oficial de Enfermería de Granada.
+
+¡Os esperamos con mucha ilusión!</textarea>
+                </div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-7 bg-white/95 rounded-3xl border-2 border-white shadow-card p-5 space-y-4">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <h3 class="font-festive text-lg font-bold text-codegra-800">Tarjetas QR Únicas por Colegiado</h3>
+                  <p class="text-xs text-slate-500">Cada tarjeta incluye el QR del colegiado y el nombre de todos sus menores</p>
+                </div>
+                <button onclick="enviarCorreoPrueba()" class="px-3.5 py-2 rounded-xl bg-estrella-100 hover:bg-amber-200/70 text-amber-900 border border-estrella-400/50 text-xs font-bold flex items-center gap-1.5 self-start cursor-pointer">
+                  <i data-lucide="send" class="w-3.5 h-3.5"></i> Enviar Prueba
+                </button>
+              </div>
+
+              <div class="relative">
+                <i data-lucide="search" class="w-4 h-4 text-codegra-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                <input id="search-correos" type="search" oninput="renderListaCorreos()" placeholder="Buscar colegiado/a para enviar o previsualizar tarjeta QR..."
+                  class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-hielo-50 border-2 border-hielo-200 text-sm focus:outline-none focus:border-codegra-700" />
+              </div>
+
+              <div id="lista-correos" class="space-y-2.5 max-h-[60vh] overflow-y-auto pr-1"></div>
+            </div>
+          </div>
+        </section>
