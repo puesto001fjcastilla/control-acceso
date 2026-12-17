@@ -1,5 +1,15 @@
 <!-- 5. SECCIÓN: ADMIN -->
         <section id="tab-admin" class="tab-panel hidden space-y-5">
+          <div class="bg-white/95 rounded-3xl border-2 border-white shadow-card p-4 flex items-center justify-between gap-3">
+            <div>
+              <h4 class="font-festive text-sm font-bold text-codegra-800">Reno Rudolf (Asistente navideño)</h4>
+              <p class="text-[11px] text-slate-500">Mostrar u ocultar la mascota interactiva en este navegador</p>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer shrink-0">
+              <input id="toggle-mascot-switch" type="checkbox" checked class="sr-only peer" onchange="toggleMascotaVisible(this.checked)">
+              <div class="w-12 h-7 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[3px] after:left-[3px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-elfo-600"></div>
+            </label>
+          </div>
           <div id="admin-system-controls" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-5">
             <div class="bg-white/95 rounded-3xl border-2 border-white shadow-card p-5 flex flex-col justify-between gap-4">
               <div class="flex items-start justify-between gap-3">
