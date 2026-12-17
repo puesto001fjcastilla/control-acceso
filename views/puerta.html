@@ -1,0 +1,69 @@
+<!-- 1. SECCIÓN: PUERTA -->
+        <section id="tab-puerta" class="tab-panel space-y-5">
+          <div class="grid grid-cols-3 gap-2.5 sm:hidden">
+            <div class="bg-white/95 rounded-2xl p-3 border-2 border-white shadow-soft text-center">
+              <p class="text-[11px] font-bold text-slate-500">Colegiados</p>
+              <p class="font-festive text-xl font-bold text-elfo-600 mt-0.5"><span id="mob-kpi-dentro">0</span><span class="text-xs font-sans font-semibold text-slate-400">/<span id="mob-kpi-total">0</span></span></p>
+            </div>
+            <div class="bg-white/95 rounded-2xl p-3 border-2 border-white shadow-soft text-center">
+              <p class="text-[11px] font-bold text-slate-500">Niños</p>
+              <p id="mob-kpi-ninos" class="font-festive text-lg font-bold text-estrella-600 mt-0.5">0/0</p>
+            </div>
+            <div class="bg-white/95 rounded-2xl p-3 border-2 border-white shadow-soft text-center">
+              <p class="text-[11px] font-bold text-slate-500">Fotos</p>
+              <p id="mob-kpi-fotos" class="font-festive text-xl font-bold text-codegra-800 mt-0.5">0</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <div class="lg:col-span-5 bg-white/95 rounded-3xl border-2 border-white shadow-card p-5">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h3 class="font-festive text-lg font-bold text-codegra-800">Escáner de Entrada</h3>
+                  <p class="text-xs text-slate-500">Lee el QR único del colegiado/a</p>
+                </div>
+                <button id="btn-toggle-cam-puerta" onclick="toggleCamara('puerta')"
+                  class="px-3.5 py-2 rounded-xl bg-navidad-600 hover:bg-navidad-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all active:scale-95 cursor-pointer">
+                  <i data-lucide="qr-code" class="w-4 h-4"></i>
+                  <span id="txt-cam-puerta">Activar Cámara</span>
+                </button>
+              </div>
+
+              <div id="box-cam-puerta" class="hidden mb-4 relative scan-pulse rounded-2xl bg-codegra-900 overflow-hidden aspect-square max-h-72 mx-auto border-2 border-navidad-600">
+                <div id="qr-reader-puerta" class="w-full h-full"></div>
+              </div>
+
+              <form onsubmit="validarManualPuerta(event)" class="flex gap-2">
+                <input id="input-qr-puerta" type="text" placeholder="Código (ej. F001 o F001:firma)"
+                  class="flex-1 px-3.5 py-2.5 rounded-xl bg-hielo-50 border-2 border-hielo-200 text-xs font-mono uppercase focus:outline-none focus:border-codegra-700 focus:bg-white" />
+                <button type="submit" class="px-4 py-2.5 rounded-xl bg-codegra-800 hover:bg-codegra-900 text-white text-xs font-bold transition-colors cursor-pointer">
+                  Validar
+                </button>
+              </form>
+
+              <div id="res-puerta" class="hidden mt-4 rounded-2xl p-4 border transition-all"></div>
+            </div>
+
+            <div class="lg:col-span-7 bg-white/95 rounded-3xl border-2 border-white shadow-card p-5">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                <div>
+                  <h3 class="font-festive text-lg font-bold text-codegra-800">Acceso Rápido por Colegiado</h3>
+                  <p class="text-xs text-slate-500">Busca por nº colegiado, nombre o menor inscrito</p>
+                </div>
+                <div class="flex gap-1.5 bg-hielo-100 p-1 rounded-xl self-start">
+                  <button onclick="setFiltroPuerta('todos')" id="fp-todos" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-codegra-800 shadow-xs cursor-pointer">Todos</button>
+                  <button onclick="setFiltroPuerta('pendientes')" id="fp-pendientes" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 cursor-pointer">Pendientes</button>
+                  <button onclick="setFiltroPuerta('dentro')" id="fp-dentro" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 cursor-pointer">Dentro</button>
+                </div>
+              </div>
+
+              <div class="relative mb-4">
+                <i data-lucide="search" class="w-4 h-4 text-codegra-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                <input id="search-puerta" type="search" oninput="renderListaPuerta()" placeholder="Buscar colegiado/a, nº o menor..."
+                  class="w-full pl-10 pr-4 py-3 rounded-2xl bg-hielo-50 border-2 border-hielo-200 text-sm focus:outline-none focus:border-codegra-700 focus:bg-white transition-all" />
+              </div>
+
+              <div id="lista-puerta" class="space-y-2.5 max-h-[58vh] overflow-y-auto pr-1"></div>
+            </div>
+          </div>
+        </section>
