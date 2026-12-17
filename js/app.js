@@ -1816,6 +1816,10 @@ async function ejecutarBorrarLog(e) {
   try {
     await apiCall('borrarLog', clave);
     cerrarModal('modal-borrar-log');
+
+    const tbody = document.getElementById('log-table-body');
+    if (tbody) tbody.innerHTML = '<tr><td colspan="4" class="py-8 text-center text-slate-400">Sin registros todavía</td></tr>';
+
     await cargarLog();
     showToast('Registro de actividad vaciado correctamente', 'success');
   } catch (err) {
