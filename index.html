@@ -78,7 +78,19 @@
       </div>
 
       <nav id="desktop-nav" class="flex-1 px-3.5 py-5 space-y-1.5 overflow-y-auto"></nav>
-
+      
+      <!-- Acceso directo Usuarios Activos (Solo Superadmin) -->
+      <div id="desk-usuarios-activos-box" class="hidden px-3.5 pb-3 pt-2 border-t border-white/10">
+        <div class="flex items-center justify-between px-1 mb-2">
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-codegra-200 flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-elfo-600 animate-pulse"></span>
+            Usuarios activos
+          </span>
+          <button onclick="filtrarLogPorUsuario('')" class="text-[10px] font-bold text-codegra-200 hover:text-white cursor-pointer" title="Ver todos">Todos</button>
+        </div>
+        <div id="desk-usuarios-activos-list" class="space-y-1 max-h-36 overflow-y-auto pr-0.5"></div>
+      </div>
+      
       <div class="p-4 border-t border-white/10 bg-black/20">
         <div class="flex items-center gap-3 mb-3">
           <div id="desk-user-avatar" class="w-10 h-10 rounded-xl bg-navidad-600 border-2 border-white/80 text-white font-festive font-bold flex items-center justify-center text-base shrink-0">A</div>
