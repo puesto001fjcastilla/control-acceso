@@ -70,11 +70,11 @@ async function toggleDemoModeDesdeAdmin(activar) {
   if (activar) {
     showToast('Modo Demo activado para simulacro', 'warning');
     actualizarUIEntorno();
-    await sincronizarTodo(false);
+    await Todo(false);
   } else if (APP.token && APP.apiUrl) {
     showToast('Modo Demo desactivado. Conectando a producción...', 'success');
     actualizarUIEntorno();
-    try { await sincronizarTodo(true); } catch (e) { cerrarSesion(); }
+    try { await Todo(true); } catch (e) { cerrarSesion(); }
   } else {
     showToast('Modo Demo desactivado. Inicia sesión con credenciales reales.', 'info');
     cerrarSesion();
@@ -88,7 +88,7 @@ function reiniciarDatosDemo() {
   APP.familiaFotoActiva = null;
   document.getElementById('fotomaton-activo')?.classList.add('hidden');
   document.getElementById('fotomaton-empty')?.classList.remove('hidden');
-  sincronizarTodo(false);
+  Todo(false);
   showToast('Datos de simulacro reiniciados al estado inicial', 'success');
 }
 
@@ -240,7 +240,7 @@ function iniciarApp() {
 
   actualizarUIEntorno();
   construirNavegacion();
-  sincronizarTodo(false);
+  Todo(false);
 }
 
 /* ---------- Navegación ---------- */
@@ -340,7 +340,10 @@ function cambiarTab(id) {
 /* ---------- Sincronización y KPIs Derivados ---------- */
 async function sincronizarTodo(notificar = false) {
   const icon = document.getElementById('sync-icon');
-  if (icon && notificar) icon.classList.add('animate-spin');
+  if (icon && notificar) {
+    icon.classList.add('animate-spin');
+    icon.style.animation = 'spin 1s linear infinite';
+  }
   try {
     const [rawFam, est] = await Promise.all([apiCall('cargar'), apiCall('estado')]);
     APP.familias = typeof rawFam === 'string' ? JSON.parse(rawFam) : rawFam;
@@ -356,7 +359,11 @@ async function sincronizarTodo(notificar = false) {
     showToast(e.message, 'error');
     throw e;
   } finally {
-    if (icon) icon.classList.remove('animate-spin');
+    const iconEnd = document.getElementById('sync-icon');
+    if (iconEnd) {
+      iconEnd.classList.remove('animate-spin');
+      iconEnd.style.animation = '';
+    }
   }
 }
 
