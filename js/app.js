@@ -1600,8 +1600,9 @@ async function cambiarClaveForm(e) {
   }
 }
 
-/* ---------- Arranque Inicial ---------- */
-document.addEventListener('DOMContentLoaded', () => {
+/* ---------- Arranque Inicial (espera a que carguen los parciales /views) ---------- */
+document.addEventListener('DOMContentLoaded', async () => {
+  await cargarVistasHTML();
   actualizarUIEntorno();
   refreshIcons();
 
