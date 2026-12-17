@@ -97,6 +97,10 @@ async function mockApiCall(fn, ...args) {
       db.nfotos[id] = 0;
       return { ok: true, n: 0 };
     }
+      case 'borrarLog': {
+      db.log = [[new Date().toLocaleString('es-ES'), APP.user.u, 'log_borrado', '', '', '', 'Registro vaciado (Demo)']];
+      return true;
+    }
     case 'familiaGuardar': {
       const [f] = args;
       const idx = db.familias.findIndex(x => x.id === f.id);
