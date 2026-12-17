@@ -90,6 +90,20 @@ function esAdmin() {
   return APP.user && APP.user.rol === 'admin';
 }
 
+function esSuperAdmin() {
+  return APP.user?.rol === 'superadmin';
+}
+
+function esAdmin() {
+  return APP.user?.rol === 'admin' || APP.user?.rol === 'superadmin';
+}
+
+function tienePermiso(perm) {
+  if (esAdmin()) return true;
+  const lista = Array.isArray(perm) ? perm : [perm];
+  return lista.some(p => (APP.user?.perm || []).includes(p));
+}
+
 function showToast(msg, tipo = 'info') {
   const container = document.getElementById('toast-container');
   const colors = {
