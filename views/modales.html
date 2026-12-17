@@ -378,3 +378,34 @@
       <button onclick="cerrarModal('modal-perfil-movil')" class="w-full py-3 text-xs font-bold text-slate-400">Cancelar</button>
     </div>
   </div>
+
+<!-- Modal Borrar Registro de Actividad (Solo Admin + Contraseña) -->
+  <div id="modal-borrar-log" class="hidden fixed inset-0 z-50 bg-codegra-900/70 backdrop-blur-xs flex items-end md:items-center justify-center p-0 md:p-4">
+    <div class="bg-white w-full md:max-w-md rounded-t-3xl md:rounded-3xl shadow-float overflow-hidden animate-sheet">
+      <div class="px-6 py-4 border-b border-navidad-200 flex items-center justify-between bg-navidad-50">
+        <div class="flex items-center gap-2 text-navidad-700">
+          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+          <h3 class="font-festive text-lg font-bold">Vaciar Registro de Actividad</h3>
+        </div>
+        <button onclick="cerrarModal('modal-borrar-log')" class="p-1.5 rounded-xl text-navidad-700/60 hover:bg-navidad-100 cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form onsubmit="ejecutarBorrarLog(event)" class="p-6 space-y-4">
+        <div class="p-3.5 rounded-2xl bg-navidad-50 border border-navidad-200 text-xs text-navidad-800 leading-relaxed">
+          Se eliminará todo el historial de actividad registrado hasta ahora en Google Sheets.
+        </div>
+        <div>
+          <label for="borrar-log-pass" class="block text-xs font-extrabold uppercase tracking-wider text-codegra-800 mb-1.5">
+            Confirma tu contraseña de administrador
+          </label>
+          <input id="borrar-log-pass" type="password" required autocomplete="current-password" placeholder="Introduce tu contraseña..."
+            class="w-full px-3.5 py-3 rounded-xl bg-hielo-50 border-2 border-hielo-200 text-sm font-semibold focus:outline-none focus:border-navidad-600 focus:bg-white" />
+        </div>
+        <div class="flex gap-2.5 pt-2">
+          <button type="button" onclick="cerrarModal('modal-borrar-log')" class="flex-1 py-3 rounded-xl bg-hielo-100 text-codegra-800 text-xs font-bold cursor-pointer">Cancelar</button>
+          <button id="btn-confirm-borrar-log" type="submit" class="flex-1 py-3 rounded-xl bg-navidad-600 hover:bg-navidad-700 text-white text-xs font-bold shadow-sm cursor-pointer">Vaciar Registro</button>
+        </div>
+      </form>
+    </div>
+  </div>
