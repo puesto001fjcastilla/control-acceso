@@ -227,8 +227,8 @@ function construirNavegacion() {
   const items = [
     { id: 'puerta', label: 'Puerta', fullLabel: 'Control de Puerta', icon: 'scan-line', show: tienePermiso('entrada') },
     { id: 'fotos', label: 'Fotomatón', fullLabel: 'Fotomatón Papá Noel', icon: 'camera', show: tienePermiso('foto') },
-    { id: 'familias', label: 'Familias', fullLabel: 'Censo de Familias', icon: 'users', show: true },
-    { id: 'correos', label: 'Invitaciones', fullLabel: 'Invitaciones y QR', icon: 'mail', show: tienePermiso('correos') },
+    { id: 'familias', label: 'Censo', fullLabel: 'Censo de Colegiados', icon: 'users', show: true },
+    { id: 'correos', label: 'Tarjetas QR', fullLabel: 'Tarjetas QR y Correos', icon: 'mail', show: tienePermiso('correos') },
     { id: 'admin', label: 'Admin', fullLabel: 'Actividad y Admin', icon: 'shield-check', show: tienePermiso(['log', 'admin']) }
   ].filter(x => x.show);
 
@@ -257,15 +257,14 @@ function construirNavegacion() {
     document.getElementById('btn-importar-csv').classList.remove('hidden');
     document.getElementById('btn-nueva-familia').classList.remove('hidden');
   }
+  if (esAdmin()) {
+    const btnVaciar = document.getElementById('btn-vaciar-censo');
+    if (btnVaciar) btnVaciar.classList.remove('hidden');
+  }
 
   if (items.length > 0) {
     const target = items.some(i => i.id === APP.tabActual) ? APP.tabActual : items[0].id;
     cambiarTab(target);
-  }
-
-  if (esAdmin()) {
-    const btnVaciar = document.getElementById('btn-vaciar-censo');
-    if (btnVaciar) btnVaciar.classList.remove('hidden');
   }
   refreshIcons();
 }
@@ -279,10 +278,10 @@ function cambiarTab(id) {
   if (panel) panel.classList.remove('hidden');
 
   const titulos = {
-    puerta: ['Control de Puerta', 'Acreditación rápida con QR o listado'],
+    puerta: ['Control de Puerta', 'Acreditación por colegiado/a con QR único o listado'],
     fotos: ['Fotomatón Papá Noel', 'Marcos navideños con logos oficiales y Drive'],
-    familias: ['Censo de Familias', 'Listado de colegiados, niños y galería de fotos'],
-    correos: ['Invitaciones y QR', 'Envío oficial desde @codegra.es'],
+    familias: ['Censo de Colegiados', '1 fila por colegiado/a · Menores inscritos y galería'],
+    correos: ['Tarjetas QR y Correos', 'Pase único por colegiado con nombres de sus menores'],
     admin: ['Actividad y Admin', 'Configuración del sistema, auditoría y usuarios']
   };
   if (titulos[id]) {
@@ -316,7 +315,7 @@ function cambiarTab(id) {
   refreshIcons();
 }
 
-/* ---------- Sincronización y KPIs ---------- */
+/* ---------- Sincronización y KPIs Derivados ---------- */
 async function sincronizarTodo(notificar = false) {
   const icon = document.getElementById('sync-icon');
   if (icon) icon.classList.add('animate-spin');
@@ -339,7 +338,6 @@ async function sincronizarTodo(notificar = false) {
   }
 }
 
-/* ---------- KPIs Derivados en Tiempo Real ---------- */
 function actualizarKPIs() {
   const total = APP.familias.length;
   const totalNinosInscritos = APP.familias.reduce((acc, f) => acc + (Array.isArray(f.kids) ? f.kids.length : 0), 0);
@@ -372,6 +370,7 @@ async function procesarLecturaPuerta(raw) {
   const { id, firma } = parsearCodigoQR(raw);
   const resBox = document.getElementById('res-puerta');
   const fam = APP.familias.find(f => f.id === id);
+  const nomCompleto = fam ? nombreCompletoFam(fam) : id;
 
   try {
     const r = await apiCall('pasar', id, horaActual(), firma);
@@ -390,13 +389,13 @@ async function procesarLecturaPuerta(raw) {
           </div>
           <div>
             <p class="font-festive text-sm font-bold">¡ACCESO AUTORIZADO! (${escapeHtml(r.when)})</p>
-            <p class="text-sm font-bold text-codegra-800 mt-0.5">${escapeHtml(fam ? fam.nombre : id)}</p>
+            <p class="text-sm font-bold text-codegra-800 mt-0.5">${escapeHtml(nomCompleto)} ${fam?.num ? `(Col. ${escapeHtml(fam.num)})` : ''}</p>
             <p class="text-xs text-slate-600 mt-1">
-              ${fam && fam.kids?.length ? `Niños: <strong>${escapeHtml(fam.kids.join(', '))}</strong>` : 'Sin niños detallados'} · Pases: ${fam?.n || 1}
+              ${fam && fam.kids?.length ? `Menores (${fam.kids.length}): <strong>${escapeHtml(fam.kids.join(', '))}</strong>` : 'Sin menores inscritos'}
             </p>
           </div>
         </div>`;
-      showToast(`Entrada registrada: ${fam ? fam.nombre : id}`, 'success');
+      showToast(`Entrada registrada: ${nomCompleto}`, 'success');
     } else if (r.motivo === 'qr_invalido') {
       resBox.className = 'mt-4 rounded-2xl p-4 border-2 bg-navidad-50 border-navidad-200 text-navidad-700';
       resBox.innerHTML = `<p class="font-bold text-sm">⛔ QR NO VÁLIDO O MANIPULADO</p><p class="text-xs mt-1">La firma criptográfica no coincide con el código ${escapeHtml(id)}.</p>`;
@@ -404,8 +403,8 @@ async function procesarLecturaPuerta(raw) {
     } else {
       resBox.className = 'mt-4 rounded-2xl p-4 border-2 bg-estrella-100/70 border-estrella-400 text-amber-900';
       resBox.innerHTML = `
-        <p class="font-festive text-sm font-bold">⚠️ ESTA FAMILIA YA ENTRÓ (${escapeHtml(r.when)})</p>
-        <p class="text-xs font-semibold mt-0.5">${escapeHtml(fam ? fam.nombre : id)}</p>`;
+        <p class="font-festive text-sm font-bold">⚠️ ESTE COLEGIADO YA ENTRÓ (${escapeHtml(r.when)})</p>
+        <p class="text-xs font-semibold mt-0.5">${escapeHtml(nomCompleto)}</p>`;
       showToast(`Ya había entrado a las ${r.when}`, 'warning');
     }
     refreshIcons();
@@ -435,28 +434,30 @@ function renderListaPuerta() {
     if (APP.filtroPuerta === 'pendientes' && dentro) return false;
     if (APP.filtroPuerta === 'dentro' && !dentro) return false;
     if (!q) return true;
-    return `${f.id} ${f.num} ${f.nombre} ${(f.kids || []).join(' ')}`.toLowerCase().includes(q);
+    return `${f.id} ${f.num} ${nombreCompletoFam(f)} ${(f.kids || []).join(' ')}`.toLowerCase().includes(q);
   });
 
   if (filtradas.length === 0) {
-    cont.innerHTML = `<div class="py-10 text-center text-xs text-slate-400">No hay familias que coincidan con el filtro actual.</div>`;
+    cont.innerHTML = `<div class="py-10 text-center text-xs text-slate-400">No hay colegiados que coincidan con el filtro actual.</div>`;
     return;
   }
 
   cont.innerHTML = filtradas.map(f => {
     const hora = APP.estado.entradas[f.id];
     const dentro = !!hora;
+    const kids = f.kids || [];
     return `
       <div class="p-3.5 rounded-2xl border ${dentro ? 'bg-elfo-50/70 border-elfo-200' : 'bg-white border-hielo-200'} flex items-center justify-between gap-3 transition-all">
         <div class="min-w-0 flex-1">
           <div class="flex items-center gap-2 flex-wrap">
             <span class="px-2 py-0.5 rounded-md bg-codegra-800 text-white font-mono text-[11px] font-bold">${escapeHtml(f.id)}</span>
             ${f.num ? `<span class="text-[11px] font-bold text-codegra-600">Col. ${escapeHtml(f.num)}</span>` : ''}
+            <span class="px-2 py-0.5 rounded-full bg-estrella-100 text-amber-900 text-[10px] font-extrabold">${kids.length} ${kids.length === 1 ? 'niño' : 'niños'}</span>
             ${dentro ? `<span class="px-2 py-0.5 rounded-full bg-elfo-100 text-elfo-700 text-[11px] font-bold">✓ Entró ${escapeHtml(hora)}</span>` : ''}
           </div>
-          <p class="text-sm font-bold text-codegra-900 truncate mt-1">${escapeHtml(f.nombre)}</p>
+          <p class="text-sm font-bold text-codegra-900 truncate mt-1">${escapeHtml(nombreCompletoFam(f))}</p>
           <p class="text-xs text-slate-500 truncate">
-            ${f.kids?.length ? `🎄 ${escapeHtml(f.kids.join(', '))}` : 'Sin niños'} · ${f.n || 1} adultos
+            ${kids.length ? `🎄 ${escapeHtml(kids.join(', '))}` : 'Sin menores registrados'}
           </p>
         </div>
         <div class="shrink-0">
@@ -515,18 +516,19 @@ async function procesarLecturaFoto(raw) {
     if (r.ok) {
       APP.estado.fotos[id] = r.when;
       APP.estado.nfotos[id] = r.n || 0;
-      APP.familiaFotoActiva = fam || { id, nombre: id, num: '', kids: [] };
+      APP.familiaFotoActiva = fam || { id, nombre: id, apellidos: '', num: '', kids: [] };
+      const nomCompleto = nombreCompletoFam(APP.familiaFotoActiva);
 
       resBox.className = 'rounded-2xl p-3.5 border bg-elfo-50 border-elfo-200 text-elfo-700 text-xs font-bold';
       resBox.textContent = r.reanuda
-        ? `✓ Sesión reanudada para ${APP.familiaFotoActiva.nombre} (${r.n} fotos previas)`
-        : `✓ Turno de fotos activado para ${APP.familiaFotoActiva.nombre}`;
+        ? `✓ Sesión reanudada para ${nomCompleto} (${r.n} fotos previas)`
+        : `✓ Turno de fotos activado para ${nomCompleto}`;
 
       activarPanelDisparoFoto();
-      showToast('Familia lista en el set de fotos', 'success');
+      showToast('Colegiado listo en el set de fotos', 'success');
     } else {
       resBox.className = 'rounded-2xl p-3.5 border bg-navidad-50 border-navidad-200 text-navidad-700 text-xs';
-      if (r.motivo === 'sin_entrada') resBox.innerHTML = `<strong>⛔ No ha pasado por puerta:</strong> Esta familia aún no ha registrado su entrada.`;
+      if (r.motivo === 'sin_entrada') resBox.innerHTML = `<strong>⛔ No ha pasado por puerta:</strong> Este colegiado aún no ha registrado su entrada.`;
       else if (r.motivo === 'ya_foto') resBox.innerHTML = `<strong>⚠️ Turno ocupado:</strong> Sesión iniciada por <strong>${escapeHtml(r.por)}</strong> a las ${escapeHtml(r.when)}.`;
       else resBox.innerHTML = `<strong>⛔ QR no válido.</strong>`;
       showToast('No se pudo activar el turno de fotos', 'error');
@@ -543,8 +545,8 @@ function activarPanelDisparoFoto() {
   document.getElementById('fotomaton-activo').classList.remove('hidden');
   document.getElementById('fm-fam-id').textContent = f.id;
   document.getElementById('fm-fam-num').textContent = f.num ? `Col. ${f.num}` : 'Sin nº colegiado';
-  document.getElementById('fm-fam-nombre').textContent = f.nombre;
-  document.getElementById('fm-fam-kids').textContent = f.kids?.length ? `Niños: ${f.kids.join(', ')}` : '';
+  document.getElementById('fm-fam-nombre').textContent = nombreCompletoFam(f);
+  document.getElementById('fm-fam-kids').textContent = f.kids?.length ? `Menores (${f.kids.length}): ${f.kids.join(', ')}` : '';
 
   const n = APP.estado.nfotos[f.id] || 0;
   const badge = document.getElementById('badge-fotos-subidas');
@@ -578,6 +580,7 @@ async function procesarFotoCapturada(event) {
 
   try {
     const f = APP.familiaFotoActiva;
+    const nomCompleto = nombreCompletoFam(f);
     const { dataUrl, base64 } = await componerFotoConPlantilla(file, APP.marcoSeleccionado, f);
     previewImg.src = dataUrl;
     dlLink.href = dataUrl;
@@ -600,8 +603,8 @@ async function procesarFotoCapturada(event) {
     activarPanelDisparoFoto();
     renderTablaFamilias();
 
-    statusTitle.textContent = `✅ Guardada en Drive y en Perfil Familiar (Foto #${r.n})`;
-    statusSub.textContent = `Carpeta: ${f.num || f.id} - ${f.nombre}`;
+    statusTitle.textContent = `✅ Guardada en Drive y en Perfil del Colegiado (Foto #${r.n})`;
+    statusSub.textContent = `Carpeta: ${f.num || f.id} - ${nomCompleto}`;
     showToast(`Foto #${r.n} enmarcada y subida correctamente`, 'success');
   } catch (err) {
     statusTitle.textContent = '❌ Error al procesar o subir la foto';
@@ -611,13 +614,13 @@ async function procesarFotoCapturada(event) {
   refreshIcons();
 }
 
-/* ---------- 3. Censo y Galería de Familias ---------- */
+/* ---------- 3. Censo y Galería (1 fila por colegiado/a) ---------- */
 function renderTablaFamilias() {
   const q = (document.getElementById('search-familias')?.value || '').toLowerCase().trim();
   const canEdit = tienePermiso('familias_editar');
   const lista = APP.familias.filter(f => {
     if (!q) return true;
-    return `${f.id} ${f.num} ${f.nombre} ${f.email || ''} ${f.movil || ''} ${(f.kids || []).join(' ')}`.toLowerCase().includes(q);
+    return `${f.id} ${f.num} ${nombreCompletoFam(f)} ${f.email || ''} ${f.movil || ''} ${(f.kids || []).join(' ')}`.toLowerCase().includes(q);
   });
 
   const tbody = document.getElementById('familias-table-body');
@@ -627,23 +630,26 @@ function renderTablaFamilias() {
   tbody.innerHTML = lista.map(f => {
     const entro = APP.estado.entradas[f.id];
     const nf = APP.estado.nfotos[f.id] || 0;
+    const kids = f.kids || [];
     return `
       <tr onclick="abrirPerfilFamilia('${f.id}')" class="hover:bg-hielo-100/70 transition-colors cursor-pointer">
         <td class="py-3.5 px-4">
           <span class="px-2 py-0.5 rounded-md bg-codegra-800 text-white font-mono text-xs font-bold">${escapeHtml(f.id)}</span>
-          <div class="text-xs text-slate-500 font-semibold mt-0.5">${f.num ? 'Col. ' + escapeHtml(f.num) : '—'}</div>
+          <div class="text-xs text-slate-600 font-bold mt-0.5">${f.num ? 'Col. ' + escapeHtml(f.num) : '—'}</div>
         </td>
         <td class="py-3.5 px-4">
-          <p class="font-bold text-codegra-900 hover:text-navidad-600 transition-colors">${escapeHtml(f.nombre)}</p>
+          <p class="font-bold text-codegra-900 hover:text-navidad-600 transition-colors">${escapeHtml(nombreCompletoFam(f))}</p>
           ${f.obs ? `<p class="text-[11px] text-estrella-600 font-semibold mt-0.5">📝 ${escapeHtml(f.obs)}</p>` : ''}
         </td>
         <td class="py-3.5 px-4">
-          <span class="text-xs font-semibold text-slate-700">${f.kids?.length ? escapeHtml(f.kids.join(', ')) : '—'}</span>
-          <div class="text-[11px] text-slate-400">${f.n || 1} adultos</div>
+          <div class="flex items-center gap-1.5 mb-0.5">
+            <span class="px-2 py-0.5 rounded-full bg-estrella-100 text-amber-900 text-[10px] font-extrabold">Total niños: ${kids.length}</span>
+          </div>
+          <span class="text-xs font-semibold text-slate-700">${kids.length ? escapeHtml(kids.join(', ')) : '—'}</span>
         </td>
         <td class="py-3.5 px-4 text-xs text-slate-600">
-          ${f.email ? `<div>${escapeHtml(f.email)}</div>` : '<span class="text-slate-300">Oculto</span>'}
-          ${f.movil ? `<div class="text-slate-400">${escapeHtml(f.movil)}</div>` : ''}
+          ${f.movil ? `<div class="font-semibold text-codegra-800">📱 ${escapeHtml(f.movil)}</div>` : ''}
+          ${f.email ? `<div class="truncate max-w-[200px]">${escapeHtml(f.email)}</div>` : (!f.movil ? '<span class="text-slate-300">Oculto</span>' : '')}
         </td>
         <td class="py-3.5 px-4">
           <div class="flex flex-col gap-1 items-start">
@@ -659,7 +665,7 @@ function renderTablaFamilias() {
           <button onclick="abrirPerfilFamilia('${f.id}')" class="p-2 rounded-xl bg-navidad-50 hover:bg-navidad-100 text-navidad-600 cursor-pointer" title="Ver Perfil y Fotos">
             <i data-lucide="images" class="w-4 h-4"></i>
           </button>
-          <button onclick="verTarjetaQR('${f.id}')" class="p-2 rounded-xl bg-hielo-100 hover:bg-codegra-100 text-codegra-800 cursor-pointer" title="Ver QR">
+          <button onclick="verTarjetaQR('${f.id}')" class="p-2 rounded-xl bg-hielo-100 hover:bg-codegra-100 text-codegra-800 cursor-pointer" title="Ver Tarjeta QR">
             <i data-lucide="qr-code" class="w-4 h-4"></i>
           </button>
           ${canEdit ? `
@@ -676,6 +682,7 @@ function renderTablaFamilias() {
   mobCards.innerHTML = lista.map(f => {
     const entro = APP.estado.entradas[f.id];
     const nf = APP.estado.nfotos[f.id] || 0;
+    const kids = f.kids || [];
     return `
       <div onclick="abrirPerfilFamilia('${f.id}')" class="p-4 rounded-2xl border border-hielo-200 bg-white space-y-2.5 cursor-pointer active:scale-[0.99] transition-all">
         <div class="flex items-start justify-between gap-2">
@@ -683,10 +690,11 @@ function renderTablaFamilias() {
             <div class="flex items-center gap-2 flex-wrap">
               <span class="px-2 py-0.5 rounded-md bg-codegra-800 text-white font-mono text-xs font-bold">${escapeHtml(f.id)}</span>
               ${f.num ? `<span class="text-xs font-bold text-codegra-600">Col. ${escapeHtml(f.num)}</span>` : ''}
+              <span class="px-2 py-0.5 rounded-full bg-estrella-100 text-amber-900 text-[10px] font-extrabold">${kids.length} ${kids.length === 1 ? 'niño' : 'niños'}</span>
               ${entro ? `<span class="px-2 py-0.5 rounded-full bg-elfo-100 text-elfo-700 text-[11px] font-bold">✓ ${escapeHtml(entro)}</span>` : ''}
               <span class="px-2 py-0.5 rounded-full ${nf > 0 ? 'bg-navidad-100 text-navidad-700 font-bold' : 'bg-slate-100 text-slate-400'} text-[11px]">📸 ${nf}</span>
             </div>
-            <p class="font-bold text-codegra-900 mt-1">${escapeHtml(f.nombre)}</p>
+            <p class="font-bold text-codegra-900 mt-1">${escapeHtml(nombreCompletoFam(f))}</p>
           </div>
           <div class="flex gap-1" onclick="event.stopPropagation()">
             <button onclick="abrirPerfilFamilia('${f.id}')" class="p-2 rounded-xl bg-navidad-50 text-navidad-600"><i data-lucide="images" class="w-4 h-4"></i></button>
@@ -694,7 +702,7 @@ function renderTablaFamilias() {
             ${canEdit ? `<button onclick="abrirModalFamilia('${f.id}')" class="p-2 rounded-xl bg-hielo-100 text-codegra-800"><i data-lucide="pencil" class="w-4 h-4"></i></button>` : ''}
           </div>
         </div>
-        <p class="text-xs text-slate-600">${f.kids?.length ? `🎄 ${escapeHtml(f.kids.join(', '))}` : 'Sin niños'} · ${f.n || 1} adultos</p>
+        <p class="text-xs text-slate-600">${kids.length ? `🎄 ${escapeHtml(kids.join(', '))}` : 'Sin menores registrados'}</p>
       </div>`;
   }).join('');
 
@@ -705,11 +713,12 @@ async function abrirPerfilFamilia(id) {
   const f = APP.familias.find(x => x.id === id);
   if (!f) return;
   APP.perfilFamiliaId = id;
+  const kids = f.kids || [];
 
   document.getElementById('pf-id').textContent = f.id;
-  document.getElementById('pf-nombre').textContent = f.nombre;
-  document.getElementById('pf-sub').textContent = `${f.num ? 'Colegiado Nº ' + f.num : 'Sin nº colegiado'} · ${f.n || 1} adultos`;
-  document.getElementById('pf-kids').textContent = f.kids?.length ? f.kids.join(', ') : 'Sin niños detallados';
+  document.getElementById('pf-nombre').textContent = nombreCompletoFam(f);
+  document.getElementById('pf-sub').textContent = `${f.num ? 'Colegiado/a Nº ' + f.num : 'Sin nº colegiado'} · Total niños: ${kids.length}`;
+  document.getElementById('pf-kids').textContent = kids.length ? `${kids.join(', ')} (${kids.length})` : 'Sin menores inscritos';
 
   const horaEnt = APP.estado.entradas[f.id];
   const entEl = document.getElementById('pf-entrada');
@@ -721,7 +730,7 @@ async function abrirPerfilFamilia(id) {
     entEl.className = 'text-xs font-semibold text-slate-400 mt-1';
   }
 
-  document.getElementById('pf-contacto').textContent = [f.email, f.movil].filter(Boolean).join(' · ') || 'No visible';
+  document.getElementById('pf-contacto').textContent = [f.movil, f.email].filter(Boolean).join(' · ') || 'No visible';
 
   const btnFoto = document.getElementById('pf-btn-ir-fotomaton');
   if (tienePermiso('foto') && horaEnt) btnFoto.classList.remove('hidden');
@@ -757,7 +766,7 @@ function renderGaleriaPerfil(fotos, errorMsg = '') {
   if (fotos.length === 0) {
     grid.innerHTML = `
       <div class="col-span-full py-8 px-4 text-center rounded-2xl border-2 border-dashed border-hielo-200 bg-hielo-50/70">
-        <p class="text-xs font-bold text-codegra-800">Esta familia aún no tiene retratos en su carpeta</p>
+        <p class="text-xs font-bold text-codegra-800">Este colegiado aún no tiene retratos en su carpeta</p>
         <p class="text-[11px] text-slate-500 mt-1">${errorMsg ? escapeHtml(errorMsg) : 'Cuando pasen por el fotomatón aparecerán aquí automáticamente.'}</p>
       </div>`;
     return;
@@ -796,7 +805,7 @@ async function irAFotomatonDesdePerfil() {
 function abrirModalFamilia(id) {
   const isNew = !id;
   document.getElementById('fam-is-new').value = isNew ? '1' : '0';
-  document.getElementById('modal-fam-title').textContent = isNew ? 'Alta Manual de Familia' : `Editar Familia ${id}`;
+  document.getElementById('modal-fam-title').textContent = isNew ? 'Alta Manual de Colegiado/a' : `Editar Colegiado/a ${id}`;
 
   if (isNew) {
     let maxM = 0;
@@ -849,23 +858,24 @@ async function guardarFamiliaForm(e) {
     const res = await apiCall('familiaGuardar', payload, nueva);
     cerrarModal('modal-familia');
     await sincronizarTodo(false);
-    showToast(`Familia ${res.id} guardada (${kids.length} niños)`, 'success');
+    showToast(`Colegiado/a ${res.id} guardado (${kids.length} niños)`, 'success');
   } catch (err) {
     showToast(err.message, 'error');
   }
 }
 
 async function eliminarFamilia(id) {
-  if (!confirm(`¿Seguro que quieres borrar la familia ${id}?`)) return;
+  if (!confirm(`¿Seguro que quieres borrar el registro ${id}?`)) return;
   try {
     await apiCall('familiaBorrar', id);
     await sincronizarTodo(false);
-    showToast(`Familia ${id} eliminada`, 'info');
+    showToast(`Registro ${id} eliminado`, 'info');
   } catch (err) {
     showToast(err.message, 'error');
   }
 }
 
+/* ---------- Vaciar Censo Completo (Solo Admin + Contraseña) ---------- */
 function abrirModalVaciarCenso() {
   if (!esAdmin()) return showToast('Solo el administrador puede vaciar el censo', 'error');
   document.getElementById('vaciar-count-label').textContent = APP.familias.length;
@@ -891,7 +901,7 @@ async function ejecutarVaciarCenso(e) {
     APP.fotosPorFamiliaCache = {};
     cerrarModal('modal-vaciar-censo');
     await sincronizarTodo(false);
-    showToast('Censo de familias vaciado correctamente (0 registros)', 'success');
+    showToast('Censo vaciado correctamente (0 colegiados)', 'success');
   } catch (err) {
     showToast(err.message, 'error');
   } finally {
@@ -901,7 +911,7 @@ async function ejecutarVaciarCenso(e) {
 }
 
 /* =====================================================================
- * IMPORTADOR CSV / JSON CON PARSER RFC-4180 Y MAPEO INTERACTIVO
+ * IMPORTADOR CSV / JSON (1 FILA = 1 COLEGIADO, AGRUPADO POR Nº)
  * ===================================================================== */
 const IMPORT_STATE = {
   rawText: '',
@@ -926,96 +936,6 @@ const CAMPOS_DESTINO_IMPORT = [
   { value: 'kids', label: 'Otro menor (añadir a lista)' },
   { value: 'obs', label: 'Observaciones' }
 ];
-
-function adivinarCampoPorCabecera(header) {
-  const h = String(header || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
-  if (!h) return '';
-  if (/menor\s*1/.test(h)) return 'menor1';
-  if (/menor\s*2/.test(h)) return 'menor2';
-  if (/menor\s*3/.test(h)) return 'menor3';
-  if (/menor\s*4/.test(h)) return 'menor4';
-  if (/(nino|niña|hijo|hija|menor|peque|infantil|kid)/.test(h)) return 'kids';
-  if (/^(nº|no|num|numero|colegiado|colegiada)$/.test(h)) return 'num';
-  if (/(movil|telefono|tfno|tel)/.test(h)) return 'movil';
-  if (/(apellido)/.test(h)) return 'apellidos';
-  if (/(email|correo|mail)/.test(h)) return 'email';
-  if (/(nombre)/.test(h)) return 'nombre';
-  if (/(obs|nota|comentario)/.test(h)) return 'obs';
-  return '';
-}
-
-function construirRegistrosMapeados() {
-  IMPORT_STATE.mappedRecords = IMPORT_STATE.rows.map((row, rIdx) => {
-    const obj = {
-      id: 'F' + String(rIdx + 1).padStart(3, '0'),
-      num: '',
-      movil: '',
-      nombre: '',
-      apellidos: '',
-      email: '',
-      menor1: '',
-      menor2: '',
-      menor3: '',
-      menor4: '',
-      extraKids: [],
-      obs: ''
-    };
-
-    IMPORT_STATE.mapping.forEach((field, cIdx) => {
-      const val = (row[cIdx] || '').trim();
-      if (!field || !val) return;
-      if (field === 'kids') {
-        val.split(/[|;\/]/).map(s => s.trim()).filter(Boolean).forEach(k => obj.extraKids.push(k));
-      } else if (field === 'obs') {
-        obj.obs = obj.obs ? `${obj.obs} · ${val}` : val;
-      } else {
-        obj[field] = val;
-      }
-    });
-
-    const kids = [obj.menor1, obj.menor2, obj.menor3, obj.menor4, ...obj.extraKids]
-      .map(s => String(s || '').trim())
-      .filter(Boolean);
-
-    return {
-      id: obj.id,
-      num: obj.num.toUpperCase(),
-      movil: obj.movil.replace(/\s+/g, ''),
-      nombre: obj.nombre || `Familia ${rIdx + 1}`,
-      apellidos: obj.apellidos,
-      email: obj.email,
-      kids,
-      obs: obj.obs
-    };
-  });
-
-  document.getElementById('import-json-text').value = JSON.stringify(IMPORT_STATE.mappedRecords, null, 2);
-}
-
-function renderPreviewImportacion() {
-  const box = document.getElementById('import-preview-box');
-  const tbody = document.getElementById('import-preview-body');
-  const sample = IMPORT_STATE.mappedRecords.slice(0, 5);
-
-  if (sample.length === 0) {
-    box.classList.add('hidden');
-    return;
-  }
-
-  tbody.innerHTML = sample.map(f => `
-    <tr>
-      <td class="py-2 px-3 font-mono font-bold text-codegra-800">${escapeHtml(f.id)}</td>
-      <td class="py-2 px-3 font-mono text-slate-600">${escapeHtml(f.num || '—')}</td>
-      <td class="py-2 px-3 font-bold text-codegra-900">${escapeHtml(nombreCompletoFam(f))}</td>
-      <td class="py-2 px-3 text-center">
-        <span class="px-2 py-0.5 rounded-full bg-estrella-100 text-amber-900 font-extrabold">${f.kids.length}</span>
-      </td>
-      <td class="py-2 px-3 text-elfo-700 font-semibold">${f.kids.length ? escapeHtml(f.kids.join(', ')) : '—'}</td>
-      <td class="py-2 px-3 text-slate-500">${escapeHtml([f.movil, f.email].filter(Boolean).join(' · ') || '—')}</td>
-    </tr>`).join('');
-
-  box.classList.remove('hidden');
-}
 
 function abrirModalImportar() {
   IMPORT_STATE.rawText = '';
@@ -1091,16 +1011,17 @@ function parsearCSV(texto, sep) {
 function adivinarCampoPorCabecera(header) {
   const h = String(header || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
   if (!h) return '';
-  if (/^(id|codigo|cod|ref)$/.test(h)) return 'id';
-  if (/(colegiado|num|numero|nº|matricula)/.test(h)) return 'num';
-  if (/(apellido)/.test(h)) return 'apellidos';
-  if (/(nombre|colegiada|titular|familia|padre|madre)/.test(h)) return 'nombre';
-  if (/(email|correo|mail)/.test(h)) return 'email';
-  if (/(movil|telefono|tfno|tel|celular|whatsapp)/.test(h)) return 'movil';
+  if (/menor\s*1/.test(h)) return 'menor1';
+  if (/menor\s*2/.test(h)) return 'menor2';
+  if (/menor\s*3/.test(h)) return 'menor3';
+  if (/menor\s*4/.test(h)) return 'menor4';
   if (/(nino|niña|hijo|hija|menor|peque|infantil|kid)/.test(h)) return 'kids';
-  if (/(adulto|acompanante|pase|entrada|asistente|persona)/.test(h)) return 'n';
-  if (/(verif|confirm|estado|ok)/.test(h)) return 'verified';
-  if (/(obs|nota|comentario|alergia|carrito)/.test(h)) return 'obs';
+  if (/^(nº|no|num|numero|colegiado|colegiada)$/.test(h)) return 'num';
+  if (/(movil|telefono|tfno|tel)/.test(h)) return 'movil';
+  if (/(apellido)/.test(h)) return 'apellidos';
+  if (/(email|correo|mail)/.test(h)) return 'email';
+  if (/(nombre)/.test(h)) return 'nombre';
+  if (/(obs|nota|comentario)/.test(h)) return 'obs';
   return '';
 }
 
@@ -1186,33 +1107,29 @@ function cambiarMapeoColumna(colIdx, targetField) {
 }
 
 function construirRegistrosMapeados() {
-  const usedIds = new Set();
+  const porColegiado = new Map();
+  const registros = [];
 
-  IMPORT_STATE.mappedRecords = IMPORT_STATE.rows.map((row, rIdx) => {
+  IMPORT_STATE.rows.forEach((row, rIdx) => {
     const obj = {
-      id: '',
       num: '',
+      movil: '',
       nombre: '',
       apellidos: '',
       email: '',
-      movil: '',
-      kids: [],
-      n: 2,
-      verified: true,
+      menor1: '',
+      menor2: '',
+      menor3: '',
+      menor4: '',
+      extraKids: [],
       obs: ''
     };
 
     IMPORT_STATE.mapping.forEach((field, cIdx) => {
       const val = (row[cIdx] || '').trim();
       if (!field || !val) return;
-
       if (field === 'kids') {
-        val.split(/[|;\/]/).map(s => s.trim()).filter(Boolean).forEach(k => obj.kids.push(k));
-      } else if (field === 'n') {
-        const parsedN = parseInt(val.replace(/\D/g, ''), 10);
-        if (!isNaN(parsedN) && parsedN > 0) obj.n = parsedN;
-      } else if (field === 'verified') {
-        obj.verified = !/^(no|false|0|pendiente)$/i.test(val);
+        val.split(/[|;\/]/).map(s => s.trim()).filter(Boolean).forEach(k => obj.extraKids.push(k));
       } else if (field === 'obs') {
         obj.obs = obj.obs ? `${obj.obs} · ${val}` : val;
       } else {
@@ -1220,27 +1137,42 @@ function construirRegistrosMapeados() {
       }
     });
 
-    if (obj.apellidos) {
-      obj.nombre = `${obj.nombre} ${obj.apellidos}`.trim();
-    }
-    delete obj.apellidos;
-    if (!obj.nombre) obj.nombre = `Familia ${rIdx + 1}`;
+    const kidsFila = [obj.menor1, obj.menor2, obj.menor3, obj.menor4, ...obj.extraKids]
+      .map(s => String(s || '').trim())
+      .filter(Boolean);
 
-    let cleanId = String(obj.id || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-    if (!/^[FM]\d+$/.test(cleanId)) {
-      const digits = cleanId.replace(/\D/g, '');
-      cleanId = 'F' + (digits ? digits.padStart(3, '0') : String(rIdx + 1).padStart(3, '0'));
-    }
-    while (usedIds.has(cleanId)) {
-      const numPart = parseInt(cleanId.slice(1), 10) + 1;
-      cleanId = cleanId.charAt(0) + String(numPart).padStart(3, '0');
-    }
-    usedIds.add(cleanId);
-    obj.id = cleanId;
+    const numClean = obj.num.toUpperCase().trim();
+    const claveAgrupacion = numClean || `${obj.nombre}_${obj.apellidos}_${rIdx}`.toLowerCase();
 
-    return obj;
+    if (numClean && porColegiado.has(claveAgrupacion)) {
+      const existente = porColegiado.get(claveAgrupacion);
+      kidsFila.forEach(k => {
+        if (!existente.kids.some(ex => ex.toLowerCase() === k.toLowerCase())) {
+          existente.kids.push(k);
+        }
+      });
+      if (obj.obs && !existente.obs.includes(obj.obs)) {
+        existente.obs = existente.obs ? `${existente.obs} · ${obj.obs}` : obj.obs;
+      }
+      return;
+    }
+
+    const registroColegiado = {
+      id: 'F' + String(registros.length + 1).padStart(3, '0'),
+      num: numClean,
+      movil: obj.movil.replace(/\s+/g, ''),
+      nombre: obj.nombre || `Colegiado ${registros.length + 1}`,
+      apellidos: obj.apellidos,
+      email: obj.email,
+      kids: kidsFila,
+      obs: obj.obs
+    };
+
+    if (numClean) porColegiado.set(claveAgrupacion, registroColegiado);
+    registros.push(registroColegiado);
   });
 
+  IMPORT_STATE.mappedRecords = registros;
   document.getElementById('import-json-text').value = JSON.stringify(IMPORT_STATE.mappedRecords, null, 2);
 }
 
@@ -1258,10 +1190,12 @@ function renderPreviewImportacion() {
     <tr>
       <td class="py-2 px-3 font-mono font-bold text-codegra-800">${escapeHtml(f.id)}</td>
       <td class="py-2 px-3 font-mono text-slate-600">${escapeHtml(f.num || '—')}</td>
-      <td class="py-2 px-3 font-bold text-codegra-900">${escapeHtml(f.nombre)}</td>
-      <td class="py-2 px-3 text-elfo-700 font-semibold">${f.kids?.length ? escapeHtml(f.kids.join(', ')) : '—'}</td>
-      <td class="py-2 px-3 text-center">${f.n || 1}</td>
-      <td class="py-2 px-3 text-slate-500">${escapeHtml([f.email, f.movil].filter(Boolean).join(' · ') || '—')}</td>
+      <td class="py-2 px-3 font-bold text-codegra-900">${escapeHtml(nombreCompletoFam(f))}</td>
+      <td class="py-2 px-3 text-center">
+        <span class="px-2 py-0.5 rounded-full bg-estrella-100 text-amber-900 font-extrabold">${f.kids.length}</span>
+      </td>
+      <td class="py-2 px-3 text-elfo-700 font-semibold">${f.kids.length ? escapeHtml(f.kids.join(', ')) : '—'}</td>
+      <td class="py-2 px-3 text-slate-500">${escapeHtml([f.movil, f.email].filter(Boolean).join(' · ') || '—')}</td>
     </tr>`).join('');
 
   box.classList.remove('hidden');
@@ -1281,12 +1215,12 @@ async function ejecutarImportacion() {
     await apiCall('guardar', JSON.stringify(registros));
     cerrarModal('modal-importar');
     await sincronizarTodo(false);
-    showToast(`${registros.length} familias importadas y mapeadas con éxito`, 'success');
+    showToast(`${registros.length} colegiados importados correctamente`, 'success');
   } catch (e) {
     showToast('Error al importar: ' + e.message, 'error');
   } finally {
     btn.disabled = false;
-    btn.textContent = 'Importar Familias';
+    btn.textContent = 'Importar Colegiados';
   }
 }
 
@@ -1299,7 +1233,7 @@ async function verTarjetaQR(id) {
     document.getElementById('qr-card-img').src = dataUrl;
     const dl = document.getElementById('qr-card-download');
     dl.href = dataUrl;
-    dl.download = `invitacion_${fam.id}_${fam.num || 'codegra'}.png`;
+    dl.download = `tarjeta_qr_${fam.id}_${fam.num || 'codegra'}.png`;
     document.getElementById('modal-qr-preview').classList.remove('hidden');
   } catch (e) {
     showToast(e.message, 'error');
@@ -1343,23 +1277,28 @@ function renderListaCorreos() {
 
   const filtradas = APP.familias.filter(f => {
     if (!q) return true;
-    return `${f.id} ${f.num} ${f.nombre} ${f.email || ''}`.toLowerCase().includes(q);
+    return `${f.id} ${f.num} ${nombreCompletoFam(f)} ${f.email || ''} ${(f.kids || []).join(' ')}`.toLowerCase().includes(q);
   });
 
   cont.innerHTML = filtradas.map(f => {
     const enviado = APP.estado.sent?.[f.id];
+    const kids = f.kids || [];
     return `
       <div class="p-3.5 rounded-2xl border border-hielo-200 bg-white flex items-center justify-between gap-3">
         <div class="min-w-0 flex-1">
           <div class="flex items-center gap-2 flex-wrap">
             <span class="px-2 py-0.5 rounded-md bg-codegra-800 text-white font-mono text-[11px] font-bold">${escapeHtml(f.id)}</span>
-            <span class="text-sm font-bold text-codegra-900 truncate">${escapeHtml(f.nombre)}</span>
+            ${f.num ? `<span class="text-xs font-bold text-codegra-600">Col. ${escapeHtml(f.num)}</span>` : ''}
+            <span class="text-sm font-bold text-codegra-900 truncate">${escapeHtml(nombreCompletoFam(f))}</span>
           </div>
-          <p class="text-xs text-slate-500 truncate mt-0.5">${f.email ? escapeHtml(f.email) : '<span class="text-navidad-600 font-semibold">Sin email registrado</span>'}</p>
+          <p class="text-xs text-slate-600 truncate mt-0.5">
+            ${f.email ? escapeHtml(f.email) : '<span class="text-navidad-600 font-semibold">Sin email</span>'}
+            ${kids.length ? ` · 🎄 ${escapeHtml(kids.join(', '))}` : ''}
+          </p>
           ${enviado ? `<p class="text-[11px] text-elfo-600 font-bold mt-1">✓ Enviado el ${escapeHtml(enviado)}</p>` : ''}
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
-          <button onclick="verTarjetaQR('${f.id}')" class="p-2.5 rounded-xl bg-hielo-100 hover:bg-codegra-100 text-codegra-800 cursor-pointer" title="Previsualizar QR">
+          <button onclick="verTarjetaQR('${f.id}')" class="p-2.5 rounded-xl bg-hielo-100 hover:bg-codegra-100 text-codegra-800 cursor-pointer" title="Ver Tarjeta QR">
             <i data-lucide="eye" class="w-4 h-4"></i>
           </button>
           <button ${!f.email ? 'disabled' : ''} onclick="enviarInvitacionFamilia('${f.id}')"
@@ -1376,7 +1315,7 @@ async function enviarInvitacionFamilia(id) {
   const fam = APP.familias.find(f => f.id === id);
   if (!fam || !fam.email) return;
 
-  showToast(`Generando QR y enviando a ${fam.email}...`, 'info');
+  showToast(`Generando tarjeta QR y enviando a ${fam.email}...`, 'info');
   try {
     const { base64 } = await generarTarjetaInvitacionBase64(fam);
     const asunto = document.getElementById('mail-asunto').value.trim();
@@ -1393,7 +1332,7 @@ async function enviarInvitacionFamilia(id) {
 async function enviarCorreoPrueba() {
   const destino = prompt('Introduce el email donde quieres recibir la invitación de prueba:');
   if (!destino || !destino.includes('@')) return;
-  const famEjemplo = APP.familias[0] || { id: 'F001', num: '12345', nombre: 'Familia de Prueba', kids: ['Leo (5)'], n: 2 };
+  const famEjemplo = APP.familias[0] || { id: 'F001', num: 'C03577', nombre: 'Maravillas', apellidos: 'García Perez', kids: ['Joel', 'Enzo'] };
   try {
     const { base64 } = await generarTarjetaInvitacionBase64(famEjemplo);
     const asunto = '[PRUEBA] ' + document.getElementById('mail-asunto').value.trim();
