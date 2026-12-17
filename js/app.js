@@ -496,7 +496,7 @@ async function procesarLecturaPuerta(raw) {
       actualizarKPIs();
       renderListaPuerta();
       renderTablaFamilias();
-      resBox.className = 'mt-4 rounded-2xl p-4 border-2 bg-elfo-50 border-elfo-600/30 text-elfo-700';
+     resBox.className = 'mt-4 rounded-2xl p-4 border-2 bg-elfo-50 border-elfo-600/30 text-elfo-700 space-y-3';
       resBox.innerHTML = `
         <div class="flex items-start gap-3">
           <div class="w-10 h-10 rounded-xl bg-elfo-600 text-white flex items-center justify-center shrink-0">
@@ -504,29 +504,36 @@ async function procesarLecturaPuerta(raw) {
           </div>
           <div class="flex-1 min-w-0">
             <p class="font-festive text-sm font-bold">¡ACCESO AUTORIZADO! (${escapeHtml(r.when)})</p>
-            <p class="text-sm font-bold text-codegra-800 mt-0.5">${escapeHtml(nomCompleto)} ${fam?.num ? `(Col. ${escapeHtml(fam.num)})` : ''}</p>
+            <p class="text-sm font-bold text-codegra-800 mt-0.5 leading-snug">${escapeHtml(nomCompleto)} ${fam?.num ? `(Col. ${escapeHtml(fam.num)})` : ''}</p>
             <p class="text-xs text-slate-600 mt-1">
               ${fam && fam.kids?.length ? `Menores (${fam.kids.length}): <strong>${escapeHtml(fam.kids.join(', '))}</strong>` : 'Sin menores inscritos'}
             </p>
-            <div class="mt-3 pt-2.5 border-t border-elfo-200/70 grid grid-cols-2 gap-2">
-              <div class="bg-white rounded-xl border border-elfo-200 px-2.5 py-2 flex items-center justify-between gap-1">
-                <span class="text-[11px] font-bold text-codegra-800">Adultos +</span>
-                <div class="flex items-center gap-1.5">
-                  <button type="button" onclick="ajustarExtraRapido('${id}', 'adultos', -1)" class="w-7 h-7 rounded-lg bg-hielo-100 hover:bg-hielo-200 text-codegra-900 font-extrabold text-sm cursor-pointer">-</button>
-                  <span id="extra-adultos-${id}" class="w-5 text-center font-mono text-sm font-bold text-codegra-900">${Number(fam?.extraAdultos || 0)}</span>
-                  <button type="button" onclick="ajustarExtraRapido('${id}', 'adultos', 1)" class="w-7 h-7 rounded-lg bg-codegra-800 hover:bg-codegra-900 text-white font-extrabold text-sm cursor-pointer">+</button>
-                </div>
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-elfo-200/80 space-y-2.5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div class="bg-white rounded-xl border border-elfo-200 px-3 py-2 flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-codegra-800 whitespace-nowrap">Adultos extra</span>
+              <div class="flex items-center gap-2 shrink-0">
+                <button type="button" onclick="ajustarExtraRapido('${id}', 'adultos', -1)" class="w-9 h-9 rounded-lg bg-hielo-100 hover:bg-hielo-200 active:scale-95 text-codegra-900 font-extrabold text-base flex items-center justify-center cursor-pointer shrink-0">−</button>
+                <span id="extra-adultos-${id}" class="w-6 text-center font-mono text-base font-bold text-codegra-900">${Number(fam?.extraAdultos || 0)}</span>
+                <button type="button" onclick="ajustarExtraRapido('${id}', 'adultos', 1)" class="w-9 h-9 rounded-lg bg-codegra-800 hover:bg-codegra-900 active:scale-95 text-white font-extrabold text-base flex items-center justify-center cursor-pointer shrink-0">+</button>
               </div>
-              <div class="bg-white rounded-xl border border-elfo-200 px-2.5 py-2 flex items-center justify-between gap-1">
-                <span class="text-[11px] font-bold text-codegra-800">Niños +</span>
-                <div class="flex items-center gap-1.5">
-                  <button type="button" onclick="ajustarExtraRapido('${id}', 'ninos', -1)" class="w-7 h-7 rounded-lg bg-hielo-100 hover:bg-hielo-200 text-codegra-900 font-extrabold text-sm cursor-pointer">-</button>
-                  <span id="extra-ninos-${id}" class="w-5 text-center font-mono text-sm font-bold text-codegra-900">${Number(fam?.extraNinos || 0)}</span>
-                  <button type="button" onclick="ajustarExtraRapido('${id}', 'ninos', 1)" class="w-7 h-7 rounded-lg bg-navidad-600 hover:bg-navidad-700 text-white font-extrabold text-sm cursor-pointer">+</button>
-                </div>
+            </div>
+            <div class="bg-white rounded-xl border border-elfo-200 px-3 py-2 flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-codegra-800 whitespace-nowrap">Niños extra</span>
+              <div class="flex items-center gap-2 shrink-0">
+                <button type="button" onclick="ajustarExtraRapido('${id}', 'ninos', -1)" class="w-9 h-9 rounded-lg bg-hielo-100 hover:bg-hielo-200 active:scale-95 text-codegra-900 font-extrabold text-base flex items-center justify-center cursor-pointer shrink-0">−</button>
+                <span id="extra-ninos-${id}" class="w-6 text-center font-mono text-base font-bold text-codegra-900">${Number(fam?.extraNinos || 0)}</span>
+                <button type="button" onclick="ajustarExtraRapido('${id}', 'ninos', 1)" class="w-9 h-9 rounded-lg bg-navidad-600 hover:bg-navidad-700 active:scale-95 text-white font-extrabold text-base flex items-center justify-center cursor-pointer shrink-0">+</button>
               </div>
             </div>
           </div>
+          <button type="button" id="btn-guardar-extras-${id}" onclick="guardarExtrasDesdePuerta('${id}')"
+            class="w-full py-2.5 px-4 rounded-xl bg-elfo-600 hover:bg-elfo-700 active:scale-[0.98] text-white text-xs font-bold shadow-xs transition-all cursor-pointer flex items-center justify-center gap-1.5">
+            <span>Guardar extras en su ficha</span>
+          </button>
         </div>`;
       showToast(`Entrada registrada: ${nomCompleto}`, 'success');
     } else if (r.motivo === 'qr_invalido') {
