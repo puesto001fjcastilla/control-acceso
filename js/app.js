@@ -70,11 +70,11 @@ async function toggleDemoModeDesdeAdmin(activar) {
   if (activar) {
     showToast('Modo Demo activado para simulacro', 'warning');
     actualizarUIEntorno();
-    await Todo(false);
+    await sincronizarTodo(false);
   } else if (APP.token && APP.apiUrl) {
     showToast('Modo Demo desactivado. Conectando a producción...', 'success');
     actualizarUIEntorno();
-    try { await Todo(true); } catch (e) { cerrarSesion(); }
+    try { await sincronizarTodo(true); } catch (e) { cerrarSesion(); }
   } else {
     showToast('Modo Demo desactivado. Inicia sesión con credenciales reales.', 'info');
     cerrarSesion();
@@ -88,7 +88,7 @@ function reiniciarDatosDemo() {
   APP.familiaFotoActiva = null;
   document.getElementById('fotomaton-activo')?.classList.add('hidden');
   document.getElementById('fotomaton-empty')?.classList.remove('hidden');
-  Todo(false);
+  sincronizarTodo(false);
   showToast('Datos de simulacro reiniciados al estado inicial', 'success');
 }
 
@@ -240,7 +240,7 @@ function iniciarApp() {
 
   actualizarUIEntorno();
   construirNavegacion();
-  Todo(false);
+  sincronizarTodo(false);
 }
 
 /* ---------- Navegación ---------- */
@@ -281,6 +281,7 @@ function construirNavegacion() {
   }
   if (esAdmin()) {
     document.getElementById('btn-vaciar-censo')?.classList.remove('hidden');
+    document.getElementById('btn-borrar-log')?.classList.remove('hidden');
   }
 
   if (items.length > 0) {
@@ -331,6 +332,7 @@ function cambiarTab(id) {
     if (tienePermiso('log')) cargarLog();
     if (esAdmin()) {
       document.getElementById('panel-usuarios-admin')?.classList.remove('hidden');
+      document.getElementById('btn-borrar-log')?.classList.remove('hidden');
       cargarUsuariosAdmin();
     }
   }
@@ -483,7 +485,6 @@ async function ajustarExtraRapido(id, tipo, delta) {
     renderListaPuerta();
     renderTablaFamilias();
   } catch (e) {
-    // Revertir si falla el guardado
     if (tipo === 'adultos') f.extraAdultos = actual;
     else f.extraNinos = actual;
     if (span) span.textContent = actual;
@@ -525,13 +526,16 @@ function renderListaPuerta() {
     const hora = APP.estado.entradas[f.id];
     const dentro = !!hora;
     const kids = f.kids || [];
+    const extA = Number(f.extraAdultos || 0);
+    const extN = Number(f.extraNinos || 0);
     return `
       <div class="p-3.5 rounded-2xl border ${dentro ? 'bg-elfo-50/70 border-elfo-200' : 'bg-white border-hielo-200'} flex items-center justify-between gap-3 transition-all">
         <div class="min-w-0 flex-1">
           <div class="flex items-center gap-2 flex-wrap">
             <span class="px-2 py-0.5 rounded-md bg-codegra-800 text-white font-mono text-[11px] font-bold">${escapeHtml(f.id)}</span>
             ${f.num ? `<span class="text-[11px] font-bold text-codegra-600">Col. ${escapeHtml(f.num)}</span>` : ''}
-            <span class="px-2 py-0.5 rounded-full bg-estrella-100 text-amber-900 text-[10px] font-extrabold">${kids.length} ${kids.length === 1 ? 'niño' : 'niños'}</span>
+            <span class="px-2 py-0.5 rounded-full bg-estrella-100 text-amber-900 text-[10px] font-extrabold">${kids.length + extN} ${kids.length + extN === 1 ? 'niño' : 'niños'}</span>
+            ${extA > 0 ? `<span class="px-2 py-0.5 rounded-full bg-codegra-100 text-codegra-800 text-[10px] font-extrabold">+${extA} ad.</span>` : ''}
             ${dentro ? `<span class="px-2 py-0.5 rounded-full bg-elfo-100 text-elfo-700 text-[11px] font-bold">✓ Entró ${escapeHtml(hora)}</span>` : ''}
           </div>
           <p class="text-sm font-bold text-codegra-900 truncate mt-1">${escapeHtml(nombreCompletoFam(f))}</p>
@@ -748,6 +752,8 @@ function renderTablaFamilias() {
     const entro = APP.estado.entradas[f.id];
     const nf = APP.estado.nfotos[f.id] || 0;
     const kids = f.kids || [];
+    const extA = Number(f.extraAdultos || 0);
+    const extN = Number(f.extraNinos || 0);
     return `
       <tr onclick="abrirPerfilFamilia('${f.id}')" class="hover:bg-hielo-100/70 transition-colors cursor-pointer">
         <td class="py-3.5 px-4">
@@ -756,11 +762,13 @@ function renderTablaFamilias() {
         </td>
         <td class="py-3.5 px-4">
           <p class="font-bold text-codegra-900 hover:text-navidad-600 transition-colors">${escapeHtml(nombreCompletoFam(f))}</p>
+          ${extA > 0 ? `<span class="inline-block mt-0.5 px-1.5 py-0.5 rounded bg-codegra-50 text-codegra-800 text-[10px] font-bold">+${extA} adultos extra</span>` : ''}
           ${f.obs ? `<p class="text-[11px] text-estrella-600 font-semibold mt-0.5">📝 ${escapeHtml(f.obs)}</p>` : ''}
         </td>
         <td class="py-3.5 px-4">
           <div class="flex items-center gap-1.5 mb-0.5">
-            <span class="px-2 py-0.5 rounded-full bg-estrella-100 text-amber-900 text-[10px] font-extrabold">Total niños: ${kids.length}</span>
+            <span class="px-2 py-0.5 rounded-full bg-estrella-100 text-amber-900 text-[10px] font-extrabold">Total niños: ${kids.length + extN}</span>
+            ${extN > 0 ? `<span class="text-[10px] font-bold text-navidad-600">(+${extN} extra)</span>` : ''}
           </div>
           <span class="text-xs font-semibold text-slate-700">${kids.length ? escapeHtml(kids.join(', ')) : '—'}</span>
         </td>
@@ -800,6 +808,8 @@ function renderTablaFamilias() {
     const entro = APP.estado.entradas[f.id];
     const nf = APP.estado.nfotos[f.id] || 0;
     const kids = f.kids || [];
+    const extA = Number(f.extraAdultos || 0);
+    const extN = Number(f.extraNinos || 0);
     return `
       <div onclick="abrirPerfilFamilia('${f.id}')" class="p-4 rounded-2xl border border-hielo-200 bg-white space-y-2.5 cursor-pointer active:scale-[0.99] transition-all">
         <div class="flex items-start justify-between gap-2">
@@ -807,7 +817,8 @@ function renderTablaFamilias() {
             <div class="flex items-center gap-2 flex-wrap">
               <span class="px-2 py-0.5 rounded-md bg-codegra-800 text-white font-mono text-xs font-bold">${escapeHtml(f.id)}</span>
               ${f.num ? `<span class="text-xs font-bold text-codegra-600">Col. ${escapeHtml(f.num)}</span>` : ''}
-              <span class="px-2 py-0.5 rounded-full bg-estrella-100 text-amber-900 text-[10px] font-extrabold">${kids.length} ${kids.length === 1 ? 'niño' : 'niños'}</span>
+              <span class="px-2 py-0.5 rounded-full bg-estrella-100 text-amber-900 text-[10px] font-extrabold">${kids.length + extN} ${kids.length + extN === 1 ? 'niño' : 'niños'}</span>
+              ${extA > 0 ? `<span class="px-2 py-0.5 rounded-full bg-codegra-100 text-codegra-800 text-[10px] font-extrabold">+${extA} ad.</span>` : ''}
               ${entro ? `<span class="px-2 py-0.5 rounded-full bg-elfo-100 text-elfo-700 text-[11px] font-bold">✓ ${escapeHtml(entro)}</span>` : ''}
               <span class="px-2 py-0.5 rounded-full ${nf > 0 ? 'bg-navidad-100 text-navidad-700 font-bold' : 'bg-slate-100 text-slate-400'} text-[11px]">📸 ${nf}</span>
             </div>
@@ -838,7 +849,7 @@ async function abrirPerfilFamilia(id) {
   const pfKids = document.getElementById('pf-kids');
   if (pfId) pfId.textContent = f.id;
   if (pfNom) pfNom.textContent = nombreCompletoFam(f);
-  if (pfSub) pfSub.textContent = `${f.num ? 'Colegiado/a Nº ' + f.num : 'Sin nº colegiado'} · Total niños: ${kids.length}`;
+  if (pfSub) pfSub.textContent = `${f.num ? 'Colegiado/a Nº ' + f.num : 'Sin nº colegiado'} · Total niños: ${kids.length + Number(f.extraNinos || 0)}`;
   if (pfKids) pfKids.textContent = kids.length ? `${kids.join(', ')} (${kids.length})` : 'Sin menores inscritos';
 
   const horaEnt = APP.estado.entradas[f.id];
@@ -1021,6 +1032,10 @@ function abrirModalFamilia(id) {
     if (elId) { elId.value = 'M' + String(maxM + 1).padStart(3, '0'); elId.readOnly = false; }
     ['fam-num', 'fam-nombre', 'fam-apellidos', 'fam-email', 'fam-movil', 'fam-menor1', 'fam-menor2', 'fam-menor3', 'fam-menor4', 'fam-obs']
       .forEach(elId2 => { const el = document.getElementById(elId2); if (el) el.value = ''; });
+    const ea = document.getElementById('fam-extra-adultos');
+    const en = document.getElementById('fam-extra-ninos');
+    if (ea) ea.value = '0';
+    if (en) en.value = '0';
   } else {
     const f = APP.familias.find(x => x.id === id);
     if (!f) return;
@@ -1037,6 +1052,8 @@ function abrirModalFamilia(id) {
     setVal('fam-menor2', k[1] || '');
     setVal('fam-menor3', k[2] || '');
     setVal('fam-menor4', k[3] || '');
+    setVal('fam-extra-adultos', Number(f.extraAdultos || 0));
+    setVal('fam-extra-ninos', Number(f.extraNinos || 0));
     setVal('fam-obs', f.obs || '');
   }
 
@@ -1058,6 +1075,8 @@ async function guardarFamiliaForm(e) {
     email: getVal('fam-email'),
     movil: getVal('fam-movil'),
     kids,
+    extraAdultos: Math.max(0, Number(getVal('fam-extra-adultos') || 0)),
+    extraNinos: Math.max(0, Number(getVal('fam-extra-ninos') || 0)),
     obs: getVal('fam-obs')
   };
 
@@ -1065,7 +1084,7 @@ async function guardarFamiliaForm(e) {
     const res = await apiCall('familiaGuardar', payload, nueva);
     cerrarModal('modal-familia');
     await sincronizarTodo(false);
-    showToast(`Colegiado/a ${res.id} guardado (${kids.length} niños)`, 'success');
+    showToast(`Colegiado/a ${res.id} guardado (${kids.length + payload.extraNinos} niños)`, 'success');
   } catch (err) {
     showToast(err.message, 'error');
   }
@@ -1377,6 +1396,8 @@ function construirRegistrosMapeados() {
       apellidos: obj.apellidos,
       email: obj.email,
       kids: kidsFila,
+      extraAdultos: 0,
+      extraNinos: 0,
       obs: obj.obs
     };
 
@@ -1579,6 +1600,35 @@ async function cargarLog() {
       </tr>`).join('') || `<tr><td colspan="4" class="py-8 text-center text-slate-400">Sin registros todavía</td></tr>`;
   } catch (e) {
     showToast(e.message, 'error');
+  }
+}
+
+function abrirModalBorrarLog() {
+  if (!esAdmin()) return showToast('Solo el administrador puede vaciar el registro', 'error');
+  const pass = document.getElementById('borrar-log-pass');
+  if (pass) pass.value = '';
+  document.getElementById('modal-borrar-log')?.classList.remove('hidden');
+  refreshIcons();
+}
+
+async function ejecutarBorrarLog(e) {
+  e.preventDefault();
+  if (!esAdmin()) return;
+  const clave = document.getElementById('borrar-log-pass')?.value || '';
+  if (!clave) return;
+
+  const btn = document.getElementById('btn-confirm-borrar-log');
+  if (btn) { btn.disabled = true; btn.textContent = 'Vaciando...'; }
+
+  try {
+    await apiCall('borrarLog', clave);
+    cerrarModal('modal-borrar-log');
+    await cargarLog();
+    showToast('Registro de actividad vaciado correctamente', 'success');
+  } catch (err) {
+    showToast(err.message, 'error');
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = 'Vaciar Registro'; }
   }
 }
 
