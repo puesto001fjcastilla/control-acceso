@@ -1,0 +1,380 @@
+<!-- MODALES -->
+  <!-- Modal Perfil de Colegiado y Galería de Fotos -->
+  <div id="modal-perfil-familia" class="hidden fixed inset-0 z-50 bg-codegra-900/65 backdrop-blur-xs flex items-end md:items-center justify-center p-0 md:p-4">
+    <div class="bg-white w-full md:max-w-2xl rounded-t-3xl md:rounded-3xl shadow-float overflow-hidden animate-sheet max-h-[92vh] flex flex-col">
+      <div class="px-6 py-4 border-b border-hielo-200 flex items-center justify-between bg-gradient-to-r from-codegra-800 to-codegra-700 text-white">
+        <div class="flex items-center gap-3 min-w-0">
+          <span id="pf-id" class="px-2.5 py-1 rounded-lg bg-navidad-600 font-mono text-xs font-bold shrink-0">F001</span>
+          <div class="min-w-0">
+            <h3 id="pf-nombre" class="font-festive text-lg font-bold truncate">Nombre Colegiado</h3>
+            <p id="pf-sub" class="text-xs text-codegra-200 truncate">Col. C03577</p>
+          </div>
+        </div>
+        <button onclick="cerrarModal('modal-perfil-familia')" class="p-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-5 overflow-y-auto">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="p-3 rounded-2xl bg-hielo-50 border border-hielo-200">
+            <p class="text-[11px] font-bold text-slate-500 uppercase">Menores inscritos</p>
+            <p id="pf-kids" class="text-xs font-bold text-codegra-900 mt-1">—</p>
+          </div>
+          <div class="p-3 rounded-2xl bg-hielo-50 border border-hielo-200">
+            <p class="text-[11px] font-bold text-slate-500 uppercase">Acceso Puerta</p>
+            <p id="pf-entrada" class="text-xs font-bold text-elfo-700 mt-1">Pendiente</p>
+          </div>
+          <div class="p-3 rounded-2xl bg-hielo-50 border border-hielo-200">
+            <p class="text-[11px] font-bold text-slate-500 uppercase">Contacto</p>
+            <p id="pf-contacto" class="text-xs font-semibold text-codegra-900 truncate mt-1">—</p>
+          </div>
+        </div>
+
+        <div class="space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h4 class="font-festive text-base font-bold text-codegra-800 flex items-center gap-2">
+              <i data-lucide="images" class="w-4 h-4 text-navidad-600"></i>
+              <span>Fotos del Fotomatón (<span id="pf-fotos-count">0</span>)</span>
+            </h4>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="pf-btn-borrar-todas" onclick="confirmarBorrarTodasFotos()" class="hidden px-3 py-1.5 rounded-xl bg-navidad-50 hover:bg-navidad-100 text-navidad-700 border border-navidad-200 text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Borrar todas
+              </button>
+              <button onclick="verTarjetaQR(APP.perfilFamiliaId)" class="px-3 py-1.5 rounded-xl bg-hielo-100 hover:bg-codegra-100 text-codegra-800 text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+                <i data-lucide="qr-code" class="w-3.5 h-3.5"></i> Pase QR
+              </button>
+              <button id="pf-btn-ir-fotomaton" onclick="irAFotomatonDesdePerfil()" class="hidden px-3 py-1.5 rounded-xl bg-navidad-600 hover:bg-navidad-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+                <i data-lucide="camera" class="w-3.5 h-3.5"></i> Hacer Foto
+              </button>
+            </div>
+          </div>
+
+          <div id="pf-galeria-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Visor de Fotos 1 a 1 (con flechas y borrado) -->
+  <div id="modal-foto-zoom" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-xs flex items-center justify-center p-4" onclick="cerrarModal('modal-foto-zoom')">
+    <div class="max-w-lg w-full space-y-3 text-center relative" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between text-white text-xs font-bold px-1">
+        <span id="zoom-counter">1 / 1</span>
+        <button onclick="cerrarModal('modal-foto-zoom')" class="p-1.5 rounded-xl bg-white/15 hover:bg-white/25 cursor-pointer">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="relative flex items-center justify-center">
+        <button id="zoom-prev" onclick="navegarFotoZoom(-1)" class="absolute left-2 z-10 p-2.5 rounded-full bg-black/60 hover:bg-black/80 text-white cursor-pointer">
+          <i data-lucide="chevron-left" class="w-5 h-5"></i>
+        </button>
+        <img id="zoom-img-src" src="" alt="Foto ampliada" class="w-full max-h-[72vh] object-contain rounded-2xl shadow-2xl bg-black/40" />
+        <button id="zoom-next" onclick="navegarFotoZoom(1)" class="absolute right-2 z-10 p-2.5 rounded-full bg-black/60 hover:bg-black/80 text-white cursor-pointer">
+          <i data-lucide="chevron-right" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="flex justify-center gap-2.5 flex-wrap">
+        <a id="zoom-img-dl" href="#" download="foto_navidad_codegra.jpg" class="px-4 py-2.5 rounded-xl bg-codegra-800 text-white text-xs font-bold flex items-center gap-1.5">
+          <i data-lucide="download" class="w-4 h-4"></i> Descargar
+        </a>
+        <button onclick="confirmarBorrarFotoActualZoom()" class="px-4 py-2.5 rounded-xl bg-navidad-600 hover:bg-navidad-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+          <i data-lucide="trash-2" class="w-4 h-4"></i> Borrar esta foto
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Alta / Edición de Colegiado -->
+  <div id="modal-familia" class="hidden fixed inset-0 z-50 bg-codegra-900/60 backdrop-blur-xs flex items-end md:items-center justify-center p-0 md:p-4">
+    <div class="bg-white w-full md:max-w-lg rounded-t-3xl md:rounded-3xl shadow-float overflow-hidden animate-sheet max-h-[92vh] flex flex-col">
+      <div class="px-6 py-4 border-b border-hielo-200 flex items-center justify-between bg-hielo-50">
+        <h3 id="modal-fam-title" class="font-festive text-lg font-bold text-codegra-800">Nuevo Colegiado/a</h3>
+        <button onclick="cerrarModal('modal-familia')" class="p-1.5 rounded-xl text-slate-400 hover:bg-hielo-200 cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form onsubmit="guardarFamiliaForm(event)" class="p-6 space-y-4 overflow-y-auto">
+        <input type="hidden" id="fam-is-new" value="1" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-codegra-800 mb-1">Código ID *</label>
+            <input id="fam-id" type="text" required placeholder="M001" class="w-full px-3.5 py-2.5 rounded-xl bg-hielo-50 border-2 border-hielo-200 text-sm font-mono uppercase" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-codegra-800 mb-1">Nº Colegiado/a</label>
+            <input id="fam-num" type="text" placeholder="C03577" class="w-full px-3.5 py-2.5 rounded-xl bg-hielo-50 border-2 border-hielo-200 text-sm font-mono uppercase" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-codegra-800 mb-1">Nombre colegiada/o *</label>
+            <input id="fam-nombre" type="text" required placeholder="Maravillas" class="w-full px-3.5 py-2.5 rounded-xl bg-hielo-50 border-2 border-hielo-200 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-codegra-800 mb-1">Apellidos colegiada/o *</label>
+            <input id="fam-apellidos" type="text" required placeholder="García Perez" class="w-full px-3.5 py-2.5 rounded-xl bg-hielo-50 border-2 border-hielo-200 text-sm" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-codegra-800 mb-1">Email colegiada/o</label>
+            <input id="fam-email" type="email" placeholder="colegiada@email.com" class="w-full px-3.5 py-2.5 rounded-xl bg-hielo-50 border-2 border-hielo-200 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-codegra-800 mb-1">Móvil</label>
+            <input id="fam-movil" type="tel" placeholder="675100658" class="w-full px-3.5 py-2.5 rounded-xl bg-hielo-50 border-2 border-hielo-200 text-sm" />
+          </div>
+        </div>
+        <div class="space-y-2">
+          <label class="block text-xs font-bold text-codegra-800">Menores inscritos (dejar vacío los que no apliquen)</label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <input id="fam-menor1" type="text" placeholder="Nombre menor 1" class="w-full px-3 py-2 rounded-xl bg-hielo-50 border-2 border-hielo-200 text-xs" />
+            <input id="fam-menor2" type="text" placeholder="Nombre menor 2" class="w-full px-3 py-2 rounded-xl bg-hielo-50 border-2 border-hielo-200 text-xs" />
+            <input id="fam-menor3" type="text" placeholder="Nombre menor 3" class="w-full px-3 py-2 rounded-xl bg-hielo-50 border-2 border-hielo-200 text-xs" />
+            <input id="fam-menor4" type="text" placeholder="Nombre menor 4" class="w-full px-3 py-2 rounded-xl bg-hielo-50 border-2 border-hielo-200 text-xs" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-codegra-800 mb-1">Observaciones</label>
+          <textarea id="fam-obs" rows="2" placeholder="Alergias, adultos adicionales, observaciones..." class="w-full px-3.5 py-2.5 rounded-xl bg-hielo-50 border-2 border-hielo-200 text-sm"></textarea>
+        </div>
+        <div class="flex gap-2.5 pt-2">
+          <button type="button" onclick="cerrarModal('modal-familia')" class="flex-1 py-3 rounded-xl bg-hielo-100 text-codegra-800 text-xs font-bold cursor-pointer">Cancelar</button>
+          <button type="submit" class="flex-1 py-3 rounded-xl bg-navidad-600 text-white text-xs font-bold shadow-sm cursor-pointer">Guardar Colegiado</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Usuario Admin -->
+  <div id="modal-usuario" class="hidden fixed inset-0 z-50 bg-codegra-900/60 backdrop-blur-xs flex items-end md:items-center justify-center p-0 md:p-4">
+    <div class="bg-white w-full md:max-w-md rounded-t-3xl md:rounded-3xl shadow-float overflow-hidden animate-sheet">
+      <div class="px-6 py-4 border-b border-hielo-200 flex items-center justify-between bg-hielo-50">
+        <h3 id="modal-usr-title" class="font-festive text-lg font-bold text-codegra-800">Usuario del Sistema</h3>
+        <button onclick="cerrarModal('modal-usuario')" class="p-1.5 rounded-xl text-slate-400 hover:bg-hielo-200 cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form onsubmit="guardarUsuarioForm(event)" class="p-6 space-y-4">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-codegra-800 mb-1">ID Usuario *</label>
+            <input id="usr-u" type="text" required pattern="[a-z0-9._-]{3,30}" placeholder="puerta1" class="w-full px-3.5 py-2.5 rounded-xl bg-hielo-50 border-2 border-hielo-200 text-sm font-mono lowercase" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-codegra-800 mb-1">Rol</label>
+            <select id="usr-rol" onchange="togglePermisosBox()" class="w-full px-3.5 py-2.5 rounded-xl bg-hielo-50 border-2 border-hielo-200 text-sm font-semibold">
+              <option value="user">Operador (user)</option>
+              <option value="admin">Administrador (admin)</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-codegra-800 mb-1">Nombre completo</label>
+          <input id="usr-nombre" type="text" placeholder="Ana Puerta Norte" class="w-full px-3.5 py-2.5 rounded-xl bg-hielo-50 border-2 border-hielo-200 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-codegra-800 mb-1">Contraseña (mín. 8 caracteres)</label>
+          <input id="usr-clave" type="password" placeholder="Dejar vacío para no cambiar" class="w-full px-3.5 py-2.5 rounded-xl bg-hielo-50 border-2 border-hielo-200 text-sm" />
+        </div>
+        <div id="usr-permisos-box">
+          <label class="block text-xs font-bold text-codegra-800 mb-2">Permisos habilitados</label>
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <label class="flex items-center gap-2 p-2 rounded-xl bg-hielo-50 border border-hielo-200 cursor-pointer"><input type="checkbox" name="usr-perm" value="entrada" class="rounded text-codegra-800" /> Puerta / Entrada</label>
+            <label class="flex items-center gap-2 p-2 rounded-xl bg-hielo-50 border border-hielo-200 cursor-pointer"><input type="checkbox" name="usr-perm" value="foto" class="rounded text-codegra-800" /> Fotomatón</label>
+            <label class="flex items-center gap-2 p-2 rounded-xl bg-hielo-50 border border-hielo-200 cursor-pointer"><input type="checkbox" name="usr-perm" value="familias_editar" class="rounded text-codegra-800" /> Editar Familias</label>
+            <label class="flex items-center gap-2 p-2 rounded-xl bg-hielo-50 border border-hielo-200 cursor-pointer"><input type="checkbox" name="usr-perm" value="correos" class="rounded text-codegra-800" /> Enviar Correos</label>
+            <label class="flex items-center gap-2 p-2 rounded-xl bg-hielo-50 border border-hielo-200 cursor-pointer"><input type="checkbox" name="usr-perm" value="exportar" class="rounded text-codegra-800" /> Firmas / Exportar</label>
+            <label class="flex items-center gap-2 p-2 rounded-xl bg-hielo-50 border border-hielo-200 cursor-pointer"><input type="checkbox" name="usr-perm" value="log" class="rounded text-codegra-800" /> Ver Actividad</label>
+          </div>
+        </div>
+        <label class="flex items-center gap-2.5 cursor-pointer">
+          <input id="usr-activo" type="checkbox" checked class="w-4 h-4 rounded text-codegra-800" />
+          <span class="text-xs font-bold text-codegra-800">Cuenta activa</span>
+        </label>
+        <div class="flex gap-2.5 pt-2">
+          <button type="button" onclick="cerrarModal('modal-usuario')" class="flex-1 py-3 rounded-xl bg-hielo-100 text-codegra-800 text-xs font-bold cursor-pointer">Cancelar</button>
+          <button type="submit" class="flex-1 py-3 rounded-xl bg-navidad-600 text-white text-xs font-bold cursor-pointer">Guardar Usuario</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Vista Previa Tarjeta Invitación QR -->
+  <div id="modal-qr-preview" class="hidden fixed inset-0 z-50 bg-codegra-900/60 backdrop-blur-xs flex items-end md:items-center justify-center p-0 md:p-4">
+    <div class="bg-white w-full md:max-w-md rounded-t-3xl md:rounded-3xl shadow-float overflow-hidden animate-sheet">
+      <div class="px-6 py-4 border-b border-hielo-200 flex items-center justify-between bg-hielo-50">
+        <h3 class="font-festive text-lg font-bold text-codegra-800">Tarjeta QR del Colegiado</h3>
+        <button onclick="cerrarModal('modal-qr-preview')" class="p-1.5 rounded-xl text-slate-400 hover:bg-hielo-200 cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="p-6 flex flex-col items-center text-center space-y-4">
+        <img id="qr-card-img" src="" alt="Tarjeta QR" class="w-full max-w-[310px] rounded-2xl shadow-card border-2 border-white" />
+        <div class="flex gap-2.5 w-full">
+          <a id="qr-card-download" download="invitacion_navidad_2026.png" href="#" class="flex-1 py-3 rounded-xl bg-codegra-800 text-white text-xs font-bold flex items-center justify-center gap-1.5">
+            <i data-lucide="download" class="w-4 h-4"></i> Descargar PNG
+          </a>
+          <button onclick="cerrarModal('modal-qr-preview')" class="px-4 py-3 rounded-xl bg-hielo-100 text-codegra-800 text-xs font-bold cursor-pointer">Cerrar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Cambiar Contraseña -->
+  <div id="modal-clave" class="hidden fixed inset-0 z-50 bg-codegra-900/60 backdrop-blur-xs flex items-end md:items-center justify-center p-0 md:p-4">
+    <div class="bg-white w-full md:max-w-sm rounded-t-3xl md:rounded-3xl shadow-float overflow-hidden animate-sheet">
+      <div class="px-6 py-4 border-b border-hielo-200 flex items-center justify-between bg-hielo-50">
+        <h3 class="font-festive text-lg font-bold text-codegra-800">Cambiar Contraseña</h3>
+        <button onclick="cerrarModal('modal-clave')" class="p-1.5 rounded-xl text-slate-400 hover:bg-hielo-200 cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form onsubmit="cambiarClaveForm(event)" class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-codegra-800 mb-1">Contraseña actual</label>
+          <input id="clave-vieja" type="password" required class="w-full px-3.5 py-2.5 rounded-xl bg-hielo-50 border-2 border-hielo-200 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-codegra-800 mb-1">Nueva contraseña (mín. 8 caracteres)</label>
+          <input id="clave-nueva" type="password" required minlength="8" class="w-full px-3.5 py-2.5 rounded-xl bg-hielo-50 border-2 border-hielo-200 text-sm" />
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-navidad-600 text-white text-xs font-bold cursor-pointer">Actualizar Contraseña</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Importar CSV / JSON con Mapeo Visual -->
+  <div id="modal-importar" class="hidden fixed inset-0 z-50 bg-codegra-900/65 backdrop-blur-xs flex items-end md:items-center justify-center p-0 md:p-4">
+    <div class="bg-white w-full md:max-w-3xl rounded-t-3xl md:rounded-3xl shadow-float overflow-hidden animate-sheet max-h-[92vh] flex flex-col">
+      <div class="px-6 py-4 border-b border-hielo-200 flex items-center justify-between bg-hielo-50 shrink-0">
+        <div>
+          <h3 class="font-festive text-lg font-bold text-codegra-800">Importar Censo de Colegiados (CSV / JSON)</h3>
+          <p class="text-[11px] text-slate-500">1 fila por colegiado/a · Mapea las columnas antes de confirmar</p>
+        </div>
+        <button onclick="cerrarModal('modal-importar')" class="p-1.5 rounded-xl text-slate-400 hover:bg-hielo-200 cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+
+      <div class="p-6 space-y-4 overflow-y-auto">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+          <div>
+            <label class="block text-xs font-bold text-codegra-800 mb-1">1. Selecciona archivo (.csv o .json)</label>
+            <input id="import-file-input" type="file" accept=".json,.csv,.txt" onchange="leerArchivoImportacion(event)"
+              class="block w-full text-xs text-slate-500 file:mr-3 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-codegra-800 file:text-white hover:file:bg-codegra-900 cursor-pointer" />
+          </div>
+          <div class="flex items-center gap-4 pt-4 sm:pt-5">
+            <label class="flex items-center gap-2 text-xs font-bold text-codegra-800 cursor-pointer">
+              <input id="import-has-header" type="checkbox" checked onchange="reprocesarImportacionRaw()" class="w-4 h-4 rounded text-codegra-800" />
+              <span>La 1ª fila son cabeceras</span>
+            </label>
+            <select id="import-delimiter" onchange="reprocesarImportacionRaw()" class="px-2.5 py-1.5 rounded-xl bg-hielo-50 border border-hielo-200 text-xs font-bold text-codegra-800">
+              <option value="auto">Separador: Auto</option>
+              <option value=";">Punto y coma (;)</option>
+              <option value=",">Coma (,)</option>
+              <option value="\t">Tabulador</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="import-mapper-box" class="hidden space-y-3 p-4 rounded-2xl bg-hielo-50 border-2 border-hielo-200">
+          <div class="flex items-center justify-between">
+            <h4 class="text-xs font-extrabold uppercase tracking-wider text-codegra-800 flex items-center gap-1.5">
+              <i data-lucide="columns-3" class="w-4 h-4 text-navidad-600"></i>
+              <span>2. Mapeo de Columnas (<span id="import-rows-count">0</span> filas en CSV)</span>
+            </h4>
+            <span class="text-[11px] text-slate-500">Se agrupa 1 fila por Nº de colegiado</span>
+          </div>
+
+          <div id="import-mapping-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-56 overflow-y-auto pr-1"></div>
+        </div>
+
+        <div id="import-preview-box" class="hidden space-y-2">
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-elfo-700">
+            3. Vista previa (1 fila = 1 colegiado/a · Total niños calculado)
+          </h4>
+          <div class="overflow-x-auto rounded-2xl border border-hielo-200">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead class="bg-hielo-100 text-[10px] font-extrabold uppercase text-codegra-800">
+                <tr>
+                  <th class="py-2 px-3">ID</th>
+                  <th class="py-2 px-3">Nº Col.</th>
+                  <th class="py-2 px-3">Colegiada/o</th>
+                  <th class="py-2 px-3 text-center">Total Niños</th>
+                  <th class="py-2 px-3">Menores Inscritos</th>
+                  <th class="py-2 px-3">Móvil / Email</th>
+                </tr>
+              </thead>
+              <tbody id="import-preview-body" class="divide-y divide-hielo-100 bg-white"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <details id="import-raw-details" class="text-xs">
+          <summary class="cursor-pointer font-bold text-codegra-700 hover:text-codegra-900 select-none">
+            Ver o pegar JSON / CSV en bruto
+          </summary>
+          <textarea id="import-json-text" rows="4" oninput="onManualTextImportInput()"
+            placeholder='Pega aquí el contenido de tu CSV o un array JSON'
+            class="mt-2 w-full p-3 rounded-xl bg-hielo-50 border-2 border-hielo-200 text-xs font-mono"></textarea>
+        </details>
+
+        <div class="flex gap-2.5 pt-2 shrink-0">
+          <button type="button" onclick="cerrarModal('modal-importar')" class="flex-1 py-3 rounded-xl bg-hielo-100 text-codegra-800 text-xs font-bold cursor-pointer">Cancelar</button>
+          <button id="btn-ejecutar-import" type="button" onclick="ejecutarImportacion()" class="flex-1 py-3 rounded-xl bg-navidad-600 hover:bg-navidad-700 text-white text-xs font-bold shadow-sm cursor-pointer">
+            Importar Colegiados
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Vaciar Censo Completo (Solo Admin + Contraseña) -->
+  <div id="modal-vaciar-censo" class="hidden fixed inset-0 z-50 bg-codegra-900/70 backdrop-blur-xs flex items-end md:items-center justify-center p-0 md:p-4">
+    <div class="bg-white w-full md:max-w-md rounded-t-3xl md:rounded-3xl shadow-float overflow-hidden animate-sheet">
+      <div class="px-6 py-4 border-b border-navidad-200 flex items-center justify-between bg-navidad-50">
+        <div class="flex items-center gap-2 text-navidad-700">
+          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+          <h3 class="font-festive text-lg font-bold">Vaciar Censo Completo</h3>
+        </div>
+        <button onclick="cerrarModal('modal-vaciar-censo')" class="p-1.5 rounded-xl text-navidad-700/60 hover:bg-navidad-100 cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form onsubmit="ejecutarVaciarCenso(event)" class="p-6 space-y-4">
+        <div class="p-3.5 rounded-2xl bg-navidad-50 border border-navidad-200 text-xs text-navidad-800 leading-relaxed">
+          <strong>Acción irreversible:</strong> Se eliminarán todos los colegiados inscritos (<span id="vaciar-count-label" class="font-bold">0</span>), sus registros de entrada en puerta, turnos de fotomatón y contadores, dejando el censo a <strong>0</strong>.
+        </div>
+
+        <div>
+          <label for="vaciar-censo-pass" class="block text-xs font-extrabold uppercase tracking-wider text-codegra-800 mb-1.5">
+            Confirma tu contraseña de administrador
+          </label>
+          <input id="vaciar-censo-pass" type="password" required autocomplete="current-password" placeholder="Introduce tu contraseña..."
+            class="w-full px-3.5 py-3 rounded-xl bg-hielo-50 border-2 border-hielo-200 text-sm font-semibold focus:outline-none focus:border-navidad-600 focus:bg-white" />
+        </div>
+
+        <div class="flex gap-2.5 pt-2">
+          <button type="button" onclick="cerrarModal('modal-vaciar-censo')" class="flex-1 py-3 rounded-xl bg-hielo-100 text-codegra-800 text-xs font-bold cursor-pointer">
+            Cancelar
+          </button>
+          <button id="btn-confirm-vaciar" type="submit" class="flex-1 py-3 rounded-xl bg-navidad-600 hover:bg-navidad-700 text-white text-xs font-bold shadow-sm cursor-pointer">
+            Eliminar Todo (Dejar a 0)
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Menú Perfil Móvil -->
+  <div id="modal-perfil-movil" class="hidden fixed inset-0 z-50 bg-codegra-900/60 backdrop-blur-xs flex items-end justify-center">
+    <div class="bg-white w-full rounded-t-3xl p-6 space-y-4 animate-sheet">
+      <div class="flex items-center gap-3 pb-3 border-b border-hielo-200">
+        <div id="sheet-user-avatar" class="w-12 h-12 rounded-2xl bg-navidad-600 text-white font-festive font-bold text-lg flex items-center justify-center">U</div>
+        <div>
+          <p id="sheet-user-name" class="font-bold text-codegra-800">Usuario</p>
+          <p id="sheet-user-role" class="text-xs text-slate-500">Rol</p>
+        </div>
+      </div>
+      <button onclick="cerrarModal('modal-perfil-movil'); abrirModalClave();" class="w-full py-3.5 px-4 rounded-2xl bg-hielo-50 text-codegra-800 text-sm font-bold flex items-center gap-3">
+        <i data-lucide="key-round" class="w-5 h-5 text-codegra-700"></i> Cambiar mi contraseña
+      </button>
+      <button onclick="cerrarModal('modal-perfil-movil'); cerrarSesion();" class="w-full py-3.5 px-4 rounded-2xl bg-navidad-50 text-navidad-600 text-sm font-bold flex items-center gap-3">
+        <i data-lucide="log-out" class="w-5 h-5"></i> Cerrar sesión
+      </button>
+      <button onclick="cerrarModal('modal-perfil-movil')" class="w-full py-3 text-xs font-bold text-slate-400">Cancelar</button>
+    </div>
+  </div>
