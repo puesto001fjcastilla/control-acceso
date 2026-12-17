@@ -1,6 +1,8 @@
 /* =====================================================================
  * LÓGICA DE INTERFAZ: LOGIN, NAVEGACIÓN, PUERTA, FOTOMATÓN, CENSO Y ADMIN
  * ===================================================================== */
+let GALERIA_ACTUAL = [];
+let ZOOM_IDX = 0;
 
 /* ---------- Control de Entorno (Admin) ---------- */
 function actualizarUIEntorno() {
@@ -318,7 +320,7 @@ function cambiarTab(id) {
 /* ---------- Sincronización y KPIs Derivados ---------- */
 async function sincronizarTodo(notificar = false) {
   const icon = document.getElementById('sync-icon');
-  if (icon) icon.classList.add('animate-spin');
+  if (icon && notificar) icon.classList.add('animate-spin');
   try {
     const [rawFam, est] = await Promise.all([apiCall('cargar'), apiCall('estado')]);
     APP.familias = typeof rawFam === 'string' ? JSON.parse(rawFam) : rawFam;
@@ -387,12 +389,18 @@ async function procesarLecturaPuerta(raw) {
           <div class="w-10 h-10 rounded-xl bg-elfo-600 text-white flex items-center justify-center shrink-0">
             <i data-lucide="check" class="w-6 h-6"></i>
           </div>
-          <div>
+          <div class="flex-1 min-w-0">
             <p class="font-festive text-sm font-bold">¡ACCESO AUTORIZADO! (${escapeHtml(r.when)})</p>
             <p class="text-sm font-bold text-codegra-800 mt-0.5">${escapeHtml(nomCompleto)} ${fam?.num ? `(Col. ${escapeHtml(fam.num)})` : ''}</p>
             <p class="text-xs text-slate-600 mt-1">
               ${fam && fam.kids?.length ? `Menores (${fam.kids.length}): <strong>${escapeHtml(fam.kids.join(', '))}</strong>` : 'Sin menores inscritos'}
             </p>
+            <div class="mt-3 pt-2.5 border-t border-elfo-200/70 flex flex-wrap items-center gap-2">
+              <input id="extra-nota-${id}" type="text" placeholder="Ej: +1 adulto / +1 niño (Nombre)" class="flex-1 min-w-[160px] px-2.5 py-1.5 rounded-lg bg-white border border-elfo-200 text-xs text-codegra-900" />
+              <button type="button" onclick="anotarExtraColegiado('${id}')" class="px-3 py-1.5 rounded-lg bg-codegra-800 hover:bg-codegra-900 text-white text-xs font-bold cursor-pointer">
+                Apuntar extra
+              </button>
+            </div>
           </div>
         </div>`;
       showToast(`Entrada registrada: ${nomCompleto}`, 'success');
@@ -410,6 +418,26 @@ async function procesarLecturaPuerta(raw) {
     refreshIcons();
   } catch (err) {
     showToast(err.message, 'error');
+  }
+}
+
+async function anotarExtraColegiado(id) {
+  const f = APP.familias.find(x => x.id === id);
+  const inp = document.getElementById(`extra-nota-${id}`);
+  const nota = (inp?.value || '').trim();
+  if (!f || !nota) return showToast('Escribe el extra (ej. +1 adulto o +1 niño)', 'warning');
+
+  const obsNueva = f.obs ? `${f.obs} · ${nota}` : nota;
+  const payload = { ...f, obs: obsNueva };
+  try {
+    await apiCall('familiaGuardar', payload, false);
+    f.obs = obsNueva;
+    inp.value = '';
+    renderListaPuerta();
+    renderTablaFamilias();
+    showToast(`Extra guardado para ${nombreCompletoFam(f)}`, 'success');
+  } catch (e) {
+    showToast(e.message, 'error');
   }
 }
 
@@ -528,13 +556,41 @@ async function procesarLecturaFoto(raw) {
       showToast('Colegiado listo en el set de fotos', 'success');
     } else {
       resBox.className = 'rounded-2xl p-3.5 border bg-navidad-50 border-navidad-200 text-navidad-700 text-xs';
-      if (r.motivo === 'sin_entrada') resBox.innerHTML = `<strong>⛔ No ha pasado por puerta:</strong> Este colegiado aún no ha registrado su entrada.`;
-      else if (r.motivo === 'ya_foto') resBox.innerHTML = `<strong>⚠️ Turno ocupado:</strong> Sesión iniciada por <strong>${escapeHtml(r.por)}</strong> a las ${escapeHtml(r.when)}.`;
-      else resBox.innerHTML = `<strong>⛔ QR no válido.</strong>`;
+      if (r.motivo === 'sin_entrada') {
+        resBox.innerHTML = `
+          <div class="space-y-2.5">
+            <p><strong>⛔ No ha pasado por puerta:</strong> ${escapeHtml(fam ? nombreCompletoFam(fam) : id)} aún no tiene registrada su entrada.</p>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="registrarEntradaDesdeFotomaton('${id}')" class="px-3 py-2 rounded-xl bg-elfo-600 hover:bg-elfo-700 text-white text-xs font-bold cursor-pointer">
+                ✓ Marcar entrada y activar foto
+              </button>
+              <button type="button" onclick="cambiarTab('puerta'); toggleCamara('puerta');" class="px-3 py-2 rounded-xl bg-codegra-800 hover:bg-codegra-900 text-white text-xs font-bold cursor-pointer">
+                Ir a Escanear Entrada
+              </button>
+            </div>
+          </div>`;
+      } else if (r.motivo === 'ya_foto') {
+        resBox.innerHTML = `<strong>⚠️ Turno ocupado:</strong> Sesión iniciada por <strong>${escapeHtml(r.por)}</strong> a las ${escapeHtml(r.when)}.`;
+      } else {
+        resBox.innerHTML = `<strong>⛔ QR no válido.</strong>`;
+      }
       showToast('No se pudo activar el turno de fotos', 'error');
     }
   } catch (err) {
     showToast(err.message, 'error');
+  }
+}
+
+async function registrarEntradaDesdeFotomaton(id) {
+  try {
+    await apiCall('pasar', id, horaActual(), '');
+    APP.estado.entradas[id] = horaActual();
+    actualizarKPIs();
+    renderListaPuerta();
+    renderTablaFamilias();
+    await procesarLecturaFoto(id);
+  } catch (e) {
+    showToast(e.message, 'error');
   }
 }
 
@@ -760,10 +816,17 @@ async function abrirPerfilFamilia(id) {
 }
 
 function renderGaleriaPerfil(fotos, errorMsg = '') {
+  GALERIA_ACTUAL = fotos || [];
   const grid = document.getElementById('pf-galeria-grid');
-  document.getElementById('pf-fotos-count').textContent = fotos.length;
+  const btnTodas = document.getElementById('pf-btn-borrar-todas');
+  document.getElementById('pf-fotos-count').textContent = GALERIA_ACTUAL.length;
 
-  if (fotos.length === 0) {
+  if (btnTodas) {
+    if (GALERIA_ACTUAL.length > 0 && tienePermiso(['foto', 'familias_editar'])) btnTodas.classList.remove('hidden');
+    else btnTodas.classList.add('hidden');
+  }
+
+  if (GALERIA_ACTUAL.length === 0) {
     grid.innerHTML = `
       <div class="col-span-full py-8 px-4 text-center rounded-2xl border-2 border-dashed border-hielo-200 bg-hielo-50/70">
         <p class="text-xs font-bold text-codegra-800">Este colegiado aún no tiene retratos en su carpeta</p>
@@ -772,27 +835,93 @@ function renderGaleriaPerfil(fotos, errorMsg = '') {
     return;
   }
 
-  grid.innerHTML = fotos.map((ft, idx) => `
+  grid.innerHTML = GALERIA_ACTUAL.map((ft, idx) => `
     <div class="group relative rounded-2xl overflow-hidden border-2 border-hielo-200 bg-hielo-50 aspect-[3/4] shadow-xs">
-      <img src="${ft.dataUrl}" alt="Retrato ${idx + 1}" onclick="ampliarImagenModal('${ft.dataUrl}')"
+      <img src="${ft.dataUrl}" alt="Retrato ${idx + 1}" onclick="abrirZoomIndex(${idx})"
         class="w-full h-full object-cover cursor-pointer group-hover:scale-105 transition-transform duration-300" />
-      <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/30 to-transparent p-2.5 flex items-center justify-between text-white">
+      <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent p-2 flex items-center justify-between text-white">
         <span class="text-[11px] font-bold">#${idx + 1} · ${escapeHtml(ft.fecha || '')}</span>
-        <a href="${ft.dataUrl}" download="${escapeHtml(ft.nombre || 'foto_navidad.jpg')}" onclick="event.stopPropagation()"
-          class="p-1.5 rounded-lg bg-white/20 hover:bg-white/40 text-white" title="Descargar">
-          <i data-lucide="download" class="w-3.5 h-3.5"></i>
-        </a>
+        <div class="flex items-center gap-1">
+          <a href="${ft.dataUrl}" download="${escapeHtml(ft.nombre || 'foto_navidad.jpg')}" onclick="event.stopPropagation()"
+            class="p-1.5 rounded-lg bg-white/20 hover:bg-white/40 text-white" title="Descargar">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          </a>
+          <button onclick="event.stopPropagation(); confirmarBorrarFoto('${APP.perfilFamiliaId}', '${escapeHtml(ft.id || '')}')"
+            class="p-1.5 rounded-lg bg-navidad-600/85 hover:bg-navidad-600 text-white cursor-pointer" title="Borrar foto">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
       </div>
     </div>`).join('');
   refreshIcons();
 }
 
-function ampliarImagenModal(src) {
-  if (!src) return;
-  document.getElementById('zoom-img-src').src = src;
-  document.getElementById('zoom-img-dl').href = src;
+function abrirZoomIndex(idx) {
+  if (!GALERIA_ACTUAL.length) return;
+  ZOOM_IDX = Math.max(0, Math.min(idx, GALERIA_ACTUAL.length - 1));
+  const ft = GALERIA_ACTUAL[ZOOM_IDX];
+  document.getElementById('zoom-img-src').src = ft.dataUrl;
+  document.getElementById('zoom-img-dl').href = ft.dataUrl;
+  document.getElementById('zoom-img-dl').download = ft.nombre || 'foto_navidad.jpg';
+  document.getElementById('zoom-counter').textContent = `${ZOOM_IDX + 1} / ${GALERIA_ACTUAL.length}`;
+  document.getElementById('zoom-prev').classList.toggle('hidden', GALERIA_ACTUAL.length <= 1);
+  document.getElementById('zoom-next').classList.toggle('hidden', GALERIA_ACTUAL.length <= 1);
   document.getElementById('modal-foto-zoom').classList.remove('hidden');
   refreshIcons();
+}
+
+function navegarFotoZoom(dir) {
+  if (GALERIA_ACTUAL.length <= 1) return;
+  ZOOM_IDX = (ZOOM_IDX + dir + GALERIA_ACTUAL.length) % GALERIA_ACTUAL.length;
+  abrirZoomIndex(ZOOM_IDX);
+}
+
+function ampliarImagenModal(src) {
+  if (!src) return;
+  GALERIA_ACTUAL = [{ id: '', dataUrl: src, nombre: 'foto_navidad.jpg' }];
+  abrirZoomIndex(0);
+}
+
+async function confirmarBorrarFoto(famId, fileId) {
+  if (!confirm('¿Seguro que quieres borrar esta foto?')) return;
+  try {
+    const r = await apiCall('borrarFoto', famId, fileId);
+    APP.estado.nfotos[famId] = r.n;
+    if (APP.fotosPorFamiliaCache[famId]) {
+      APP.fotosPorFamiliaCache[famId] = APP.fotosPorFamiliaCache[famId].filter(ft => ft.id !== fileId);
+    }
+    const nuevas = GALERIA_ACTUAL.filter(ft => ft.id !== fileId);
+    cerrarModal('modal-foto-zoom');
+    renderGaleriaPerfil(nuevas);
+    actualizarKPIs();
+    renderTablaFamilias();
+    showToast('Foto eliminada correctamente', 'info');
+  } catch (e) {
+    showToast(e.message, 'error');
+  }
+}
+
+async function confirmarBorrarFotoActualZoom() {
+  const ft = GALERIA_ACTUAL[ZOOM_IDX];
+  if (!ft || !APP.perfilFamiliaId) return;
+  await confirmarBorrarFoto(APP.perfilFamiliaId, ft.id);
+}
+
+async function confirmarBorrarTodasFotos() {
+  const famId = APP.perfilFamiliaId;
+  if (!famId) return;
+  if (!confirm(`¿Seguro que quieres borrar TODAS las fotos (${GALERIA_ACTUAL.length}) de este colegiado?`)) return;
+  try {
+    await apiCall('borrarTodasFotos', famId);
+    APP.estado.nfotos[famId] = 0;
+    APP.fotosPorFamiliaCache[famId] = [];
+    renderGaleriaPerfil([]);
+    actualizarKPIs();
+    renderTablaFamilias();
+    showToast('Todas las fotos han sido eliminadas', 'info');
+  } catch (e) {
+    showToast(e.message, 'error');
+  }
 }
 
 async function irAFotomatonDesdePerfil() {
