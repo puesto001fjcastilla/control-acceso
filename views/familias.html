@@ -23,6 +23,35 @@
               <i data-lucide="search" class="w-4 h-4 text-codegra-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
               <input id="search-familias" type="search" oninput="renderTablaFamilias()" placeholder="Filtrar por ID, nº colegiado, nombre, apellidos, menor, email o móvil..."
                 class="w-full pl-10 pr-4 py-3 rounded-2xl bg-hielo-50 border-2 border-hielo-200 text-sm focus:outline-none focus:border-codegra-700 focus:bg-white transition-all" />
+                    <div class="flex flex-wrap items-center gap-2 mt-3">
+          <select id="filtro-censo-entrada" onchange="renderTablaFamilias()"
+            class="px-3 py-2 rounded-xl bg-hielo-50 border border-hielo-200 text-xs font-bold text-codegra-800 focus:outline-none focus:border-codegra-700 cursor-pointer">
+            <option value="todos">Entrada: Todos</option>
+            <option value="si">✓ Entrados</option>
+            <option value="no">Pendientes</option>
+          </select>
+
+          <select id="filtro-censo-fotos" onchange="renderTablaFamilias()"
+            class="px-3 py-2 rounded-xl bg-hielo-50 border border-hielo-200 text-xs font-bold text-codegra-800 focus:outline-none focus:border-codegra-700 cursor-pointer">
+            <option value="todos">Fotos: Todos</option>
+            <option value="si">📸 Fotografiados</option>
+            <option value="no">Sin foto</option>
+          </select>
+
+          <select id="filtro-censo-obs" onchange="renderTablaFamilias()"
+            class="px-3 py-2 rounded-xl bg-hielo-50 border border-hielo-200 text-xs font-bold text-codegra-800 focus:outline-none focus:border-codegra-700 cursor-pointer">
+            <option value="todos">Obs.: Todos</option>
+            <option value="si">📝 Con observaciones</option>
+            <option value="no">Sin observaciones</option>
+          </select>
+
+          <button type="button" id="btn-limpiar-filtros-censo" onclick="limpiarFiltrosCenso()"
+            class="hidden px-3 py-2 rounded-xl bg-navidad-50 hover:bg-navidad-100 text-navidad-600 text-xs font-bold cursor-pointer transition-colors">
+            Limpiar filtros
+          </button>
+
+          <span id="censo-count-badge" class="ml-auto text-xs font-bold text-slate-500"></span>
+        </div>
             </div>
 
             <div id="familias-cards-mobile" class="grid grid-cols-1 gap-3 md:hidden"></div>
