@@ -324,6 +324,19 @@ function interactuarMascota() {
   MASCOT_TIMER = setTimeout(() => bubble.classList.add('hidden'), 5000);
 }
 
+function aplicarEstadoMascota() {
+  const visible = localStorage.getItem('navidad_mascot_visible') !== 'false';
+  document.getElementById('mascot-widget')?.classList.toggle('hidden', !visible);
+  const sw = document.getElementById('toggle-mascot-switch');
+  if (sw) sw.checked = visible;
+}
+
+function toggleMascotaVisible(visible) {
+  localStorage.setItem('navidad_mascot_visible', String(!!visible));
+  aplicarEstadoMascota();
+  showToast(visible ? 'Reno Rudolf activado' : 'Reno Rudolf oculto (puedes reactivarlo en Admin)', 'info');
+}
+
 /* ---------- Navegación ---------- */
 function construirNavegacion() {
   const items = [
@@ -1880,3 +1893,5 @@ document.addEventListener('DOMContentLoaded', async () => {
     iniciarApp();
   }
 });
+
+
