@@ -98,6 +98,11 @@
                 </div>
               </div>
 
+              <div id="log-filter-banner" class="hidden flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-codegra-50 border border-codegra-200 text-xs">
+                <span class="font-bold text-codegra-800">Filtrando actividad de: <strong id="log-filter-user" class="font-mono text-navidad-600"></strong></span>
+                <button onclick="filtrarLogPorUsuario('')" class="px-2 py-1 rounded-lg bg-white border border-codegra-200 text-[11px] font-bold text-codegra-800 hover:bg-hielo-100 cursor-pointer">Quitar filtro</button>
+              </div>
+
               <div class="overflow-x-auto rounded-2xl border border-hielo-200 max-h-[60vh]">
                 <table class="w-full text-left border-collapse text-xs">
                   <thead class="sticky top-0 bg-hielo-100 border-b border-hielo-200 text-[11px] font-extrabold uppercase text-codegra-800">
