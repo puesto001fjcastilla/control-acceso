@@ -1,0 +1,153 @@
+<!-- 2. SECCIÓN: FOTOMATÓN -->
+        <section id="tab-fotos" class="tab-panel hidden space-y-5">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <div class="lg:col-span-5 bg-white/95 rounded-3xl border-2 border-white shadow-card p-5 space-y-4">
+              <div class="flex items-center justify-between">
+                <div>
+                  <span class="inline-flex items-center gap-1 text-[11px] font-extrabold uppercase tracking-wider text-navidad-600">
+                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Paso 1 · Turno de Foto
+                  </span>
+                  <h3 class="font-festive text-lg font-bold text-codegra-800">Escanear QR en Fotomatón</h3>
+                </div>
+                <button id="btn-toggle-cam-fotos" onclick="toggleCamara('fotos')"
+                  class="px-3.5 py-2 rounded-xl bg-navidad-600 hover:bg-navidad-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all cursor-pointer">
+                  <i data-lucide="qr-code" class="w-4 h-4"></i>
+                  <span id="txt-cam-fotos">Escanear QR</span>
+                </button>
+              </div>
+
+              <div id="box-cam-fotos" class="hidden relative scan-pulse rounded-2xl bg-codegra-900 overflow-hidden aspect-square max-h-64 mx-auto border-2 border-navidad-600">
+                <div id="qr-reader-fotos" class="w-full h-full"></div>
+              </div>
+
+              <form onsubmit="validarManualFoto(event)" class="flex gap-2">
+                <input id="input-qr-fotos" type="text" placeholder="Código familia (ej. F001)"
+                  class="flex-1 px-3.5 py-2.5 rounded-xl bg-hielo-50 border-2 border-hielo-200 text-xs font-mono uppercase focus:outline-none focus:border-codegra-700 focus:bg-white" />
+                <button type="submit" class="px-4 py-2.5 rounded-xl bg-codegra-800 hover:bg-codegra-900 text-white text-xs font-bold cursor-pointer">
+                  Activar Turno
+                </button>
+              </form>
+
+              <div id="res-foto-turno" class="hidden rounded-2xl p-4 border"></div>
+            </div>
+
+            <div class="lg:col-span-7 bg-white/95 rounded-3xl border-2 border-white shadow-card p-5">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <span class="inline-flex items-center gap-1 text-[11px] font-extrabold uppercase tracking-wider text-elfo-600">
+                    <i data-lucide="cloud-upload" class="w-3.5 h-3.5"></i> Paso 2 · Marco Navideño y Drive
+                  </span>
+                  <h3 class="font-festive text-lg font-bold text-codegra-800">Plantillas y Retratos Oficiales</h3>
+                </div>
+                <span id="badge-fotos-subidas" class="hidden px-3 py-1 rounded-full bg-elfo-50 text-elfo-700 border border-elfo-100 text-xs font-bold">
+                  0 fotos subidas
+                </span>
+              </div>
+
+              <div id="fotomaton-empty" class="py-12 px-4 text-center rounded-2xl border-2 border-dashed border-hielo-200 bg-hielo-50/70">
+                <div class="w-14 h-14 rounded-2xl bg-white shadow-soft text-navidad-600 flex items-center justify-center mx-auto mb-3">
+                  <i data-lucide="camera" class="w-7 h-7"></i>
+                </div>
+                <p class="font-festive text-base font-bold text-codegra-800">Ninguna familia en el set todavía</p>
+                <p class="text-xs text-slate-500 max-w-xs mx-auto mt-1">
+                  Escanea el QR del colegiado que ya haya entrado por puerta para aplicar plantillas navideñas y guardar sus fotos.
+                </p>
+              </div>
+
+              <div id="fotomaton-activo" class="hidden space-y-4">
+                <div class="p-4 rounded-2xl bg-gradient-to-r from-codegra-800 to-codegra-700 text-white flex items-center justify-between gap-3">
+                  <div>
+                    <div class="flex items-center gap-2">
+                      <span id="fm-fam-id" class="px-2 py-0.5 rounded-md bg-navidad-600 font-mono text-xs font-bold">F001</span>
+                      <span id="fm-fam-num" class="text-xs text-codegra-200 font-semibold">Col. C03577</span>
+                    </div>
+                    <h4 id="fm-fam-nombre" class="font-festive text-lg font-bold mt-1">Colegiado/a</h4>
+                    <p id="fm-fam-kids" class="text-xs text-estrella-400 font-semibold mt-0.5"></p>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <button onclick="abrirPerfilFamilia(APP.familiaFotoActiva.id)" class="px-3 py-1.5 rounded-xl bg-white text-codegra-800 hover:bg-hielo-100 text-xs font-bold cursor-pointer">
+                      Ver Galería
+                    </button>
+                    <button onclick="cerrarTurnoFoto()" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-semibold text-white cursor-pointer">
+                      Finalizar
+                    </button>
+                  </div>
+                </div>
+
+                <div class="space-y-2">
+                  <label class="text-xs font-extrabold uppercase tracking-wider text-codegra-800">
+                    Elige el marco navideño (incluye logos oficiales Codegra y Caja Rural Granada)
+                  </label>
+                  <div class="grid grid-cols-2 sm:grid-cols-5 gap-2" id="marco-selector-grid">
+                    <button type="button" onclick="seleccionarMarcoFoto('belen')" id="marco-btn-belen"
+                      class="p-2.5 rounded-2xl border-2 border-navidad-600 bg-navidad-50 text-left transition-all cursor-pointer shadow-xs">
+                      <div class="flex items-center gap-1.5 font-festive text-xs font-bold text-navidad-700">
+                        <span>🌟</span> Belén
+                      </div>
+                      <p class="text-[10px] text-slate-600 mt-0.5 leading-tight">Portal y estrella</p>
+                    </button>
+
+                    <button type="button" onclick="seleccionarMarcoFoto('bastones')" id="marco-btn-bastones"
+                      class="p-2.5 rounded-2xl border-2 border-hielo-200 bg-white hover:bg-hielo-50 text-left transition-all cursor-pointer">
+                      <div class="flex items-center gap-1.5 font-festive text-xs font-bold text-navidad-700">
+                        <span>🍬</span> Bastones
+                      </div>
+                      <p class="text-[10px] text-slate-600 mt-0.5 leading-tight">Elfos y bolardos</p>
+                    </button>
+
+                    <button type="button" onclick="seleccionarMarcoFoto('acebo')" id="marco-btn-acebo"
+                      class="p-2.5 rounded-2xl border-2 border-hielo-200 bg-white hover:bg-hielo-50 text-left transition-all cursor-pointer">
+                      <div class="flex items-center gap-1.5 font-festive text-xs font-bold text-elfo-700">
+                        <span>🎄</span> Acebo
+                      </div>
+                      <p class="text-[10px] text-slate-600 mt-0.5 leading-tight">Renos y bolas</p>
+                    </button>
+
+                    <button type="button" onclick="seleccionarMarcoFoto('postal')" id="marco-btn-postal"
+                      class="p-2.5 rounded-2xl border-2 border-hielo-200 bg-white hover:bg-hielo-50 text-left transition-all cursor-pointer">
+                      <div class="flex items-center gap-1.5 font-festive text-xs font-bold text-codegra-800">
+                        <span>📸</span> Postal
+                      </div>
+                      <p class="text-[10px] text-slate-600 mt-0.5 leading-tight">Recuerdo vintage</p>
+                    </button>
+
+                    <button type="button" onclick="seleccionarMarcoFoto('ninguno')" id="marco-btn-ninguno"
+                      class="p-2.5 rounded-2xl border-2 border-hielo-200 bg-white hover:bg-hielo-50 text-left transition-all cursor-pointer">
+                      <div class="flex items-center gap-1.5 font-festive text-xs font-bold text-slate-700">
+                        <span>🖼️</span> Sin Marco
+                      </div>
+                      <p class="text-[10px] text-slate-600 mt-0.5 leading-tight">Foto limpia</p>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <label class="cursor-pointer flex flex-col items-center justify-center gap-2 p-5 rounded-2xl bg-navidad-600 hover:bg-navidad-700 active:scale-[0.99] text-white shadow-sticker transition-all text-center">
+                    <i data-lucide="camera" class="w-7 h-7"></i>
+                    <span class="font-festive text-base font-bold">Hacer Foto con Cámara</span>
+                    <span class="text-[11px] text-navidad-100">Se aplica el marco y se sube a Drive</span>
+                    <input type="file" accept="image/*" capture="environment" class="hidden" onchange="procesarFotoCapturada(event)" />
+                  </label>
+
+                  <label class="cursor-pointer flex flex-col items-center justify-center gap-2 p-5 rounded-2xl bg-hielo-50 hover:bg-hielo-100 border-2 border-hielo-200 text-codegra-800 transition-all text-center">
+                    <i data-lucide="image-plus" class="w-7 h-7 text-codegra-700"></i>
+                    <span class="font-festive text-base font-bold">Subir desde Galería</span>
+                    <span class="text-[11px] text-slate-500">Enmarca cualquier foto existente</span>
+                    <input type="file" accept="image/*" class="hidden" onchange="procesarFotoCapturada(event)" />
+                  </label>
+                </div>
+
+                <div id="fm-upload-status" class="hidden p-4 rounded-2xl bg-hielo-50 border border-hielo-200 flex flex-col sm:flex-row items-center gap-4">
+                  <img id="fm-preview-img" src="" alt="Vista previa enmarcada" class="w-28 h-28 rounded-xl object-contain bg-white border border-hielo-200 shadow-xs shrink-0 cursor-pointer" onclick="ampliarImagenModal(this.src)" />
+                  <div class="flex-1 min-w-0 text-center sm:text-left">
+                    <p id="fm-status-title" class="text-sm font-bold text-codegra-800">Aplicando plantilla navideña...</p>
+                    <p id="fm-status-sub" class="text-xs text-slate-500 truncate mt-0.5">Guardando en carpeta del colegiado</p>
+                    <a id="fm-download-framed" href="#" download="recuerdo_navidad_2026.png" class="hidden inline-flex items-center gap-1.5 mt-2 px-3 py-1.5 rounded-xl bg-codegra-800 text-white text-xs font-bold">
+                      <i data-lucide="download" class="w-3.5 h-3.5"></i> Descargar foto enmarcada
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
