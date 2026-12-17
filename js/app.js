@@ -462,22 +462,30 @@ async function procesarLecturaPuerta(raw) {
   }
 }
 
-async function anotarExtraColegiado(id) {
+async function ajustarExtraRapido(id, tipo, delta) {
   const f = APP.familias.find(x => x.id === id);
-  const inp = document.getElementById(`extra-nota-${id}`);
-  const nota = (inp?.value || '').trim();
-  if (!f || !nota) return showToast('Escribe el extra (ej. +1 adulto o +1 niño)', 'warning');
+  if (!f) return;
 
-  const obsNueva = f.obs ? `${f.obs} · ${nota}` : nota;
-  const payload = { ...f, obs: obsNueva };
+  const actual = tipo === 'adultos' ? Number(f.extraAdultos || 0) : Number(f.extraNinos || 0);
+  const nuevo = Math.max(0, actual + delta);
+  if (nuevo === actual) return;
+
+  if (tipo === 'adultos') f.extraAdultos = nuevo;
+  else f.extraNinos = nuevo;
+
+  const span = document.getElementById(`extra-${tipo}-${id}`);
+  if (span) span.textContent = nuevo;
+
   try {
-    await apiCall('familiaGuardar', payload, false);
-    f.obs = obsNueva;
-    if (inp) inp.value = '';
+    await apiCall('familiaGuardar', { ...f }, false);
+    actualizarKPIs();
     renderListaPuerta();
     renderTablaFamilias();
-    showToast(`Extra guardado para ${nombreCompletoFam(f)}`, 'success');
   } catch (e) {
+    // Revertir si falla el guardado
+    if (tipo === 'adultos') f.extraAdultos = actual;
+    else f.extraNinos = actual;
+    if (span) span.textContent = actual;
     showToast(e.message, 'error');
   }
 }
