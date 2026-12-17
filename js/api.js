@@ -50,7 +50,7 @@ async function mockApiCall(fn, ...args) {
       if (!fam) throw new Error('Código no válido');
       if (db.entradas[id]) return { ok: false, when: db.entradas[id] };
       db.entradas[id] = hora || horaActual();
-      db.log.unshift([new Date().toLocaleString('es-ES'), APP.user.u, 'entrada', id, fam.num, fam.nombre, 'Demo']);
+      db.log.unshift([new Date().toLocaleString('es-ES'), APP.user.u, 'entrada', id, fam.num, nombreCompletoFam(fam), 'Demo']);
       return { ok: true, when: db.entradas[id] };
     }
     case 'entrada': {
@@ -78,11 +78,25 @@ async function mockApiCall(fn, ...args) {
         dataUrl: 'data:image/jpeg;base64,' + b64
       });
       const fam = db.familias.find(f => f.id === id);
-      db.log.unshift([new Date().toLocaleString('es-ES'), APP.user.u, 'foto', id, fam?.num || '', fam?.nombre || '', 'Drive Demo #' + db.nfotos[id]]);
+      db.log.unshift([new Date().toLocaleString('es-ES'), APP.user.u, 'foto', id, fam?.num || '', nombreCompletoFam(fam), 'Drive Demo #' + db.nfotos[id]]);
       return { ok: true, n: db.nfotos[id] };
     }
     case 'fotosFamilia':
       return db.fotosGaleria[args[0]] || [];
+    case 'borrarFoto': {
+      const [id, fileId] = args;
+      if (db.fotosGaleria[id]) {
+        db.fotosGaleria[id] = db.fotosGaleria[id].filter(ft => ft.id !== fileId);
+        db.nfotos[id] = db.fotosGaleria[id].length;
+      }
+      return { ok: true, n: db.nfotos[id] || 0 };
+    }
+    case 'borrarTodasFotos': {
+      const [id] = args;
+      db.fotosGaleria[id] = [];
+      db.nfotos[id] = 0;
+      return { ok: true, n: 0 };
+    }
     case 'familiaGuardar': {
       const [f] = args;
       const idx = db.familias.findIndex(x => x.id === f.id);
@@ -132,20 +146,6 @@ async function mockApiCall(fn, ...args) {
       const pub = { u: u.u, nombre: u.nombre || u.u, rol: u.rol, perm: u.perm || [], activo: u.activo !== false };
       if (idx >= 0) db.usuarios[idx] = pub; else db.usuarios.push(pub);
       return pub;
-    }
-      case 'borrarFoto': {
-      const [id, fileId] = args;
-      if (db.fotosGaleria[id]) {
-        db.fotosGaleria[id] = db.fotosGaleria[id].filter(ft => ft.id !== fileId);
-        db.nfotos[id] = db.fotosGaleria[id].length;
-      }
-      return { ok: true, n: db.nfotos[id] || 0 };
-    }
-    case 'borrarTodasFotos': {
-      const [id] = args;
-      db.fotosGaleria[id] = [];
-      db.nfotos[id] = 0;
-      return { ok: true, n: 0 };
     }
     case 'borrarUsuario':
       db.usuarios = db.usuarios.filter(x => x.u !== args[0]);
