@@ -3,8 +3,10 @@
  * ===================================================================== */
 let GALERIA_ACTUAL = [];
 let ZOOM_IDX = 0;
+let LOG_FILTRO_USUARIO = '';
+let MASCOT_TIMER = null;
 
-/* ---------- Control de Entorno (Admin) ---------- */
+/* ---------- Control de Entorno (Admin / Superadmin) ---------- */
 function actualizarUIEntorno() {
   const loginDemoWrap = document.getElementById('login-demo-wrapper');
   if (loginDemoWrap) loginDemoWrap.classList.toggle('hidden', !APP.demoEnabled);
@@ -198,7 +200,7 @@ function entrarModoDemo() {
   APP.demoMode = true;
   localStorage.setItem(STORAGE_KEYS.DEMO_ACTIVE, 'true');
   APP.token = 'demo-token';
-  APP.user = { u: 'fjcastilla.admin', nombre: 'Administrador (Demo)', rol: 'admin', perm: [], activo: true };
+  APP.user = { u: 'fjcastilla.admin', nombre: 'Superadmin (Demo)', rol: 'superadmin', perm: [], activo: true };
   iniciarApp();
   showToast('Modo Demo activado · Puedes desactivarlo en Actividad y Admin', 'warning');
 }
@@ -208,11 +210,14 @@ function cerrarSesion() {
   APP.token = '';
   APP.user = null;
   APP.demoMode = false;
+  LOG_FILTRO_USUARIO = '';
   localStorage.removeItem(STORAGE_KEYS.TOKEN);
   localStorage.removeItem(STORAGE_KEYS.USER);
   localStorage.setItem(STORAGE_KEYS.DEMO_ACTIVE, 'false');
   document.getElementById('view-app')?.classList.add('hidden');
   document.getElementById('view-login')?.classList.remove('hidden');
+  document.getElementById('desk-usuarios-activos-box')?.classList.add('hidden');
+  document.getElementById('mob-usuarios-activos-box')?.classList.add('hidden');
   actualizarUIEntorno();
 }
 
@@ -230,9 +235,11 @@ function iniciarApp() {
     if (el) el.textContent = APP.user?.nombre || APP.user?.u || 'Usuario';
   });
 
-  const rolText = APP.user?.rol === 'admin'
-    ? 'Administrador Total'
-    : `Operador (${(APP.user?.perm || []).join(', ') || 'Consulta'})`;
+  const rolText = APP.user?.rol === 'superadmin'
+    ? 'Superadmin'
+    : (APP.user?.rol === 'admin'
+        ? 'Administrador Total'
+        : `Operador (${(APP.user?.perm || []).join(', ') || 'Consulta'})`);
   ['desk-user-role', 'sheet-user-role'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.textContent = rolText;
@@ -241,6 +248,80 @@ function iniciarApp() {
   actualizarUIEntorno();
   construirNavegacion();
   sincronizarTodo(false);
+  if (typeof esSuperAdmin === 'function' && esSuperAdmin()) {
+    cargarUsuariosActivosSidebar();
+  }
+}
+
+/* ---------- Superadmin: Usuarios Activos + Filtro rápido de Log ---------- */
+async function cargarUsuariosActivosSidebar() {
+  if (typeof esSuperAdmin !== 'function' || !esSuperAdmin()) {
+    document.getElementById('desk-usuarios-activos-box')?.classList.add('hidden');
+    document.getElementById('mob-usuarios-activos-box')?.classList.add('hidden');
+    return;
+  }
+  try {
+    const lista = (await apiCall('usuarios')) || [];
+    const activos = lista.filter(u => u.activo !== false);
+
+    const deskBox = document.getElementById('desk-usuarios-activos-box');
+    const deskList = document.getElementById('desk-usuarios-activos-list');
+    const mobBox = document.getElementById('mob-usuarios-activos-box');
+    const mobList = document.getElementById('mob-usuarios-activos-list');
+
+    if (deskBox && deskList) {
+      deskBox.classList.remove('hidden');
+      deskList.innerHTML = activos.map(u => `
+        <button onclick="filtrarLogPorUsuario('${escapeHtml(u.u)}')"
+          class="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/15 text-left transition-colors cursor-pointer">
+          <span class="flex items-center gap-2 min-w-0">
+            <span class="w-1.5 h-1.5 rounded-full bg-elfo-600 shrink-0"></span>
+            <span class="text-xs font-semibold text-white truncate">${escapeHtml(u.nombre || u.u)}</span>
+          </span>
+          <span class="text-[10px] font-mono text-codegra-200 shrink-0">${escapeHtml(u.u)}</span>
+        </button>`).join('');
+    }
+
+    if (mobBox && mobList) {
+      mobBox.classList.remove('hidden');
+      mobList.innerHTML = activos.map(u => `
+        <button onclick="cerrarModal('modal-perfil-movil'); filtrarLogPorUsuario('${escapeHtml(u.u)}')"
+          class="px-3 py-1.5 rounded-full bg-hielo-50 hover:bg-navidad-50 border border-hielo-200 text-xs font-bold text-codegra-800 flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-elfo-600"></span>
+          ${escapeHtml(u.nombre || u.u)}
+        </button>`).join('');
+    }
+  } catch (e) {}
+}
+
+async function filtrarLogPorUsuario(usuario) {
+  LOG_FILTRO_USUARIO = usuario || '';
+  if (APP.tabActual !== 'admin') cambiarTab('admin');
+  await cargarLog();
+}
+
+/* ---------- Mascota Navideña Interactiva (Reno Rudolf) ---------- */
+function interactuarMascota() {
+  const bubble = document.getElementById('mascot-bubble');
+  const txt = document.getElementById('mascot-text');
+  if (!bubble || !txt) return;
+
+  const dentro = Object.keys(APP.estado?.entradas || {}).length;
+  const total = (APP.familias || []).length;
+  const fotos = Object.values(APP.estado?.nfotos || {}).reduce((a, n) => a + Number(n || 0), 0);
+
+  const frases = [
+    `¡Feliz Navidad! Ya han entrado ${dentro} de ${total} colegiados.`,
+    `¡Llevamos ${fotos} fotos mágicas guardadas en el fotomatón!`,
+    `Consejo de reno: en Puerta puedes sumar adultos o niños extra con un toque.`,
+    `¿Sabías que cada invitación QR es única y lleva los nombres de los peques?`,
+    `¡Sigo guiando el trineo mientras vosotros organizáis la fiesta!`
+  ];
+  txt.textContent = frases[Math.floor(Math.random() * frases.length)];
+  bubble.classList.remove('hidden');
+
+  if (MASCOT_TIMER) clearTimeout(MASCOT_TIMER);
+  MASCOT_TIMER = setTimeout(() => bubble.classList.add('hidden'), 5000);
 }
 
 /* ---------- Navegación ---------- */
@@ -1589,15 +1670,27 @@ async function cargarLog() {
       link.classList.remove('hidden');
       link.classList.add('inline-flex');
     }
+
+    const banner = document.getElementById('log-filter-banner');
+    const lblUser = document.getElementById('log-filter-user');
+    if (banner && lblUser) {
+      banner.classList.toggle('hidden', !LOG_FILTRO_USUARIO);
+      lblUser.textContent = LOG_FILTRO_USUARIO;
+    }
+
+    const filas = (data.filas || []).filter(row =>
+      !LOG_FILTRO_USUARIO || String(row[1] || '').toLowerCase() === LOG_FILTRO_USUARIO.toLowerCase()
+    );
+
     const tbody = document.getElementById('log-table-body');
     if (!tbody) return;
-    tbody.innerHTML = (data.filas || []).map(row => `
+    tbody.innerHTML = filas.map(row => `
       <tr class="hover:bg-hielo-50">
         <td class="py-2.5 px-3 font-mono text-[11px] text-slate-500 whitespace-nowrap">${escapeHtml(row[0])}</td>
         <td class="py-2.5 px-3 font-bold text-codegra-800">${escapeHtml(row[1])}</td>
         <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-md bg-hielo-100 text-codegra-800 font-mono text-[11px] font-bold">${escapeHtml(row[2])}</span></td>
         <td class="py-2.5 px-3 text-slate-600">${escapeHtml([row[3], row[5], row[6]].filter(Boolean).join(' · '))}</td>
-      </tr>`).join('') || `<tr><td colspan="4" class="py-8 text-center text-slate-400">Sin registros todavía</td></tr>`;
+      </tr>`).join('') || `<tr><td colspan="4" class="py-8 text-center text-slate-400">Sin registros ${LOG_FILTRO_USUARIO ? 'para ' + escapeHtml(LOG_FILTRO_USUARIO) : 'todavía'}</td></tr>`;
   } catch (e) {
     showToast(e.message, 'error');
   }
@@ -1642,7 +1735,7 @@ async function cargarUsuariosAdmin() {
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <span class="font-mono text-xs font-bold text-codegra-900">${escapeHtml(u.u)}</span>
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase ${u.rol === 'admin' ? 'bg-navidad-100 text-navidad-700' : 'bg-codegra-100 text-codegra-800'}">${escapeHtml(u.rol)}</span>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase ${u.rol === 'superadmin' ? 'bg-estrella-100 text-amber-900' : (u.rol === 'admin' ? 'bg-navidad-100 text-navidad-700' : 'bg-codegra-100 text-codegra-800')}">${escapeHtml(u.rol)}</span>
             ${u.activo === false ? '<span class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-600 text-[10px] font-bold">Inactivo</span>' : ''}
           </div>
           <p class="text-xs text-slate-500 truncate mt-0.5">${escapeHtml(u.nombre)} ${u.perm?.length ? '· ' + escapeHtml(u.perm.join(', ')) : ''}</p>
@@ -1653,6 +1746,9 @@ async function cargarUsuariosAdmin() {
         </div>
       </div>`).join('');
     refreshIcons();
+    if (typeof esSuperAdmin === 'function' && esSuperAdmin()) {
+      cargarUsuariosActivosSidebar();
+    }
   } catch (e) {
     showToast(e.message, 'error');
   }
@@ -1680,8 +1776,9 @@ function abrirModalUsuario(u) {
 }
 
 function togglePermisosBox() {
-  const isAdm = document.getElementById('usr-rol')?.value === 'admin';
-  document.getElementById('usr-permisos-box')?.classList.toggle('opacity-40', isAdm);
+  const rol = document.getElementById('usr-rol')?.value;
+  const esAdm = rol === 'admin' || rol === 'superadmin';
+  document.getElementById('usr-permisos-box')?.classList.toggle('opacity-40', esAdm);
 }
 
 async function guardarUsuarioForm(e) {
