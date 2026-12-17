@@ -369,14 +369,15 @@ async function sincronizarTodo(notificar = false) {
 
 function actualizarKPIs() {
   const total = APP.familias.length;
-  const totalNinosInscritos = APP.familias.reduce((acc, f) => acc + (Array.isArray(f.kids) ? f.kids.length : 0), 0);
+  const totalNinosInscritos = APP.familias.reduce((acc, f) =>
+    acc + (Array.isArray(f.kids) ? f.kids.length : 0) + Number(f.extraNinos || 0), 0);
 
   const dentroIds = Object.keys(APP.estado.entradas || {});
   const dentro = dentroIds.length;
   let ninosDentro = 0;
   dentroIds.forEach(id => {
     const f = APP.familias.find(x => x.id === id);
-    if (f && Array.isArray(f.kids)) ninosDentro += f.kids.length;
+    if (f) ninosDentro += (Array.isArray(f.kids) ? f.kids.length : 0) + Number(f.extraNinos || 0);
   });
   const totalFotos = Object.values(APP.estado.nfotos || {}).reduce((acc, n) => acc + Number(n || 0), 0);
 
