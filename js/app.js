@@ -86,8 +86,8 @@ function reiniciarDatosDemo() {
   APP.demoDB = crearDatosDemoIniciales();
   APP.fotosPorFamiliaCache = {};
   APP.familiaFotoActiva = null;
-  document.getElementById('fotomaton-activo').classList.add('hidden');
-  document.getElementById('fotomaton-empty').classList.remove('hidden');
+  document.getElementById('fotomaton-activo')?.classList.add('hidden');
+  document.getElementById('fotomaton-empty')?.classList.remove('hidden');
   sincronizarTodo(false);
   showToast('Datos de simulacro reiniciados al estado inicial', 'success');
 }
@@ -96,8 +96,10 @@ function restaurarApiUrlDefecto() {
   if (!esAdmin()) return;
   localStorage.removeItem(STORAGE_KEYS.API_URL_OVERRIDE);
   APP.apiUrl = DEFAULT_API_URL;
-  document.getElementById('admin-api-url').value = DEFAULT_API_URL;
-  document.getElementById('admin-api-ping-status').textContent = 'Restaurada URL por defecto';
+  const input = document.getElementById('admin-api-url');
+  const statusEl = document.getElementById('admin-api-ping-status');
+  if (input) input.value = DEFAULT_API_URL;
+  if (statusEl) statusEl.textContent = 'Restaurada URL por defecto';
   showToast('URL del servidor restaurada al valor por defecto', 'info');
 }
 
@@ -105,13 +107,13 @@ async function probarYGuardarApiAdmin() {
   if (!esAdmin()) return;
   const input = document.getElementById('admin-api-url');
   const statusEl = document.getElementById('admin-api-ping-status');
-  const url = input.value.trim();
+  const url = (input?.value || '').trim();
 
   if (!url || !url.startsWith('https://')) {
     return showToast('Introduce una URL HTTPS válida terminada en /exec', 'error');
   }
 
-  statusEl.textContent = 'Probando conexión...';
+  if (statusEl) statusEl.textContent = 'Probando conexión...';
   try {
     const res = await fetch(url);
     const text = await res.text();
@@ -119,14 +121,14 @@ async function probarYGuardarApiAdmin() {
       APP.apiUrl = url;
       if (url === DEFAULT_API_URL) localStorage.removeItem(STORAGE_KEYS.API_URL_OVERRIDE);
       else localStorage.setItem(STORAGE_KEYS.API_URL_OVERRIDE, url);
-      statusEl.textContent = '✅ Conectado: API Navidad 2026';
+      if (statusEl) statusEl.textContent = '✅ Conectado: API Navidad 2026';
       showToast('Servidor verificado y guardado correctamente', 'success');
     } else {
-      statusEl.textContent = '⚠️ Respuesta inesperada (revisa permisos de despliegue)';
+      if (statusEl) statusEl.textContent = '⚠️ Respuesta inesperada (revisa permisos de despliegue)';
       showToast('El servidor respondió pero no devolvió la cabecera esperada', 'warning');
     }
   } catch (e) {
-    statusEl.textContent = '❌ Error de red o CORS';
+    if (statusEl) statusEl.textContent = '❌ Error de red o CORS';
     showToast('No se pudo contactar con esa URL', 'error');
   }
 }
@@ -135,6 +137,7 @@ async function probarYGuardarApiAdmin() {
 function togglePassVisibility() {
   const inp = document.getElementById('login-pass');
   const icon = document.getElementById('pass-eye-icon');
+  if (!inp || !icon) return;
   const isPass = inp.type === 'password';
   inp.type = isPass ? 'text' : 'password';
   icon.setAttribute('data-lucide', isPass ? 'eye-off' : 'eye');
@@ -144,6 +147,7 @@ function togglePassVisibility() {
 function mostrarErrorLogin(msg) {
   const box = document.getElementById('login-error-box');
   const txt = document.getElementById('login-error-text');
+  if (!box || !txt) return;
   if (!msg) return box.classList.add('hidden');
   txt.textContent = msg;
   box.classList.remove('hidden');
@@ -154,14 +158,16 @@ async function manejarLogin(e) {
   e.preventDefault();
   mostrarErrorLogin('');
 
-  const u = document.getElementById('login-user').value.trim();
-  const clave = document.getElementById('login-pass').value;
+  const u = (document.getElementById('login-user')?.value || '').trim();
+  const clave = document.getElementById('login-pass')?.value || '';
   if (!u || !clave) return mostrarErrorLogin('Introduce tu usuario y contraseña.');
 
   const btn = document.getElementById('btn-login-submit');
-  btn.disabled = true;
-  btn.innerHTML = `<i data-lucide="loader-2" class="w-5 h-5 animate-spin"></i><span>Verificando acceso...</span>`;
-  refreshIcons();
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = `<i data-lucide="loader-2" class="w-5 h-5 animate-spin"></i><span>Verificando acceso...</span>`;
+    refreshIcons();
+  }
 
   try {
     APP.demoMode = false;
@@ -179,9 +185,11 @@ async function manejarLogin(e) {
     mostrarErrorLogin(err.message);
     showToast(err.message, 'error');
   } finally {
-    btn.disabled = false;
-    btn.innerHTML = `<span>Entrar al Evento</span><i data-lucide="sparkles" class="w-5 h-5"></i>`;
-    refreshIcons();
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = `<span>Entrar al Evento</span><i data-lucide="sparkles" class="w-5 h-5"></i>`;
+      refreshIcons();
+    }
   }
 }
 
@@ -203,21 +211,32 @@ function cerrarSesion() {
   localStorage.removeItem(STORAGE_KEYS.TOKEN);
   localStorage.removeItem(STORAGE_KEYS.USER);
   localStorage.setItem(STORAGE_KEYS.DEMO_ACTIVE, 'false');
-  document.getElementById('view-app').classList.add('hidden');
-  document.getElementById('view-login').classList.remove('hidden');
+  document.getElementById('view-app')?.classList.add('hidden');
+  document.getElementById('view-login')?.classList.remove('hidden');
   actualizarUIEntorno();
 }
 
 function iniciarApp() {
-  document.getElementById('view-login').classList.add('hidden');
-  document.getElementById('view-app').classList.remove('hidden');
+  document.getElementById('view-login')?.classList.add('hidden');
+  document.getElementById('view-app')?.classList.remove('hidden');
 
-  const inicial = (APP.user.nombre || APP.user.u || 'U').charAt(0).toUpperCase();
-  ['desk-user-avatar', 'mob-user-avatar', 'sheet-user-avatar'].forEach(id => document.getElementById(id).textContent = inicial);
-  ['desk-user-name', 'sheet-user-name'].forEach(id => document.getElementById(id).textContent = APP.user.nombre || APP.user.u);
+  const inicial = (APP.user?.nombre || APP.user?.u || 'U').charAt(0).toUpperCase();
+  ['desk-user-avatar', 'mob-user-avatar', 'sheet-user-avatar'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = inicial;
+  });
+  ['desk-user-name', 'sheet-user-name'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = APP.user?.nombre || APP.user?.u || 'Usuario';
+  });
 
-  const rolText = APP.user.rol === 'admin' ? 'Administrador Total' : `Operador (${(APP.user.perm || []).join(', ') || 'Consulta'})`;
-  ['desk-user-role', 'sheet-user-role'].forEach(id => document.getElementById(id).textContent = rolText);
+  const rolText = APP.user?.rol === 'admin'
+    ? 'Administrador Total'
+    : `Operador (${(APP.user?.perm || []).join(', ') || 'Consulta'})`;
+  ['desk-user-role', 'sheet-user-role'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = rolText;
+  });
 
   actualizarUIEntorno();
   construirNavegacion();
@@ -236,6 +255,7 @@ function construirNavegacion() {
 
   const deskNav = document.getElementById('desktop-nav');
   const mobNav = document.getElementById('mobile-tabbar');
+  if (!deskNav || !mobNav) return;
   deskNav.innerHTML = '';
   mobNav.innerHTML = '';
 
@@ -256,12 +276,11 @@ function construirNavegacion() {
   });
 
   if (tienePermiso('familias_editar')) {
-    document.getElementById('btn-importar-csv').classList.remove('hidden');
-    document.getElementById('btn-nueva-familia').classList.remove('hidden');
+    document.getElementById('btn-importar-csv')?.classList.remove('hidden');
+    document.getElementById('btn-nueva-familia')?.classList.remove('hidden');
   }
   if (esAdmin()) {
-    const btnVaciar = document.getElementById('btn-vaciar-censo');
-    if (btnVaciar) btnVaciar.classList.remove('hidden');
+    document.getElementById('btn-vaciar-censo')?.classList.remove('hidden');
   }
 
   if (items.length > 0) {
@@ -276,8 +295,7 @@ function cambiarTab(id) {
   APP.tabActual = id;
 
   document.querySelectorAll('.tab-panel').forEach(el => el.classList.add('hidden'));
-  const panel = document.getElementById(`tab-${id}`);
-  if (panel) panel.classList.remove('hidden');
+  document.getElementById(`tab-${id}`)?.classList.remove('hidden');
 
   const titulos = {
     puerta: ['Control de Puerta', 'Acreditación por colegiado/a con QR único o listado'],
@@ -287,8 +305,10 @@ function cambiarTab(id) {
     admin: ['Actividad y Admin', 'Configuración del sistema, auditoría y usuarios']
   };
   if (titulos[id]) {
-    document.getElementById('header-title').textContent = titulos[id][0];
-    document.getElementById('header-subtitle').textContent = titulos[id][1];
+    const t = document.getElementById('header-title');
+    const s = document.getElementById('header-subtitle');
+    if (t) t.textContent = titulos[id][0];
+    if (s) s.textContent = titulos[id][1];
   }
 
   document.querySelectorAll('[id^="nav-desk-"]').forEach(b => {
@@ -310,7 +330,7 @@ function cambiarTab(id) {
     actualizarUIEntorno();
     if (tienePermiso('log')) cargarLog();
     if (esAdmin()) {
-      document.getElementById('panel-usuarios-admin').classList.remove('hidden');
+      document.getElementById('panel-usuarios-admin')?.classList.remove('hidden');
       cargarUsuariosAdmin();
     }
   }
@@ -353,18 +373,19 @@ function actualizarKPIs() {
   });
   const totalFotos = Object.values(APP.estado.nfotos || {}).reduce((acc, n) => acc + Number(n || 0), 0);
 
-  ['kpi-dentro', 'mob-kpi-dentro'].forEach(i => document.getElementById(i).textContent = dentro);
-  ['kpi-total', 'mob-kpi-total'].forEach(i => document.getElementById(i).textContent = total);
-  ['kpi-ninos', 'mob-kpi-ninos'].forEach(i => document.getElementById(i).textContent = `${ninosDentro}/${totalNinosInscritos}`);
-  ['kpi-fotos', 'mob-kpi-fotos'].forEach(i => document.getElementById(i).textContent = totalFotos);
+  ['kpi-dentro', 'mob-kpi-dentro'].forEach(i => { const el = document.getElementById(i); if (el) el.textContent = dentro; });
+  ['kpi-total', 'mob-kpi-total'].forEach(i => { const el = document.getElementById(i); if (el) el.textContent = total; });
+  ['kpi-ninos', 'mob-kpi-ninos'].forEach(i => { const el = document.getElementById(i); if (el) el.textContent = `${ninosDentro}/${totalNinosInscritos}`; });
+  ['kpi-fotos', 'mob-kpi-fotos'].forEach(i => { const el = document.getElementById(i); if (el) el.textContent = totalFotos; });
 }
 
 /* ---------- 1. Control de Puerta ---------- */
 function validarManualPuerta(e) {
   e.preventDefault();
-  const val = document.getElementById('input-qr-puerta').value.trim();
+  const inp = document.getElementById('input-qr-puerta');
+  const val = (inp?.value || '').trim();
   if (!val) return;
-  document.getElementById('input-qr-puerta').value = '';
+  if (inp) inp.value = '';
   procesarLecturaPuerta(val);
 }
 
@@ -376,6 +397,7 @@ async function procesarLecturaPuerta(raw) {
 
   try {
     const r = await apiCall('pasar', id, horaActual(), firma);
+    if (!resBox) return;
     resBox.classList.remove('hidden');
 
     if (r.ok) {
@@ -432,7 +454,7 @@ async function anotarExtraColegiado(id) {
   try {
     await apiCall('familiaGuardar', payload, false);
     f.obs = obsNueva;
-    inp.value = '';
+    if (inp) inp.value = '';
     renderListaPuerta();
     renderTablaFamilias();
     showToast(`Extra guardado para ${nombreCompletoFam(f)}`, 'success');
@@ -445,6 +467,7 @@ function setFiltroPuerta(f) {
   APP.filtroPuerta = f;
   ['todos', 'pendientes', 'dentro'].forEach(k => {
     const btn = document.getElementById(`fp-${k}`);
+    if (!btn) return;
     btn.className = k === f
       ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-codegra-800 shadow-xs cursor-pointer'
       : 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 cursor-pointer';
@@ -526,9 +549,10 @@ function seleccionarMarcoFoto(marco) {
 
 function validarManualFoto(e) {
   e.preventDefault();
-  const val = document.getElementById('input-qr-fotos').value.trim();
+  const inp = document.getElementById('input-qr-fotos');
+  const val = (inp?.value || '').trim();
   if (!val) return;
-  document.getElementById('input-qr-fotos').value = '';
+  if (inp) inp.value = '';
   procesarLecturaFoto(val);
 }
 
@@ -539,6 +563,7 @@ async function procesarLecturaFoto(raw) {
 
   try {
     const r = await apiCall('pasarFoto', id, horaActual(), firma);
+    if (!resBox) return;
     resBox.classList.remove('hidden');
 
     if (r.ok) {
@@ -597,25 +622,31 @@ async function registrarEntradaDesdeFotomaton(id) {
 function activarPanelDisparoFoto() {
   const f = APP.familiaFotoActiva;
   if (!f) return;
-  document.getElementById('fotomaton-empty').classList.add('hidden');
-  document.getElementById('fotomaton-activo').classList.remove('hidden');
-  document.getElementById('fm-fam-id').textContent = f.id;
-  document.getElementById('fm-fam-num').textContent = f.num ? `Col. ${f.num}` : 'Sin nº colegiado';
-  document.getElementById('fm-fam-nombre').textContent = nombreCompletoFam(f);
-  document.getElementById('fm-fam-kids').textContent = f.kids?.length ? `Menores (${f.kids.length}): ${f.kids.join(', ')}` : '';
+  document.getElementById('fotomaton-empty')?.classList.add('hidden');
+  document.getElementById('fotomaton-activo')?.classList.remove('hidden');
+  const elId = document.getElementById('fm-fam-id');
+  const elNum = document.getElementById('fm-fam-num');
+  const elNom = document.getElementById('fm-fam-nombre');
+  const elKids = document.getElementById('fm-fam-kids');
+  if (elId) elId.textContent = f.id;
+  if (elNum) elNum.textContent = f.num ? `Col. ${f.num}` : 'Sin nº colegiado';
+  if (elNom) elNom.textContent = nombreCompletoFam(f);
+  if (elKids) elKids.textContent = f.kids?.length ? `Menores (${f.kids.length}): ${f.kids.join(', ')}` : '';
 
   const n = APP.estado.nfotos[f.id] || 0;
   const badge = document.getElementById('badge-fotos-subidas');
-  badge.classList.remove('hidden');
-  badge.textContent = `${n} ${n === 1 ? 'foto subida' : 'fotos subidas'}`;
+  if (badge) {
+    badge.classList.remove('hidden');
+    badge.textContent = `${n} ${n === 1 ? 'foto subida' : 'fotos subidas'}`;
+  }
 }
 
 function cerrarTurnoFoto() {
   APP.familiaFotoActiva = null;
-  document.getElementById('fotomaton-activo').classList.add('hidden');
-  document.getElementById('fotomaton-empty').classList.remove('hidden');
-  document.getElementById('badge-fotos-subidas').classList.add('hidden');
-  document.getElementById('fm-upload-status').classList.add('hidden');
+  document.getElementById('fotomaton-activo')?.classList.add('hidden');
+  document.getElementById('fotomaton-empty')?.classList.remove('hidden');
+  document.getElementById('badge-fotos-subidas')?.classList.add('hidden');
+  document.getElementById('fm-upload-status')?.classList.add('hidden');
 }
 
 async function procesarFotoCapturada(event) {
@@ -629,21 +660,23 @@ async function procesarFotoCapturada(event) {
   const previewImg = document.getElementById('fm-preview-img');
   const dlLink = document.getElementById('fm-download-framed');
 
-  statusBox.classList.remove('hidden');
-  dlLink.classList.add('hidden');
-  statusTitle.textContent = 'Aplicando plantilla navideña y logos...';
-  statusSub.textContent = 'Preparando envío seguro a Google Drive';
+  statusBox?.classList.remove('hidden');
+  dlLink?.classList.add('hidden');
+  if (statusTitle) statusTitle.textContent = 'Aplicando plantilla navideña y logos...';
+  if (statusSub) statusSub.textContent = 'Preparando envío seguro a Google Drive';
 
   try {
     const f = APP.familiaFotoActiva;
     const nomCompleto = nombreCompletoFam(f);
     const { dataUrl, base64 } = await componerFotoConPlantilla(file, APP.marcoSeleccionado, f);
-    previewImg.src = dataUrl;
-    dlLink.href = dataUrl;
-    dlLink.download = `navidad2026_${f.id}_${Date.now()}.jpg`;
-    dlLink.classList.remove('hidden');
+    if (previewImg) previewImg.src = dataUrl;
+    if (dlLink) {
+      dlLink.href = dataUrl;
+      dlLink.download = `navidad2026_${f.id}_${Date.now()}.jpg`;
+      dlLink.classList.remove('hidden');
+    }
 
-    statusTitle.textContent = 'Subiendo retrato a carpeta del colegiado...';
+    if (statusTitle) statusTitle.textContent = 'Subiendo retrato a carpeta del colegiado...';
     const r = await apiCall('subirFoto', { id: f.id, b64: base64, ts: Date.now() });
 
     APP.estado.nfotos[f.id] = r.n;
@@ -659,12 +692,12 @@ async function procesarFotoCapturada(event) {
     activarPanelDisparoFoto();
     renderTablaFamilias();
 
-    statusTitle.textContent = `✅ Guardada en Drive y en Perfil del Colegiado (Foto #${r.n})`;
-    statusSub.textContent = `Carpeta: ${f.num || f.id} - ${nomCompleto}`;
+    if (statusTitle) statusTitle.textContent = `✅ Guardada en Drive y en Perfil del Colegiado (Foto #${r.n})`;
+    if (statusSub) statusSub.textContent = `Carpeta: ${f.num || f.id} - ${nomCompleto}`;
     showToast(`Foto #${r.n} enmarcada y subida correctamente`, 'success');
   } catch (err) {
-    statusTitle.textContent = '❌ Error al procesar o subir la foto';
-    statusSub.textContent = err.message;
+    if (statusTitle) statusTitle.textContent = '❌ Error al procesar o subir la foto';
+    if (statusSub) statusSub.textContent = err.message;
     showToast(err.message, 'error');
   }
   refreshIcons();
@@ -771,37 +804,48 @@ async function abrirPerfilFamilia(id) {
   APP.perfilFamiliaId = id;
   const kids = f.kids || [];
 
-  document.getElementById('pf-id').textContent = f.id;
-  document.getElementById('pf-nombre').textContent = nombreCompletoFam(f);
-  document.getElementById('pf-sub').textContent = `${f.num ? 'Colegiado/a Nº ' + f.num : 'Sin nº colegiado'} · Total niños: ${kids.length}`;
-  document.getElementById('pf-kids').textContent = kids.length ? `${kids.join(', ')} (${kids.length})` : 'Sin menores inscritos';
+  const pfId = document.getElementById('pf-id');
+  const pfNom = document.getElementById('pf-nombre');
+  const pfSub = document.getElementById('pf-sub');
+  const pfKids = document.getElementById('pf-kids');
+  if (pfId) pfId.textContent = f.id;
+  if (pfNom) pfNom.textContent = nombreCompletoFam(f);
+  if (pfSub) pfSub.textContent = `${f.num ? 'Colegiado/a Nº ' + f.num : 'Sin nº colegiado'} · Total niños: ${kids.length}`;
+  if (pfKids) pfKids.textContent = kids.length ? `${kids.join(', ')} (${kids.length})` : 'Sin menores inscritos';
 
   const horaEnt = APP.estado.entradas[f.id];
   const entEl = document.getElementById('pf-entrada');
-  if (horaEnt) {
-    entEl.textContent = `✓ Dentro desde las ${horaEnt}`;
-    entEl.className = 'text-xs font-bold text-elfo-700 mt-1';
-  } else {
-    entEl.textContent = 'Aún no ha entrado';
-    entEl.className = 'text-xs font-semibold text-slate-400 mt-1';
+  if (entEl) {
+    if (horaEnt) {
+      entEl.textContent = `✓ Dentro desde las ${horaEnt}`;
+      entEl.className = 'text-xs font-bold text-elfo-700 mt-1';
+    } else {
+      entEl.textContent = 'Aún no ha entrado';
+      entEl.className = 'text-xs font-semibold text-slate-400 mt-1';
+    }
   }
 
-  document.getElementById('pf-contacto').textContent = [f.movil, f.email].filter(Boolean).join(' · ') || 'No visible';
+  const pfContacto = document.getElementById('pf-contacto');
+  if (pfContacto) pfContacto.textContent = [f.movil, f.email].filter(Boolean).join(' · ') || 'No visible';
 
   const btnFoto = document.getElementById('pf-btn-ir-fotomaton');
-  if (tienePermiso('foto') && horaEnt) btnFoto.classList.remove('hidden');
-  else btnFoto.classList.add('hidden');
+  if (btnFoto) {
+    if (tienePermiso('foto') && horaEnt) btnFoto.classList.remove('hidden');
+    else btnFoto.classList.add('hidden');
+  }
 
   const grid = document.getElementById('pf-galeria-grid');
   const countEl = document.getElementById('pf-fotos-count');
-  countEl.textContent = APP.estado.nfotos[f.id] || 0;
+  if (countEl) countEl.textContent = APP.estado.nfotos[f.id] || 0;
 
-  grid.innerHTML = `<div class="col-span-full py-8 text-center text-xs text-slate-400 flex flex-col items-center gap-2">
-    <i data-lucide="loader-2" class="w-5 h-5 animate-spin text-codegra-700"></i>
-    <span>Cargando galería del colegiado desde Drive...</span>
-  </div>`;
+  if (grid) {
+    grid.innerHTML = `<div class="col-span-full py-8 text-center text-xs text-slate-400 flex flex-col items-center gap-2">
+      <i data-lucide="loader-2" class="w-5 h-5 animate-spin text-codegra-700"></i>
+      <span>Cargando galería del colegiado desde Drive...</span>
+    </div>`;
+  }
 
-  document.getElementById('modal-perfil-familia').classList.remove('hidden');
+  document.getElementById('modal-perfil-familia')?.classList.remove('hidden');
   refreshIcons();
 
   try {
@@ -819,13 +863,15 @@ function renderGaleriaPerfil(fotos, errorMsg = '') {
   GALERIA_ACTUAL = fotos || [];
   const grid = document.getElementById('pf-galeria-grid');
   const btnTodas = document.getElementById('pf-btn-borrar-todas');
-  document.getElementById('pf-fotos-count').textContent = GALERIA_ACTUAL.length;
+  const countEl = document.getElementById('pf-fotos-count');
+  if (countEl) countEl.textContent = GALERIA_ACTUAL.length;
 
   if (btnTodas) {
     if (GALERIA_ACTUAL.length > 0 && tienePermiso(['foto', 'familias_editar'])) btnTodas.classList.remove('hidden');
     else btnTodas.classList.add('hidden');
   }
 
+  if (!grid) return;
   if (GALERIA_ACTUAL.length === 0) {
     grid.innerHTML = `
       <div class="col-span-full py-8 px-4 text-center rounded-2xl border-2 border-dashed border-hielo-200 bg-hielo-50/70">
@@ -860,13 +906,15 @@ function abrirZoomIndex(idx) {
   if (!GALERIA_ACTUAL.length) return;
   ZOOM_IDX = Math.max(0, Math.min(idx, GALERIA_ACTUAL.length - 1));
   const ft = GALERIA_ACTUAL[ZOOM_IDX];
-  document.getElementById('zoom-img-src').src = ft.dataUrl;
-  document.getElementById('zoom-img-dl').href = ft.dataUrl;
-  document.getElementById('zoom-img-dl').download = ft.nombre || 'foto_navidad.jpg';
-  document.getElementById('zoom-counter').textContent = `${ZOOM_IDX + 1} / ${GALERIA_ACTUAL.length}`;
-  document.getElementById('zoom-prev').classList.toggle('hidden', GALERIA_ACTUAL.length <= 1);
-  document.getElementById('zoom-next').classList.toggle('hidden', GALERIA_ACTUAL.length <= 1);
-  document.getElementById('modal-foto-zoom').classList.remove('hidden');
+  const img = document.getElementById('zoom-img-src');
+  const dl = document.getElementById('zoom-img-dl');
+  const cnt = document.getElementById('zoom-counter');
+  if (img) img.src = ft.dataUrl;
+  if (dl) { dl.href = ft.dataUrl; dl.download = ft.nombre || 'foto_navidad.jpg'; }
+  if (cnt) cnt.textContent = `${ZOOM_IDX + 1} / ${GALERIA_ACTUAL.length}`;
+  document.getElementById('zoom-prev')?.classList.toggle('hidden', GALERIA_ACTUAL.length <= 1);
+  document.getElementById('zoom-next')?.classList.toggle('hidden', GALERIA_ACTUAL.length <= 1);
+  document.getElementById('modal-foto-zoom')?.classList.remove('hidden');
   refreshIcons();
 }
 
@@ -933,54 +981,56 @@ async function irAFotomatonDesdePerfil() {
 
 function abrirModalFamilia(id) {
   const isNew = !id;
-  document.getElementById('fam-is-new').value = isNew ? '1' : '0';
-  document.getElementById('modal-fam-title').textContent = isNew ? 'Alta Manual de Colegiado/a' : `Editar Colegiado/a ${id}`;
+  const elNew = document.getElementById('fam-is-new');
+  const elTitle = document.getElementById('modal-fam-title');
+  if (elNew) elNew.value = isNew ? '1' : '0';
+  if (elTitle) elTitle.textContent = isNew ? 'Alta Manual de Colegiado/a' : `Editar Colegiado/a ${id}`;
 
   if (isNew) {
     let maxM = 0;
     APP.familias.forEach(x => { if (x.id.startsWith('M')) maxM = Math.max(maxM, parseInt(x.id.slice(1), 10) || 0); });
-    document.getElementById('fam-id').value = 'M' + String(maxM + 1).padStart(3, '0');
-    document.getElementById('fam-id').readOnly = false;
+    const elId = document.getElementById('fam-id');
+    if (elId) { elId.value = 'M' + String(maxM + 1).padStart(3, '0'); elId.readOnly = false; }
     ['fam-num', 'fam-nombre', 'fam-apellidos', 'fam-email', 'fam-movil', 'fam-menor1', 'fam-menor2', 'fam-menor3', 'fam-menor4', 'fam-obs']
-      .forEach(elId => document.getElementById(elId).value = '');
+      .forEach(elId2 => { const el = document.getElementById(elId2); if (el) el.value = ''; });
   } else {
     const f = APP.familias.find(x => x.id === id);
     if (!f) return;
-    document.getElementById('fam-id').value = f.id;
-    document.getElementById('fam-id').readOnly = true;
-    document.getElementById('fam-num').value = f.num || '';
-    document.getElementById('fam-nombre').value = f.nombre || '';
-    document.getElementById('fam-apellidos').value = f.apellidos || '';
-    document.getElementById('fam-email').value = f.email || '';
-    document.getElementById('fam-movil').value = f.movil || '';
+    const setVal = (elId2, v) => { const el = document.getElementById(elId2); if (el) el.value = v; };
+    const elId = document.getElementById('fam-id');
+    if (elId) { elId.value = f.id; elId.readOnly = true; }
+    setVal('fam-num', f.num || '');
+    setVal('fam-nombre', f.nombre || '');
+    setVal('fam-apellidos', f.apellidos || '');
+    setVal('fam-email', f.email || '');
+    setVal('fam-movil', f.movil || '');
     const k = f.kids || [];
-    document.getElementById('fam-menor1').value = k[0] || '';
-    document.getElementById('fam-menor2').value = k[1] || '';
-    document.getElementById('fam-menor3').value = k[2] || '';
-    document.getElementById('fam-menor4').value = k[3] || '';
-    document.getElementById('fam-obs').value = f.obs || '';
+    setVal('fam-menor1', k[0] || '');
+    setVal('fam-menor2', k[1] || '');
+    setVal('fam-menor3', k[2] || '');
+    setVal('fam-menor4', k[3] || '');
+    setVal('fam-obs', f.obs || '');
   }
 
-  document.getElementById('modal-familia').classList.remove('hidden');
+  document.getElementById('modal-familia')?.classList.remove('hidden');
   refreshIcons();
 }
 
 async function guardarFamiliaForm(e) {
   e.preventDefault();
-  const nueva = document.getElementById('fam-is-new').value === '1';
-  const kids = ['fam-menor1', 'fam-menor2', 'fam-menor3', 'fam-menor4']
-    .map(elId => document.getElementById(elId).value.trim())
-    .filter(Boolean);
+  const nueva = document.getElementById('fam-is-new')?.value === '1';
+  const getVal = elId => (document.getElementById(elId)?.value || '').trim();
+  const kids = ['fam-menor1', 'fam-menor2', 'fam-menor3', 'fam-menor4'].map(getVal).filter(Boolean);
 
   const payload = {
-    id: document.getElementById('fam-id').value.trim().toUpperCase(),
-    num: document.getElementById('fam-num').value.trim().toUpperCase(),
-    nombre: document.getElementById('fam-nombre').value.trim(),
-    apellidos: document.getElementById('fam-apellidos').value.trim(),
-    email: document.getElementById('fam-email').value.trim(),
-    movil: document.getElementById('fam-movil').value.trim(),
+    id: getVal('fam-id').toUpperCase(),
+    num: getVal('fam-num').toUpperCase(),
+    nombre: getVal('fam-nombre'),
+    apellidos: getVal('fam-apellidos'),
+    email: getVal('fam-email'),
+    movil: getVal('fam-movil'),
     kids,
-    obs: document.getElementById('fam-obs').value.trim()
+    obs: getVal('fam-obs')
   };
 
   try {
@@ -1007,9 +1057,11 @@ async function eliminarFamilia(id) {
 /* ---------- Vaciar Censo Completo (Solo Admin + Contraseña) ---------- */
 function abrirModalVaciarCenso() {
   if (!esAdmin()) return showToast('Solo el administrador puede vaciar el censo', 'error');
-  document.getElementById('vaciar-count-label').textContent = APP.familias.length;
-  document.getElementById('vaciar-censo-pass').value = '';
-  document.getElementById('modal-vaciar-censo').classList.remove('hidden');
+  const lbl = document.getElementById('vaciar-count-label');
+  const pass = document.getElementById('vaciar-censo-pass');
+  if (lbl) lbl.textContent = APP.familias.length;
+  if (pass) pass.value = '';
+  document.getElementById('modal-vaciar-censo')?.classList.remove('hidden');
   refreshIcons();
 }
 
@@ -1017,12 +1069,11 @@ async function ejecutarVaciarCenso(e) {
   e.preventDefault();
   if (!esAdmin()) return;
 
-  const clave = document.getElementById('vaciar-censo-pass').value;
+  const clave = document.getElementById('vaciar-censo-pass')?.value || '';
   if (!clave) return;
 
   const btn = document.getElementById('btn-confirm-vaciar');
-  btn.disabled = true;
-  btn.textContent = 'Vaciando censo...';
+  if (btn) { btn.disabled = true; btn.textContent = 'Vaciando censo...'; }
 
   try {
     await apiCall('vaciarCenso', clave);
@@ -1034,8 +1085,7 @@ async function ejecutarVaciarCenso(e) {
   } catch (err) {
     showToast(err.message, 'error');
   } finally {
-    btn.disabled = false;
-    btn.textContent = 'Eliminar Todo (Dejar a 0)';
+    if (btn) { btn.disabled = false; btn.textContent = 'Eliminar Todo (Dejar a 0)'; }
   }
 }
 
@@ -1074,11 +1124,13 @@ function abrirModalImportar() {
   IMPORT_STATE.mapping = [];
   IMPORT_STATE.mappedRecords = [];
 
-  document.getElementById('import-file-input').value = '';
-  document.getElementById('import-json-text').value = '';
-  document.getElementById('import-mapper-box').classList.add('hidden');
-  document.getElementById('import-preview-box').classList.add('hidden');
-  document.getElementById('modal-importar').classList.remove('hidden');
+  const fi = document.getElementById('import-file-input');
+  const jt = document.getElementById('import-json-text');
+  if (fi) fi.value = '';
+  if (jt) jt.value = '';
+  document.getElementById('import-mapper-box')?.classList.add('hidden');
+  document.getElementById('import-preview-box')?.classList.add('hidden');
+  document.getElementById('modal-importar')?.classList.remove('hidden');
   refreshIcons();
 }
 
@@ -1088,14 +1140,15 @@ function leerArchivoImportacion(e) {
   const reader = new FileReader();
   reader.onload = (ev) => {
     IMPORT_STATE.rawText = String(ev.target.result || '').replace(/^\uFEFF/, '');
-    document.getElementById('import-json-text').value = IMPORT_STATE.rawText;
+    const jt = document.getElementById('import-json-text');
+    if (jt) jt.value = IMPORT_STATE.rawText;
     reprocesarImportacionRaw();
   };
   reader.readAsText(file, 'UTF-8');
 }
 
 function onManualTextImportInput() {
-  IMPORT_STATE.rawText = document.getElementById('import-json-text').value;
+  IMPORT_STATE.rawText = document.getElementById('import-json-text')?.value || '';
   reprocesarImportacionRaw();
 }
 
@@ -1157,8 +1210,8 @@ function adivinarCampoPorCabecera(header) {
 function reprocesarImportacionRaw() {
   const raw = (IMPORT_STATE.rawText || '').trim();
   if (!raw) {
-    document.getElementById('import-mapper-box').classList.add('hidden');
-    document.getElementById('import-preview-box').classList.add('hidden');
+    document.getElementById('import-mapper-box')?.classList.add('hidden');
+    document.getElementById('import-preview-box')?.classList.add('hidden');
     return;
   }
 
@@ -1168,16 +1221,16 @@ function reprocesarImportacionRaw() {
       const arr = Array.isArray(parsed) ? parsed : [parsed];
       IMPORT_STATE.isJson = true;
       IMPORT_STATE.mappedRecords = arr;
-      document.getElementById('import-mapper-box').classList.add('hidden');
+      document.getElementById('import-mapper-box')?.classList.add('hidden');
       renderPreviewImportacion();
       return;
     } catch (e) {}
   }
 
   IMPORT_STATE.isJson = false;
-  const selSep = document.getElementById('import-delimiter').value;
+  const selSep = document.getElementById('import-delimiter')?.value || 'auto';
   const sep = selSep === 'auto' ? detectarDelimitadorCSV(raw) : (selSep === '\\t' ? '\t' : selSep);
-  const hasHeader = document.getElementById('import-has-header').checked;
+  const hasHeader = document.getElementById('import-has-header')?.checked !== false;
 
   const matrix = parsearCSV(raw, sep);
   if (matrix.length === 0) return;
@@ -1201,7 +1254,9 @@ function reprocesarImportacionRaw() {
 function renderControlesMapeo() {
   const box = document.getElementById('import-mapper-box');
   const grid = document.getElementById('import-mapping-grid');
-  document.getElementById('import-rows-count').textContent = IMPORT_STATE.rows.length;
+  const cnt = document.getElementById('import-rows-count');
+  if (cnt) cnt.textContent = IMPORT_STATE.rows.length;
+  if (!grid || !box) return;
 
   grid.innerHTML = IMPORT_STATE.headers.map((h, idx) => {
     const sample = IMPORT_STATE.rows[0]?.[idx] || '';
@@ -1302,13 +1357,15 @@ function construirRegistrosMapeados() {
   });
 
   IMPORT_STATE.mappedRecords = registros;
-  document.getElementById('import-json-text').value = JSON.stringify(IMPORT_STATE.mappedRecords, null, 2);
+  const jt = document.getElementById('import-json-text');
+  if (jt) jt.value = JSON.stringify(IMPORT_STATE.mappedRecords, null, 2);
 }
 
 function renderPreviewImportacion() {
   const box = document.getElementById('import-preview-box');
   const tbody = document.getElementById('import-preview-body');
   const sample = IMPORT_STATE.mappedRecords.slice(0, 5);
+  if (!box || !tbody) return;
 
   if (sample.length === 0) {
     box.classList.add('hidden');
@@ -1337,8 +1394,7 @@ async function ejecutarImportacion() {
   }
 
   const btn = document.getElementById('btn-ejecutar-import');
-  btn.disabled = true;
-  btn.textContent = 'Importando...';
+  if (btn) { btn.disabled = true; btn.textContent = 'Importando...'; }
 
   try {
     await apiCall('guardar', JSON.stringify(registros));
@@ -1348,8 +1404,7 @@ async function ejecutarImportacion() {
   } catch (e) {
     showToast('Error al importar: ' + e.message, 'error');
   } finally {
-    btn.disabled = false;
-    btn.textContent = 'Importar Colegiados';
+    if (btn) { btn.disabled = false; btn.textContent = 'Importar Colegiados'; }
   }
 }
 
@@ -1359,11 +1414,11 @@ async function verTarjetaQR(id) {
   if (!fam) return;
   try {
     const { dataUrl } = await generarTarjetaInvitacionBase64(fam);
-    document.getElementById('qr-card-img').src = dataUrl;
+    const img = document.getElementById('qr-card-img');
     const dl = document.getElementById('qr-card-download');
-    dl.href = dataUrl;
-    dl.download = `tarjeta_qr_${fam.id}_${fam.num || 'codegra'}.png`;
-    document.getElementById('modal-qr-preview').classList.remove('hidden');
+    if (img) img.src = dataUrl;
+    if (dl) { dl.href = dataUrl; dl.download = `tarjeta_qr_${fam.id}_${fam.num || 'codegra'}.png`; }
+    document.getElementById('modal-qr-preview')?.classList.remove('hidden');
   } catch (e) {
     showToast(e.message, 'error');
   }
@@ -1373,10 +1428,12 @@ async function cargarEstadoCorreo() {
   try {
     const c = await apiCall('estadoCorreo');
     APP.correoCfg = c;
-    document.getElementById('cfg-remitente').value = c.remitente || '';
-    document.getElementById('cfg-nombre').value = c.nombre || '';
-    document.getElementById('cfg-responder').value = c.responder || '';
-    document.getElementById('correo-cuota-badge').textContent = `Cuota: ${c.cuota} hoy`;
+    const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+    setVal('cfg-remitente', c.remitente || '');
+    setVal('cfg-nombre', c.nombre || '');
+    setVal('cfg-responder', c.responder || '');
+    const badge = document.getElementById('correo-cuota-badge');
+    if (badge) badge.textContent = `Cuota: ${c.cuota} hoy`;
     if (c.sent) Object.assign(APP.estado.sent, c.sent);
     renderListaCorreos();
   } catch (e) {
@@ -1387,9 +1444,9 @@ async function cargarEstadoCorreo() {
 async function guardarConfigCorreo() {
   try {
     const payload = {
-      remitente: document.getElementById('cfg-remitente').value.trim(),
-      nombre: document.getElementById('cfg-nombre').value.trim(),
-      responder: document.getElementById('cfg-responder').value.trim()
+      remitente: (document.getElementById('cfg-remitente')?.value || '').trim(),
+      nombre: (document.getElementById('cfg-nombre')?.value || '').trim(),
+      responder: (document.getElementById('cfg-responder')?.value || '').trim()
     };
     const c = await apiCall('guardarRemitente', payload);
     APP.correoCfg = c;
@@ -1447,8 +1504,8 @@ async function enviarInvitacionFamilia(id) {
   showToast(`Generando tarjeta QR y enviando a ${fam.email}...`, 'info');
   try {
     const { base64 } = await generarTarjetaInvitacionBase64(fam);
-    const asunto = document.getElementById('mail-asunto').value.trim();
-    const cuerpo = document.getElementById('mail-cuerpo').value;
+    const asunto = (document.getElementById('mail-asunto')?.value || '').trim();
+    const cuerpo = document.getElementById('mail-cuerpo')?.value || '';
     const r = await apiCall('enviarCodegra', { id: fam.id, to: fam.email, asunto, cuerpo, png: base64, prueba: false });
     APP.estado.sent[fam.id] = r.fecha;
     renderListaCorreos();
@@ -1464,8 +1521,8 @@ async function enviarCorreoPrueba() {
   const famEjemplo = APP.familias[0] || { id: 'F001', num: 'C03577', nombre: 'Maravillas', apellidos: 'García Perez', kids: ['Joel', 'Enzo'] };
   try {
     const { base64 } = await generarTarjetaInvitacionBase64(famEjemplo);
-    const asunto = '[PRUEBA] ' + document.getElementById('mail-asunto').value.trim();
-    const cuerpo = document.getElementById('mail-cuerpo').value;
+    const asunto = '[PRUEBA] ' + (document.getElementById('mail-asunto')?.value || '').trim();
+    const cuerpo = document.getElementById('mail-cuerpo')?.value || '';
     await apiCall('enviarCodegra', { id: famEjemplo.id, to: destino.trim(), asunto, cuerpo, png: base64, prueba: true });
     showToast(`Correo de prueba enviado a ${destino}`, 'success');
   } catch (e) {
@@ -1478,12 +1535,13 @@ async function cargarLog() {
   try {
     const data = await apiCall('verLog', 200);
     const link = document.getElementById('link-log-sheet');
-    if (data.url) {
+    if (link && data.url) {
       link.href = data.url;
       link.classList.remove('hidden');
       link.classList.add('inline-flex');
     }
     const tbody = document.getElementById('log-table-body');
+    if (!tbody) return;
     tbody.innerHTML = (data.filas || []).map(row => `
       <tr class="hover:bg-hielo-50">
         <td class="py-2.5 px-3 font-mono text-[11px] text-slate-500 whitespace-nowrap">${escapeHtml(row[0])}</td>
@@ -1500,6 +1558,7 @@ async function cargarUsuariosAdmin() {
   try {
     const lista = await apiCall('usuarios');
     const cont = document.getElementById('lista-usuarios');
+    if (!cont) return;
     cont.innerHTML = lista.map(u => `
       <div class="p-3.5 rounded-2xl border border-hielo-200 bg-white flex items-center justify-between gap-2">
         <div class="min-w-0">
@@ -1512,7 +1571,7 @@ async function cargarUsuariosAdmin() {
         </div>
         <div class="flex gap-1 shrink-0">
           <button onclick='abrirModalUsuario(${JSON.stringify(u)})' class="p-2 rounded-xl bg-hielo-100 hover:bg-codegra-100 text-codegra-800 cursor-pointer"><i data-lucide="pencil" class="w-4 h-4"></i></button>
-          ${u.u !== APP.user.u ? `<button onclick="eliminarUsuarioAdmin('${u.u}')" class="p-2 rounded-xl bg-hielo-100 hover:bg-navidad-100 text-navidad-600 cursor-pointer"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ''}
+          ${u.u !== APP.user?.u ? `<button onclick="eliminarUsuarioAdmin('${u.u}')" class="p-2 rounded-xl bg-hielo-100 hover:bg-navidad-100 text-navidad-600 cursor-pointer"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ''}
         </div>
       </div>`).join('');
     refreshIcons();
@@ -1523,24 +1582,28 @@ async function cargarUsuariosAdmin() {
 
 function abrirModalUsuario(u) {
   const isNew = !u;
-  document.getElementById('modal-usr-title').textContent = isNew ? 'Nuevo Usuario del Equipo' : `Editar ${u.u}`;
-  document.getElementById('usr-u').value = isNew ? '' : u.u;
-  document.getElementById('usr-u').readOnly = !isNew;
-  document.getElementById('usr-rol').value = isNew ? 'user' : u.rol;
-  document.getElementById('usr-nombre').value = isNew ? '' : (u.nombre || '');
-  document.getElementById('usr-clave').value = '';
-  document.getElementById('usr-clave').required = isNew;
-  document.getElementById('usr-activo').checked = isNew ? true : u.activo !== false;
+  const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+  const elTitle = document.getElementById('modal-usr-title');
+  const elU = document.getElementById('usr-u');
+  const elClave = document.getElementById('usr-clave');
+  const elAct = document.getElementById('usr-activo');
+
+  if (elTitle) elTitle.textContent = isNew ? 'Nuevo Usuario del Equipo' : `Editar ${u.u}`;
+  if (elU) { elU.value = isNew ? '' : u.u; elU.readOnly = !isNew; }
+  setVal('usr-rol', isNew ? 'user' : u.rol);
+  setVal('usr-nombre', isNew ? '' : (u.nombre || ''));
+  if (elClave) { elClave.value = ''; elClave.required = isNew; }
+  if (elAct) elAct.checked = isNew ? true : u.activo !== false;
 
   const perms = isNew ? ['entrada'] : (u.perm || []);
   document.querySelectorAll('input[name="usr-perm"]').forEach(cb => cb.checked = perms.includes(cb.value));
   togglePermisosBox();
-  document.getElementById('modal-usuario').classList.remove('hidden');
+  document.getElementById('modal-usuario')?.classList.remove('hidden');
 }
 
 function togglePermisosBox() {
-  const isAdmin = document.getElementById('usr-rol').value === 'admin';
-  document.getElementById('usr-permisos-box').classList.toggle('opacity-40', isAdmin);
+  const isAdm = document.getElementById('usr-rol')?.value === 'admin';
+  document.getElementById('usr-permisos-box')?.classList.toggle('opacity-40', isAdm);
 }
 
 async function guardarUsuarioForm(e) {
@@ -1548,12 +1611,12 @@ async function guardarUsuarioForm(e) {
   const perm = [];
   document.querySelectorAll('input[name="usr-perm"]:checked').forEach(cb => perm.push(cb.value));
   const payload = {
-    u: document.getElementById('usr-u').value.trim().toLowerCase(),
-    rol: document.getElementById('usr-rol').value,
-    nombre: document.getElementById('usr-nombre').value.trim(),
-    clave: document.getElementById('usr-clave').value,
+    u: (document.getElementById('usr-u')?.value || '').trim().toLowerCase(),
+    rol: document.getElementById('usr-rol')?.value || 'user',
+    nombre: (document.getElementById('usr-nombre')?.value || '').trim(),
+    clave: document.getElementById('usr-clave')?.value || '',
     perm,
-    activo: document.getElementById('usr-activo').checked
+    activo: document.getElementById('usr-activo')?.checked !== false
   };
   try {
     await apiCall('guardarUsuario', payload);
@@ -1577,18 +1640,20 @@ async function eliminarUsuarioAdmin(u) {
 }
 
 /* ---------- Modales y Contraseña Propia ---------- */
-function cerrarModal(id) { document.getElementById(id).classList.add('hidden'); }
-function abrirMenuPerfilMovil() { document.getElementById('modal-perfil-movil').classList.remove('hidden'); refreshIcons(); }
+function cerrarModal(id) { document.getElementById(id)?.classList.add('hidden'); }
+function abrirMenuPerfilMovil() { document.getElementById('modal-perfil-movil')?.classList.remove('hidden'); refreshIcons(); }
 function abrirModalClave() {
-  document.getElementById('clave-vieja').value = '';
-  document.getElementById('clave-nueva').value = '';
-  document.getElementById('modal-clave').classList.remove('hidden');
+  const v = document.getElementById('clave-vieja');
+  const n = document.getElementById('clave-nueva');
+  if (v) v.value = '';
+  if (n) n.value = '';
+  document.getElementById('modal-clave')?.classList.remove('hidden');
 }
 
 async function cambiarClaveForm(e) {
   e.preventDefault();
   try {
-    const res = await apiCall('cambiarClave', document.getElementById('clave-vieja').value, document.getElementById('clave-nueva').value);
+    const res = await apiCall('cambiarClave', document.getElementById('clave-vieja')?.value || '', document.getElementById('clave-nueva')?.value || '');
     if (res.token) {
       APP.token = res.token;
       localStorage.setItem(STORAGE_KEYS.TOKEN, APP.token);
