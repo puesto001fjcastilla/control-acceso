@@ -80,7 +80,6 @@ async function detenerCamaras() {
   }
 }
 
-/* Estampa los 2 logotipos reales de /assets (Codegra + Caja Rural Granada) */
 function dibujarLogosRealesEnCanvas(ctx, xCenter, yTop, maxTotalWidth, maxHeight) {
   const imgCod = BRAND_ASSETS.codegra;
   const imgCaj = BRAND_ASSETS.cajarural;
@@ -112,7 +111,6 @@ function dibujarLogosRealesEnCanvas(ctx, xCenter, yTop, maxTotalWidth, maxHeight
   }
 }
 
-/* Elementos ilustrados del cartel: copos, estrellas, acebo y bastón de caramelo */
 function dibujarCopoNieve(ctx, cx, cy, r, alpha = 0.9) {
   ctx.save();
   ctx.strokeStyle = `rgba(255,255,255,${alpha})`;
@@ -151,7 +149,6 @@ function dibujarAcebo(ctx, cx, cy, flip = 1) {
   ctx.translate(cx, cy);
   ctx.scale(flip, 1);
 
-  // Dos hojas dentadas verde bosque
   [-0.45, 0.35].forEach((ang, idx) => {
     ctx.save();
     ctx.rotate(ang);
@@ -165,7 +162,6 @@ function dibujarAcebo(ctx, cx, cy, flip = 1) {
     ctx.restore();
   });
 
-  // Tres bayas rojas
   ctx.fillStyle = '#C81E2B';
   ctx.strokeStyle = '#FFFFFF';
   ctx.lineWidth = 1.5;
@@ -183,7 +179,6 @@ function dibujarBastonCaramelo(ctx, cx, cy) {
   ctx.translate(cx, cy);
   ctx.rotate(0.22);
 
-  // Contorno blanco pegatina
   ctx.lineCap = 'round';
   ctx.strokeStyle = '#FFFFFF';
   ctx.lineWidth = 24;
@@ -193,12 +188,10 @@ function dibujarBastonCaramelo(ctx, cx, cy) {
   ctx.arc(16, -14, 16, Math.PI, 0, false);
   ctx.stroke();
 
-  // Base roja
   ctx.strokeStyle = '#C81E2B';
   ctx.lineWidth = 16;
   ctx.stroke();
 
-  // Rayas blancas inclinadas
   ctx.save();
   ctx.clip();
   ctx.strokeStyle = '#FFFFFF';
@@ -326,7 +319,7 @@ async function componerFotoConPlantilla(file, marco, fam) {
         if (marco === 'polaroid' && fam) {
           ctx.fillStyle = '#004A99';
           ctx.font = `bold ${Math.round(footerH * 0.12)}px "Plus Jakarta Sans", sans-serif`;
-          ctx.fillText(`${fam.nombre}${fam.num ? ' · Col. ' + fam.num : ''}`, W / 2, pillY + pillH + Math.round(footerH * 0.16));
+          ctx.fillText(`${nombreCompletoFam(fam)}${fam.num ? ' · Col. ' + fam.num : ''}`, W / 2, pillY + pillH + Math.round(footerH * 0.16));
         }
 
         const logoY = faldY + footerH * (marco === 'polaroid' ? 0.35 : 0.24);
@@ -345,7 +338,7 @@ async function componerFotoConPlantilla(file, marco, fam) {
 }
 
 /* =====================================================================
- * TARJETA DE INVITACIÓN QR DISEÑADA EN BASE AL CARTEL + LOGOS REALES
+ * TARJETA QR ÚNICA POR COLEGIADO (CON TODOS SUS MENORES INSCRITOS)
  * ===================================================================== */
 async function obtenerFirmaFamilia(id) {
   if (APP.firmasCache[id]) return APP.firmasCache[id];
@@ -366,8 +359,8 @@ async function generarTarjetaInvitacionBase64(fam) {
   holder.innerHTML = '';
   new QRCode(holder, {
     text: qrPayload,
-    width: 270,
-    height: 270,
+    width: 260,
+    height: 260,
     colorDark: '#004A99',
     colorLight: '#ffffff',
     correctLevel: QRCode.CorrectLevel.H
@@ -377,13 +370,13 @@ async function generarTarjetaInvitacionBase64(fam) {
   const qrCanvas = holder.querySelector('canvas');
 
   const W = 680;
-  const H = 980;
+  const H = 1020;
   const card = document.createElement('canvas');
   card.width = W;
   card.height = H;
   const ctx = card.getContext('2d');
 
-  // 1. Fondo celeste invernal con halo cálido como en el cartel
+  // 1. Fondo celeste invernal con halo cálido
   const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
   bgGrad.addColorStop(0, '#C8DFEF');
   bgGrad.addColorStop(0.45, '#E4F0FA');
@@ -391,7 +384,6 @@ async function generarTarjetaInvitacionBase64(fam) {
   ctx.fillStyle = bgGrad;
   ctx.fillRect(0, 0, W, H);
 
-  // Círculos bokeh luminosos de fondo
   [
     [110, 170, 55, 0.35], [560, 210, 70, 0.30], [180, 390, 45, 0.40],
     [520, 420, 50, 0.35], [90, 620, 60, 0.25], [590, 710, 65, 0.25]
@@ -400,7 +392,6 @@ async function generarTarjetaInvitacionBase64(fam) {
     ctx.beginPath(); ctx.arc(bx, by, br, 0, Math.PI * 2); ctx.fill();
   });
 
-  // Copos de nieve y destellos dorados del cartel
   dibujarCopoNieve(ctx, 88, 175, 26, 0.92);
   dibujarCopoNieve(ctx, 595, 265, 24, 0.92);
   dibujarCopoNieve(ctx, 82, 415, 18, 0.85);
@@ -408,25 +399,21 @@ async function generarTarjetaInvitacionBase64(fam) {
   dibujarEstrellaDestello(ctx, 145, 245, 9, '#C81E2B');
   dibujarEstrellaDestello(ctx, 580, 375, 10, '#D97706');
 
-  // Marco blanco exterior redondeado
   ctx.strokeStyle = '#FFFFFF';
   ctx.lineWidth = 18;
   ctx.strokeRect(9, 9, W - 18, H - 18);
 
-  // 2. Cabecera blanca con los 2 logotipos reales (Codegra + Caja Rural Granada)
+  // 2. Cabecera con los 2 logos reales
   ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
   ctx.beginPath(); ctx.roundRect(44, 28, W - 88, 92, 24); ctx.fill();
   dibujarLogosRealesEnCanvas(ctx, W / 2, 36, 520, 76);
 
-  // 3. RÓTULO ESTILO CARTEL: "FIESTA / Infantil / NAVIDEÑA"
+  // 3. Rótulo estilo cartel: "FIESTA / Infantil / NAVIDEÑA"
   ctx.save();
-  ctx.translate(W / 2, 255);
-
-  // Hojas de acebo laterales
+  ctx.translate(W / 2, 250);
   dibujarAcebo(ctx, -235, 38, -1);
   dibujarAcebo(ctx, 235, 38, 1);
 
-  // Pastilla inclinada "FIESTA" (con ribete de nieve blanca arriba)
   ctx.save();
   ctx.translate(-95, -88);
   ctx.rotate(-0.11);
@@ -440,7 +427,6 @@ async function generarTarjetaInvitacionBase64(fam) {
   ctx.fillText('FIESTA', 0, 8);
   ctx.restore();
 
-  // Gran palabra central "Infantil" (letras blancas con borde rojo grueso y sombra)
   ctx.save();
   ctx.rotate(-0.05);
   ctx.font = 'bold 92px "Fredoka", sans-serif';
@@ -456,10 +442,8 @@ async function generarTarjetaInvitacionBase64(fam) {
   ctx.fillText('Infantil', -12, 4);
   ctx.restore();
 
-  // Bastón de caramelo pegado a la derecha de "Infantil"
   dibujarBastonCaramelo(ctx, 185, -32);
 
-  // Cartelón inferior rojo "NAVIDEÑA" con borde blanco
   ctx.save();
   ctx.translate(0, 62);
   ctx.rotate(-0.04);
@@ -474,56 +458,75 @@ async function generarTarjetaInvitacionBase64(fam) {
   ctx.textAlign = 'center';
   ctx.fillText('NAVIDEÑA', 0, 14);
   ctx.restore();
-
   ctx.restore();
 
-  // 4. Tarjeta blanca central con el QR firmado y los datos del colegiado
+  // 4. Tarjeta blanca central con el QR único del colegiado
   ctx.fillStyle = '#FFFFFF';
   ctx.shadowColor = 'rgba(16, 43, 92, 0.12)';
   ctx.shadowBlur = 24;
   ctx.shadowOffsetY = 8;
-  ctx.beginPath(); ctx.roundRect(54, 385, W - 108, 540, 32); ctx.fill();
+  ctx.beginPath(); ctx.roundRect(50, 380, W - 108, 588, 32); ctx.fill();
   ctx.shadowColor = 'transparent';
 
   ctx.strokeStyle = '#C81E2B';
   ctx.lineWidth = 4;
-  ctx.beginPath(); ctx.roundRect(54, 385, W - 108, 540, 32); ctx.stroke();
+  ctx.beginPath(); ctx.roundRect(50, 380, W - 108, 588, 32); ctx.stroke();
 
-  // Badge superior del pase
   ctx.fillStyle = '#004A99';
-  ctx.beginPath(); ctx.roundRect(W / 2 - 150, 368, 300, 34, 99); ctx.fill();
+  ctx.beginPath(); ctx.roundRect(W / 2 - 165, 363, 330, 34, 99); ctx.fill();
   ctx.fillStyle = '#FFFFFF';
-  ctx.font = 'bold 14px "Plus Jakarta Sans", sans-serif';
+  ctx.font = 'bold 13px "Plus Jakarta Sans", sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText('PASE DE ACCESO FAMILIAR · 2026', W / 2, 390);
+  ctx.fillText('PASE ÚNICO POR COLEGIADO · 2026', W / 2, 385);
 
-  // Código QR
-  if (qrCanvas) ctx.drawImage(qrCanvas, (W - 270) / 2, 422, 270, 270);
+  if (qrCanvas) ctx.drawImage(qrCanvas, (W - 260) / 2, 412, 260, 260);
 
-  // ID y Colegiado
+  // ID y Nº de Colegiado
   ctx.fillStyle = '#004A99';
-  ctx.font = 'bold 25px monospace';
-  ctx.fillText(`${fam.id}${fam.num ? ' · Col. ' + fam.num : ''}`, W / 2, 732);
+  ctx.font = 'bold 24px monospace';
+  ctx.fillText(`${fam.id}${fam.num ? ' · Col. ' + fam.num : ''}`, W / 2, 706);
 
-  // Nombre del Colegiado
+  // Nombre completo del Colegiado/a
+  const nombreColegiado = nombreCompletoFam(fam);
   ctx.fillStyle = '#091A3A';
-  ctx.font = 'bold 24px "Plus Jakarta Sans", sans-serif';
-  ctx.fillText(String(fam.nombre || '').slice(0, 36), W / 2, 772);
+  ctx.font = 'bold 23px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText(nombreColegiado.slice(0, 42), W / 2, 744);
 
-  // Niños inscritos
-  ctx.fillStyle = '#2E8B57';
-  ctx.font = 'bold 18px "Plus Jakarta Sans", sans-serif';
-  const kidsTxt = fam.kids?.length ? `🎄 Niños: ${fam.kids.join(', ')}` : `Pases adultos: ${fam.n || 1}`;
-  ctx.fillText(kidsTxt.slice(0, 46), W / 2, 808);
+  // Caja destacada con todos los nombres de los menores inscritos
+  const kids = Array.isArray(fam.kids) ? fam.kids.filter(Boolean) : [];
+  ctx.fillStyle = '#ECFDF5';
+  ctx.beginPath(); ctx.roundRect(80, 766, W - 160, 96, 18); ctx.fill();
+  ctx.strokeStyle = '#A7F3D0';
+  ctx.lineWidth = 2;
+  ctx.stroke();
 
-  // Instrucción final
+  ctx.fillStyle = '#1E6B40';
+  ctx.font = 'bold 13px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText(`🎄 MENORES INSCRITOS (${kids.length})`, W / 2, 790);
+
+  ctx.fillStyle = '#091A3A';
+  if (kids.length === 0) {
+    ctx.font = '600 16px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText('Sin menores registrados', W / 2, 824);
+  } else if (kids.length <= 2) {
+    ctx.font = 'bold 17px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText(kids.join('  ·  '), W / 2, 824);
+  } else {
+    const mitad = Math.ceil(kids.length / 2);
+    const linea1 = kids.slice(0, mitad).join('  ·  ');
+    const linea2 = kids.slice(mitad).join('  ·  ');
+    ctx.font = 'bold 14.5px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText(linea1, W / 2, 816);
+    ctx.fillText(linea2, W / 2, 842);
+  }
+
   ctx.fillStyle = '#64748B';
   ctx.font = '13px "Plus Jakarta Sans", sans-serif';
-  ctx.fillText('Presenta este código QR en la entrada y en el fotomatón', W / 2, 858);
+  ctx.fillText('Un único QR válido para el colegiado y sus menores inscritos', W / 2, 898);
 
   ctx.fillStyle = '#C81E2B';
   ctx.font = 'bold 14px "Plus Jakarta Sans", sans-serif';
-  ctx.fillText('¡Feliz Navidad te desean Codegra y Caja Rural Granada!', W / 2, 886);
+  ctx.fillText('¡Feliz Navidad te desean Codegra y Caja Rural Granada!', W / 2, 926);
 
   const dataUrl = card.toDataURL('image/png');
   return { dataUrl, base64: dataUrl.split(',')[1] };
