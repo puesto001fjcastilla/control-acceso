@@ -487,7 +487,7 @@ async function alternarEntradaManual(id, marcar) {
 /* ---------- 2. Fotomatón ---------- */
 function seleccionarMarcoFoto(marco) {
   APP.marcoSeleccionado = marco;
-  ['bastones', 'navidad', 'polaroid', 'ninguno'].forEach(m => {
+  ['belen', 'bastones', 'acebo', 'postal', 'ninguno'].forEach(m => {
     const btn = document.getElementById(`marco-btn-${m}`);
     if (!btn) return;
     btn.className = m === marco
