@@ -7,10 +7,10 @@ const BRAND_ASSETS = {
 };
 
 const PLANTILLAS_FOTO = {
-  belen:    { src: './assets/photoframes/belen.jpeg',                   x: 0.258, y: 0.292, w: 0.484, h: 0.495, rot: 0 },
-  bastones: { src: './assets/photoframes/bastones%20y%20bolardos.jpeg', x: 0.184, y: 0.205, w: 0.632, h: 0.605, rot: 0 },
-  acebo:    { src: './assets/photoframes/acebo%20y%20bolas.jpeg',       x: 0.192, y: 0.214, w: 0.616, h: 0.562, rot: 0 },
-  postal:   { src: './assets/photoframes/postal%20y%20recuerdo.jpeg',   x: 0.238, y: 0.268, w: 0.525, h: 0.478, rot: -0.056 }
+  belen:    { src: './assets/photoframes/belen.png',                   x: 0.258, y: 0.292, w: 0.484, h: 0.495, rot: 0 },
+  bastones: { src: './assets/photoframes/bastones%20y%20bolardos.png', x: 0.184, y: 0.205, w: 0.632, h: 0.605, rot: 0 },
+  acebo:    { src: './assets/photoframes/acebo%20y%20bolas.png',       x: 0.192, y: 0.214, w: 0.616, h: 0.562, rot: 0 },
+  postal:   { src: './assets/photoframes/postal%20y%20recuerdo.png',   x: 0.238, y: 0.268, w: 0.525, h: 0.478, rot: -0.056 }
 };
 
 function cargarImagenAsset(src) {
