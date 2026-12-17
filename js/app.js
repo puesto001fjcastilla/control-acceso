@@ -553,13 +553,12 @@ async function procesarLecturaPuerta(raw) {
   }
 }
 
-async function ajustarExtraRapido(id, tipo, delta) {
+function ajustarExtraRapido(id, tipo, delta) {
   const f = APP.familias.find(x => x.id === id);
   if (!f) return;
 
   const actual = tipo === 'adultos' ? Number(f.extraAdultos || 0) : Number(f.extraNinos || 0);
   const nuevo = Math.max(0, actual + delta);
-  if (nuevo === actual) return;
 
   if (tipo === 'adultos') f.extraAdultos = nuevo;
   else f.extraNinos = nuevo;
@@ -567,16 +566,37 @@ async function ajustarExtraRapido(id, tipo, delta) {
   const span = document.getElementById(`extra-${tipo}-${id}`);
   if (span) span.textContent = nuevo;
 
+  const btn = document.getElementById(`btn-guardar-extras-${id}`);
+  if (btn) {
+    btn.className = 'w-full py-2.5 px-4 rounded-xl bg-navidad-600 hover:bg-navidad-700 active:scale-[0.98] text-white text-xs font-bold shadow-xs transition-all cursor-pointer flex items-center justify-center gap-1.5';
+    btn.innerHTML = '<span>Guardar cambios en su ficha</span>';
+  }
+}
+
+async function guardarExtrasDesdePuerta(id) {
+  const f = APP.familias.find(x => x.id === id);
+  const btn = document.getElementById(`btn-guardar-extras-${id}`);
+  if (!f) return;
+
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = '<span>Guardando...</span>';
+  }
   try {
     await apiCall('familiaGuardar', { ...f }, false);
     actualizarKPIs();
     renderListaPuerta();
     renderTablaFamilias();
+    if (btn) {
+      btn.className = 'w-full py-2.5 px-4 rounded-xl bg-elfo-600 text-white text-xs font-bold shadow-xs transition-all flex items-center justify-center gap-1.5';
+      btn.innerHTML = '<span>✓ Guardado en su ficha</span>';
+    }
+    showToast(`Extras guardados para ${nombreCompletoFam(f)}`, 'success');
   } catch (e) {
-    if (tipo === 'adultos') f.extraAdultos = actual;
-    else f.extraNinos = actual;
-    if (span) span.textContent = actual;
+    if (btn) btn.innerHTML = '<span>Reintentar guardado</span>';
     showToast(e.message, 'error');
+  } finally {
+    if (btn) btn.disabled = false;
   }
 }
 
