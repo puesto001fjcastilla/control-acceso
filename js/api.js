@@ -133,6 +133,20 @@ async function mockApiCall(fn, ...args) {
       if (idx >= 0) db.usuarios[idx] = pub; else db.usuarios.push(pub);
       return pub;
     }
+      case 'borrarFoto': {
+      const [id, fileId] = args;
+      if (db.fotosGaleria[id]) {
+        db.fotosGaleria[id] = db.fotosGaleria[id].filter(ft => ft.id !== fileId);
+        db.nfotos[id] = db.fotosGaleria[id].length;
+      }
+      return { ok: true, n: db.nfotos[id] || 0 };
+    }
+    case 'borrarTodasFotos': {
+      const [id] = args;
+      db.fotosGaleria[id] = [];
+      db.nfotos[id] = 0;
+      return { ok: true, n: 0 };
+    }
     case 'borrarUsuario':
       db.usuarios = db.usuarios.filter(x => x.u !== args[0]);
       return true;
