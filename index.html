@@ -189,7 +189,37 @@
 
   <div id="hidden-qr-canvas" class="hidden"></div>
   <div id="toast-container" class="fixed top-4 right-4 left-4 sm:left-auto sm:w-96 z-50 flex flex-col gap-2 pointer-events-none"></div>
-
+  
+  <!-- Mascota navideña interactiva (Reno Rudolf) -->
+  <div id="mascot-widget" class="fixed bottom-20 lg:bottom-5 right-4 z-40 flex flex-col items-end gap-2 pointer-events-none">
+    <div id="mascot-bubble" class="hidden pointer-events-auto max-w-[230px] bg-white text-codegra-900 text-xs font-semibold px-3.5 py-2.5 rounded-2xl rounded-br-sm shadow-float border-2 border-navidad-100 leading-snug">
+      <p id="mascot-text">¡Ho, ho, ho! Tócame si quieres un resumen rápido del evento.</p>
+    </div>
+    <button type="button" onclick="interactuarMascota()" aria-label="Reno Rudolf interactivo"
+      class="pointer-events-auto w-14 h-14 rounded-full bg-white border-2 border-navidad-600 shadow-float hover:scale-110 active:scale-95 transition-transform flex items-center justify-center cursor-pointer group">
+      <svg viewBox="0 0 64 64" class="w-11 h-11" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Astas -->
+        <path d="M19 22C15 17 14 12 16 8M15 14L10 13M45 22C49 17 50 12 48 8M49 14L54 13" stroke="#78350F" stroke-width="3.2" stroke-linecap="round"/>
+        <!-- Orejas -->
+        <ellipse cx="15" cy="27" rx="6" ry="3.5" transform="rotate(-25 15 27)" fill="#B45309"/>
+        <ellipse cx="49" cy="27" rx="6" ry="3.5" transform="rotate(25 49 27)" fill="#B45309"/>
+        <!-- Cara -->
+        <circle cx="32" cy="35" r="18" fill="#D97706"/>
+        <ellipse cx="32" cy="41" rx="11" ry="8" fill="#FDE68A"/>
+        <!-- Ojos -->
+        <circle cx="25" cy="32" r="2.5" fill="#0F172A"/>
+        <circle cx="39" cy="32" r="2.5" fill="#0F172A"/>
+        <circle cx="25.8" cy="31.2" r="0.9" fill="#FFFFFF"/>
+        <circle cx="39.8" cy="31.2" r="0.9" fill="#FFFFFF"/>
+        <!-- Nariz roja brillante -->
+        <circle cx="32" cy="39" r="5" fill="#C81E2B"/>
+        <circle cx="30.5" cy="37.5" r="1.4" fill="#FCA5A5"/>
+        <!-- Sonrisa -->
+        <path d="M27 45C29 47.5 35 47.5 37 45" stroke="#78350F" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+    </button>
+  </div>
+  
   <script src="./js/config.js?v=16"></script>
   <script src="./js/api.js?v=16"></script>
   <script src="./js/media.js?v=16"></script>
