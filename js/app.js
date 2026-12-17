@@ -1558,19 +1558,79 @@ function renderPreviewImportacion() {
 }
 
 async function ejecutarImportacion() {
-  const registros = IMPORT_STATE.mappedRecords;
-  if (!Array.isArray(registros) || registros.length === 0) {
+  const registrosNuevos = IMPORT_STATE.mappedRecords;
+  if (!Array.isArray(registrosNuevos) || registrosNuevos.length === 0) {
     return showToast('Carga primero un archivo CSV o JSON válido', 'warning');
   }
 
   const btn = document.getElementById('btn-ejecutar-import');
-  if (btn) { btn.disabled = true; btn.textContent = 'Importando...'; }
+  if (btn) { btn.disabled = true; btn.textContent = 'Añadiendo nuevos...'; }
 
   try {
-    await apiCall('guardar', JSON.stringify(registros));
+    // 1. Copia intacta de todo lo que ya existe actualmente
+    const fusionados = [...APP.familias];
+
+    // 2. Índices de los colegiados existentes (por Nº Colegiado y por Nombre+Apellidos)
+    const numsExistentes = new Set(
+      fusionados
+        .map(f => String(f.num || '').trim().toUpperCase())
+        .filter(Boolean)
+    );
+    const nombresExistentes = new Set(
+      fusionados.map(f =>
+        `${f.nombre || ''} ${f.apellidos || ''}`.toLowerCase().replace(/\s+/g, ' ').trim()
+      )
+    );
+
+    // 3. Calcular el siguiente ID disponible (F001, F002...) sin pisar los existentes
+    let maxF = 0;
+    fusionados.forEach(f => {
+      if (String(f.id || '').startsWith('F')) {
+        maxF = Math.max(maxF, parseInt(f.id.slice(1), 10) || 0);
+      }
+    });
+
+    let anadidos = 0;
+    let omitidos = 0;
+
+    registrosNuevos.forEach(nuevo => {
+      const numClean = String(nuevo.num || '').trim().toUpperCase();
+      const nomClean = `${nuevo.nombre || ''} ${nuevo.apellidos || ''}`.toLowerCase().replace(/\s+/g, ' ').trim();
+
+      const yaExistePorNum = numClean && numsExistentes.has(numClean);
+      const yaExistePorNombre = !numClean && nomClean && nombresExistentes.has(nomClean);
+
+      if (yaExistePorNum || yaExistePorNombre) {
+        omitidos++;
+        return; // No se toca ni se sobrescribe el registro existente
+      }
+
+      maxF++;
+      const registroFinal = {
+        ...nuevo,
+        id: 'F' + String(maxF).padStart(3, '0'),
+        num: numClean,
+        extraAdultos: Number(nuevo.extraAdultos || 0),
+        extraNinos: Number(nuevo.extraNinos || 0)
+      };
+
+      fusionados.push(registroFinal);
+      if (numClean) numsExistentes.add(numClean);
+      if (nomClean) nombresExistentes.add(nomClean);
+      anadidos++;
+    });
+
+    if (anadidos === 0) {
+      cerrarModal('modal-importar');
+      showToast(`Sin cambios: los ${omitidos} registros del archivo ya existían en el censo`, 'info');
+      return;
+    }
+
+    // 4. Guardar la lista fusionada (todos los anteriores intactos + solo los nuevos)
+    await apiCall('guardar', JSON.stringify(fusionados));
     cerrarModal('modal-importar');
     await sincronizarTodo(false);
-    showToast(`${registros.length} colegiados importados correctamente`, 'success');
+    showToast(`✓ ${anadidos} nuevos añadidos (${omitidos} ya existentes conservados sin cambios)`, 'success');
   } catch (e) {
     showToast('Error al importar: ' + e.message, 'error');
   } finally {
