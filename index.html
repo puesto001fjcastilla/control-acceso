@@ -381,29 +381,37 @@
                   <label class="text-xs font-extrabold uppercase tracking-wider text-codegra-800">
                     Elige el marco navideño (incluye logos oficiales Codegra y Caja Rural Granada)
                   </label>
-                  <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="marco-selector-grid">
-                    <button type="button" onclick="seleccionarMarcoFoto('bastones')" id="marco-btn-bastones"
-                      class="p-2.5 rounded-2xl border-2 border-navidad-600 bg-navidad-50 text-left transition-all cursor-pointer">
+                  <div class="grid grid-cols-2 sm:grid-cols-5 gap-2" id="marco-selector-grid">
+                    <button type="button" onclick="seleccionarMarcoFoto('belen')" id="marco-btn-belen"
+                      class="p-2.5 rounded-2xl border-2 border-navidad-600 bg-navidad-50 text-left transition-all cursor-pointer shadow-xs">
                       <div class="flex items-center gap-1.5 font-festive text-xs font-bold text-navidad-700">
-                        <span>🍬</span> Bastones y Bolardos
+                        <span>🌟</span> Belén
                       </div>
-                      <p class="text-[10px] text-slate-600 mt-0.5 leading-tight">Borde rayado rojo/blanco, nieve y logos</p>
+                      <p class="text-[10px] text-slate-600 mt-0.5 leading-tight">Portal y estrella</p>
                     </button>
 
-                    <button type="button" onclick="seleccionarMarcoFoto('navidad')" id="marco-btn-navidad"
+                    <button type="button" onclick="seleccionarMarcoFoto('bastones')" id="marco-btn-bastones"
+                      class="p-2.5 rounded-2xl border-2 border-hielo-200 bg-white hover:bg-hielo-50 text-left transition-all cursor-pointer">
+                      <div class="flex items-center gap-1.5 font-festive text-xs font-bold text-navidad-700">
+                        <span>🍬</span> Bastones
+                      </div>
+                      <p class="text-[10px] text-slate-600 mt-0.5 leading-tight">Elfos y bolardos</p>
+                    </button>
+
+                    <button type="button" onclick="seleccionarMarcoFoto('acebo')" id="marco-btn-acebo"
                       class="p-2.5 rounded-2xl border-2 border-hielo-200 bg-white hover:bg-hielo-50 text-left transition-all cursor-pointer">
                       <div class="flex items-center gap-1.5 font-festive text-xs font-bold text-elfo-700">
-                        <span>🎄</span> Acebo y Bolas
+                        <span>🎄</span> Acebo
                       </div>
-                      <p class="text-[10px] text-slate-600 mt-0.5 leading-tight">Guirnalda festiva, estrellas y logos</p>
+                      <p class="text-[10px] text-slate-600 mt-0.5 leading-tight">Renos y bolas</p>
                     </button>
 
-                    <button type="button" onclick="seleccionarMarcoFoto('polaroid')" id="marco-btn-polaroid"
+                    <button type="button" onclick="seleccionarMarcoFoto('postal')" id="marco-btn-postal"
                       class="p-2.5 rounded-2xl border-2 border-hielo-200 bg-white hover:bg-hielo-50 text-left transition-all cursor-pointer">
                       <div class="flex items-center gap-1.5 font-festive text-xs font-bold text-codegra-800">
-                        <span>📸</span> Postal Recuerdo
+                        <span>📸</span> Postal
                       </div>
-                      <p class="text-[10px] text-slate-600 mt-0.5 leading-tight">Faldón con nombre de familia y logos</p>
+                      <p class="text-[10px] text-slate-600 mt-0.5 leading-tight">Recuerdo vintage</p>
                     </button>
 
                     <button type="button" onclick="seleccionarMarcoFoto('ninguno')" id="marco-btn-ninguno"
@@ -411,7 +419,7 @@
                       <div class="flex items-center gap-1.5 font-festive text-xs font-bold text-slate-700">
                         <span>🖼️</span> Sin Marco
                       </div>
-                      <p class="text-[10px] text-slate-600 mt-0.5 leading-tight">Fotografía limpia original</p>
+                      <p class="text-[10px] text-slate-600 mt-0.5 leading-tight">Foto limpia</p>
                     </button>
                   </div>
                 </div>
