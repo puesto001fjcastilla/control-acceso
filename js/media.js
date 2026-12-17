@@ -1,5 +1,5 @@
 /* =====================================================================
- * ESCÁNER QR, PLANTILLAS OFICIALES DE FOTOMATÓN Y TARJETAS QR ÚNICAS
+ * ESCÁNER QR, PLANTILLAS OFICIALES PNG TRANSPARENTES Y TARJETAS QR ÚNICAS
  * ===================================================================== */
 const BRAND_ASSETS = {
   codegra: null,
@@ -216,7 +216,7 @@ function dibujarBastonCaramelo(ctx, cx, cy) {
 }
 
 /* =====================================================================
- * COMPOSICIÓN DE FOTOS CON LAS 4 PLANTILLAS OFICIALES DE /photoframes
+ * COMPOSICIÓN DE FOTOS CON MARCO PNG TRANSPARENTE (FOTO DEBAJO, MARCO ENCIMA)
  * ===================================================================== */
 function dibujarFotoCoverEnRect(ctx, img, dx, dy, dw, dh) {
   const imgRatio = img.width / img.height;
@@ -263,7 +263,7 @@ async function componerFotoConPlantilla(file, marco) {
     return { dataUrl, base64: dataUrl.split(',')[1] };
   }
 
-  // Cargar la plantilla oficial seleccionada
+  // Cargar la plantilla oficial PNG transparente
   const cfg = PLANTILLAS_FOTO[marco];
   const tplImg = await cargarImagenAsset(cfg.src);
   if (!tplImg) throw new Error(`No se encontró la plantilla ${cfg.src} en GitHub`);
@@ -276,33 +276,31 @@ async function componerFotoConPlantilla(file, marco) {
   canvas.height = H;
   const ctx = canvas.getContext('2d');
 
-  // 1. Dibujamos la plantilla oficial como base
-  ctx.drawImage(tplImg, 0, 0, W, H);
+  // Fondo blanco por seguridad si la foto no cubriera alguna esquina
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillRect(0, 0, W, H);
 
-  // 2. Calculamos el hueco exacto "TU FOTO AQUÍ"
+  // Coordenadas del hueco transparente
   const bx = W * cfg.x;
   const by = H * cfg.y;
   const bw = W * cfg.w;
   const bh = H * cfg.h;
 
-  // 3. Encajamos la foto en modo cover respetando la rotación (ej. postal inclinada)
+  // 1. PRIMERO: Dibujamos la foto del usuario en la capa de abajo
   ctx.save();
   if (cfg.rot) {
     const cx = bx + bw / 2;
     const cy = by + bh / 2;
     ctx.translate(cx, cy);
     ctx.rotate(cfg.rot);
-    ctx.beginPath();
-    ctx.roundRect(-bw / 2, -bh / 2, bw, bh, 6);
-    ctx.clip();
-    dibujarFotoCoverEnRect(ctx, fotoUser, -bw / 2, -bh / 2, bw, bh);
+    dibujarFotoCoverEnRect(ctx, fotoUser, -bw / 2 - 4, -bh / 2 - 4, bw + 8, bh + 8);
   } else {
-    ctx.beginPath();
-    ctx.roundRect(bx, by, bw, bh, 6);
-    ctx.clip();
-    dibujarFotoCoverEnRect(ctx, fotoUser, bx, by, bw, bh);
+    dibujarFotoCoverEnRect(ctx, fotoUser, bx - 4, by - 4, bw + 8, bh + 8);
   }
   ctx.restore();
+
+  // 2. DESPUÉS: Dibujamos el marco PNG transparente POR ENCIMA de la foto
+  ctx.drawImage(tplImg, 0, 0, W, H);
 
   const dataUrl = canvas.toDataURL('image/jpeg', 0.88);
   return { dataUrl, base64: dataUrl.split(',')[1] };
