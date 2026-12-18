@@ -440,12 +440,15 @@ async function sincronizarTodo(notificar = false) {
   const icon = document.getElementById('sync-icon');
   if (icon && notificar) {
     icon.classList.add('animate-spin');
-    icon.style.animation = 'spin 1s linear infinite';
   }
   try {
     const [rawFam, est] = await Promise.all([apiCall('cargar'), apiCall('estado')]);
-    APP.familias = typeof rawFam === 'string' ? JSON.parse(rawFam) : rawFam;
-    APP.estado = est || { sent: {}, cuota: 0, entradas: {}, fotos: {}, nfotos: {} };
+    const parsed = typeof rawFam === 'string' ? JSON.parse(rawFam || '[]') : rawFam;
+    APP.familias = Array.isArray(parsed) ? parsed : [];
+    APP.estado = {
+      sent: {}, cuota: 0, entradas: {}, fotos: {}, nfotos: {},
+      ...(est || {})
+    };
 
     actualizarKPIs();
     renderListaPuerta();
@@ -458,10 +461,7 @@ async function sincronizarTodo(notificar = false) {
     throw e;
   } finally {
     const iconEnd = document.getElementById('sync-icon');
-    if (iconEnd) {
-      iconEnd.classList.remove('animate-spin');
-      iconEnd.style.animation = '';
-    }
+    if (iconEnd) iconEnd.classList.remove('animate-spin');
   }
 }
 
@@ -1968,46 +1968,11 @@ const NOMBRES_MARCOS = {
 };
 
 const RUTAS_MARCOS = {
-     belen: './assets/photoframes/belen.png',
-     bastones: './assets/photoframes/bastones y bolardos.png',
-     acebo: './assets/photoframes/acebo y bolas.png',
-     postal: './assets/photoframes/postal y recuerdo.png'
-   };
-
-if (marco === 'ninguno' || !RUTAS_MARCOS[marco]) {
-     img.classList.add('hidden');
-     empty.classList.remove('hidden');
-   } else {
-     img.src = encodeURI(RUTAS_MARCOS[marco]);
-     img.classList.remove('hidden');
-     empty.classList.add('hidden');
-   }
-
-function actualizarPrevisualizacionMarcoAdmin(marco = obtenerMarcoDefecto()) {
-  const badge = document.getElementById('admin-marco-badge');
-  if (badge) badge.textContent = NOMBRES_MARCOS[marco] || marco;
-
-  ['belen', 'bastones', 'acebo', 'postal', 'ninguno'].forEach(m => {
-    const btn = document.getElementById(`admin-marco-btn-${m}`);
-    if (!btn) return;
-    btn.className = (m === 'ninguno' ? 'col-span-2 ' : '') + (m === marco
-      ? 'p-2.5 rounded-2xl border-2 border-navidad-600 bg-navidad-50 text-xs font-bold text-codegra-900 cursor-pointer transition-all shadow-xs'
-      : 'p-2.5 rounded-2xl border-2 border-hielo-200 bg-white hover:bg-hielo-50 text-xs font-bold text-codegra-900 cursor-pointer transition-all');
-  });
-
-  const img = document.getElementById('admin-marco-preview-img');
-  const empty = document.getElementById('admin-marco-preview-empty');
-  if (!img || !empty) return;
-
-  if (marco === 'ninguno' || !RUTAS_MARCOS[marco]) {
-    img.classList.add('hidden');
-    empty.classList.remove('hidden');
-  } else {
-    img.src = encodeURI(RUTAS_MARCOS[marco]);
-    img.classList.remove('hidden');
-    empty.classList.add('hidden');
-  }
-}
+  belen: './assets/photoframes/belen.png',
+  bastones: './assets/photoframes/bastones y bolardos.png',
+  acebo: './assets/photoframes/acebo y bolas.png',
+  postal: './assets/photoframes/postal y recuerdo.png'
+};
 
 function obtenerMarcoDefecto() {
   return localStorage.getItem('navidad_marco_defecto') || 'belen';
@@ -2037,11 +2002,11 @@ function actualizarPrevisualizacionMarcoAdmin(marco = obtenerMarcoDefecto()) {
   const empty = document.getElementById('admin-marco-preview-empty');
   if (!img || !empty) return;
 
-  if (marco === 'ninguno') {
+  if (marco === 'ninguno' || !RUTAS_MARCOS[marco]) {
     img.classList.add('hidden');
     empty.classList.remove('hidden');
   } else {
-    img.src = `./assets/marco-${marco}.png`;
+    img.src = encodeURI(RUTAS_MARCOS[marco]);
     img.classList.remove('hidden');
     empty.classList.add('hidden');
   }
