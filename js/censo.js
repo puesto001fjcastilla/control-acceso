@@ -1,0 +1,438 @@
+/* =====================================================================
+ * CENSO DE COLEGIADOS, PERFIL, GALERÍA DE FOTOS Y ZOOM
+ * ===================================================================== */
+function limpiarFiltrosCenso() {
+  const s = document.getElementById('search-familias');
+  const e = document.getElementById('filtro-censo-entrada');
+  const f = document.getElementById('filtro-censo-fotos');
+  const o = document.getElementById('filtro-censo-obs');
+  if (s) s.value = '';
+  if (e) e.value = 'todos';
+  if (f) f.value = 'todos';
+  if (o) o.value = 'todos';
+  renderTablaFamilias();
+}
+
+function renderTablaFamilias() {
+  const q = (document.getElementById('search-familias')?.value || '').toLowerCase().trim();
+  const fEntrada = document.getElementById('filtro-censo-entrada')?.value || 'todos';
+  const fFotos = document.getElementById('filtro-censo-fotos')?.value || 'todos';
+  const fObs = document.getElementById('filtro-censo-obs')?.value || 'todos';
+  const canEdit = tienePermiso('familias_editar');
+
+  const hayFiltro = Boolean(q || fEntrada !== 'todos' || fFotos !== 'todos' || fObs !== 'todos');
+  document.getElementById('btn-limpiar-filtros-censo')?.classList.toggle('hidden', !hayFiltro);
+
+  const lista = APP.familias.filter(f => {
+    const entro = Boolean(APP.estado.entradas[f.id]);
+    const nf = Number(APP.estado.nfotos[f.id] || 0);
+    const tieneObs = Boolean(String(f.obs || '').trim());
+
+    if (fEntrada === 'si' && !entro) return false;
+    if (fEntrada === 'no' && entro) return false;
+
+    if (fFotos === 'si' && nf === 0) return false;
+    if (fFotos === 'no' && nf > 0) return false;
+
+    if (fObs === 'si' && !tieneObs) return false;
+    if (fObs === 'no' && tieneObs) return false;
+
+    if (!q) return true;
+    return `${f.id} ${f.num} ${nombreCompletoFam(f)} ${f.email || ''} ${f.movil || ''} ${f.obs || ''} ${(f.kids || []).join(' ')}`.toLowerCase().includes(q);
+  });
+
+  const badgeCount = document.getElementById('censo-count-badge');
+  if (badgeCount) badgeCount.textContent = `Mostrando ${lista.length} de ${APP.familias.length}`;
+
+  const tbody = document.getElementById('familias-table-body');
+  const mobCards = document.getElementById('familias-cards-mobile');
+  if (!tbody || !mobCards) return;
+
+  tbody.innerHTML = lista.map(f => {
+    const entro = APP.estado.entradas[f.id];
+    const nf = APP.estado.nfotos[f.id] || 0;
+    const kids = f.kids || [];
+    const extA = Number(f.extraAdultos || 0);
+    const extN = Number(f.extraNinos || 0);
+    return `
+      <tr onclick="abrirPerfilFamilia('${f.id}')" class="hover:bg-hielo-100/70 transition-colors cursor-pointer">
+        <td class="py-3.5 px-4">
+          <span class="px-2 py-0.5 rounded-md bg-codegra-800 text-white font-mono text-xs font-bold">${escapeHtml(f.id)}</span>
+          <div class="text-xs text-slate-600 font-bold mt-0.5">${f.num ? 'Col. ' + escapeHtml(f.num) : '—'}</div>
+        </td>
+        <td class="py-3.5 px-4">
+          <p class="font-bold text-codegra-900 hover:text-navidad-600 transition-colors">${escapeHtml(nombreCompletoFam(f))}</p>
+          ${extA > 0 ? `<span class="inline-block mt-0.5 px-1.5 py-0.5 rounded bg-codegra-50 text-codegra-800 text-[10px] font-bold">+${extA} adultos extra</span>` : ''}
+          ${f.obs ? `<p class="text-[11px] text-estrella-600 font-semibold mt-0.5">📝 ${escapeHtml(f.obs)}</p>` : ''}
+        </td>
+        <td class="py-3.5 px-4">
+          <div class="flex items-center gap-1.5 mb-0.5">
+            <span class="px-2 py-0.5 rounded-full bg-estrella-100 text-amber-900 text-[10px] font-extrabold">Total niños: ${kids.length + extN}</span>
+            ${extN > 0 ? `<span class="text-[10px] font-bold text-navidad-600">(+${extN} extra)</span>` : ''}
+          </div>
+          <span class="text-xs font-semibold text-slate-700">${kids.length ? escapeHtml(kids.join(', ')) : '—'}</span>
+        </td>
+        <td class="py-3.5 px-4 text-xs text-slate-600">
+          ${f.movil ? `<div class="font-semibold text-codegra-800">📱 ${escapeHtml(f.movil)}</div>` : ''}
+          ${f.email ? `<div class="truncate max-w-[200px]">${escapeHtml(f.email)}</div>` : (!f.movil ? '<span class="text-slate-300">Oculto</span>' : '')}
+        </td>
+        <td class="py-3.5 px-4">
+          <div class="flex flex-col gap-1 items-start">
+            ${entro
+              ? `<span class="px-2 py-0.5 rounded-full bg-elfo-100 text-elfo-700 text-[11px] font-bold">Entró ${escapeHtml(entro)}</span>`
+              : `<span class="px-2 py-0.5 rounded-full bg-hielo-100 text-slate-500 text-[11px] font-semibold">Pendiente</span>`}
+            <span class="px-2 py-0.5 rounded-full ${nf > 0 ? 'bg-navidad-100 text-navidad-700 font-bold' : 'bg-slate-100 text-slate-400'} text-[11px]">
+              📸 ${nf} ${nf === 1 ? 'foto' : 'fotos'}
+            </span>
+          </div>
+        </td>
+        <td class="py-3.5 px-4 text-right space-x-1" onclick="event.stopPropagation()">
+          <button onclick="abrirPerfilFamilia('${f.id}')" class="p-2 rounded-xl bg-navidad-50 hover:bg-navidad-100 text-navidad-600 cursor-pointer" title="Ver Perfil y Fotos">
+            <i data-lucide="images" class="w-4 h-4"></i>
+          </button>
+          <button onclick="verTarjetaQR('${f.id}')" class="p-2 rounded-xl bg-hielo-100 hover:bg-codegra-100 text-codegra-800 cursor-pointer" title="Ver Tarjeta QR">
+            <i data-lucide="qr-code" class="w-4 h-4"></i>
+          </button>
+          ${canEdit ? `
+            <button onclick="abrirModalFamilia('${f.id}')" class="p-2 rounded-xl bg-hielo-100 hover:bg-estrella-100 text-codegra-800 cursor-pointer" title="Editar">
+              <i data-lucide="pencil" class="w-4 h-4"></i>
+            </button>
+            <button onclick="eliminarFamilia('${f.id}')" class="p-2 rounded-xl bg-hielo-100 hover:bg-navidad-100 text-navidad-600 cursor-pointer" title="Borrar">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>` : ''}
+        </td>
+      </tr>`;
+  }).join('');
+
+  mobCards.innerHTML = lista.map(f => {
+    const entro = APP.estado.entradas[f.id];
+    const nf = APP.estado.nfotos[f.id] || 0;
+    const kids = f.kids || [];
+    const extA = Number(f.extraAdultos || 0);
+    const extN = Number(f.extraNinos || 0);
+    return `
+      <div onclick="abrirPerfilFamilia('${f.id}')" class="p-4 rounded-2xl border border-hielo-200 bg-white space-y-2.5 cursor-pointer active:scale-[0.99] transition-all">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-2 py-0.5 rounded-md bg-codegra-800 text-white font-mono text-xs font-bold">${escapeHtml(f.id)}</span>
+              ${f.num ? `<span class="text-xs font-bold text-codegra-600">Col. ${escapeHtml(f.num)}</span>` : ''}
+              <span class="px-2 py-0.5 rounded-full bg-estrella-100 text-amber-900 text-[10px] font-extrabold">${kids.length + extN} ${kids.length + extN === 1 ? 'niño' : 'niños'}</span>
+              ${extA > 0 ? `<span class="px-2 py-0.5 rounded-full bg-codegra-100 text-codegra-800 text-[10px] font-extrabold">+${extA} ad.</span>` : ''}
+              ${entro ? `<span class="px-2 py-0.5 rounded-full bg-elfo-100 text-elfo-700 text-[11px] font-bold">✓ ${escapeHtml(entro)}</span>` : ''}
+              <span class="px-2 py-0.5 rounded-full ${nf > 0 ? 'bg-navidad-100 text-navidad-700 font-bold' : 'bg-slate-100 text-slate-400'} text-[11px]">📸 ${nf}</span>
+            </div>
+            <p class="font-bold text-codegra-900 mt-1">${escapeHtml(nombreCompletoFam(f))}</p>
+            ${f.obs ? `<p class="text-[11px] text-estrella-600 font-semibold mt-0.5">📝 ${escapeHtml(f.obs)}</p>` : ''}
+          </div>
+          <div class="flex gap-1" onclick="event.stopPropagation()">
+            <button onclick="abrirPerfilFamilia('${f.id}')" class="p-2 rounded-xl bg-navidad-50 text-navidad-600"><i data-lucide="images" class="w-4 h-4"></i></button>
+            <button onclick="verTarjetaQR('${f.id}')" class="p-2 rounded-xl bg-hielo-100 text-codegra-800"><i data-lucide="qr-code" class="w-4 h-4"></i></button>
+            ${canEdit ? `<button onclick="abrirModalFamilia('${f.id}')" class="p-2 rounded-xl bg-hielo-100 text-codegra-800"><i data-lucide="pencil" class="w-4 h-4"></i></button>` : ''}
+          </div>
+        </div>
+        <p class="text-xs text-slate-600">${kids.length ? `🎄 ${escapeHtml(kids.join(', '))}` : 'Sin menores registrados'}</p>
+      </div>`;
+  }).join('');
+
+  refreshIcons();
+}
+
+async function abrirPerfilFamilia(id) {
+  const f = APP.familias.find(x => x.id === id);
+  if (!f) return;
+  APP.perfilFamiliaId = id;
+  const kids = f.kids || [];
+
+  const pfId = document.getElementById('pf-id');
+  const pfNom = document.getElementById('pf-nombre');
+  const pfSub = document.getElementById('pf-sub');
+  const pfKids = document.getElementById('pf-kids');
+  if (pfId) pfId.textContent = f.id;
+  if (pfNom) pfNom.textContent = nombreCompletoFam(f);
+  if (pfSub) pfSub.textContent = `${f.num ? 'Colegiado/a Nº ' + f.num : 'Sin nº colegiado'} · Total niños: ${kids.length + Number(f.extraNinos || 0)}`;
+  if (pfKids) pfKids.textContent = kids.length ? `${kids.join(', ')} (${kids.length})` : 'Sin menores inscritos';
+
+  const horaEnt = APP.estado.entradas[f.id];
+  const entEl = document.getElementById('pf-entrada');
+  if (entEl) {
+    if (horaEnt) {
+      entEl.textContent = `✓ Dentro desde las ${horaEnt}`;
+      entEl.className = 'text-xs font-bold text-elfo-700 mt-1';
+    } else {
+      entEl.textContent = 'Aún no ha entrado';
+      entEl.className = 'text-xs font-semibold text-slate-400 mt-1';
+    }
+  }
+
+  const pfContacto = document.getElementById('pf-contacto');
+  if (pfContacto) pfContacto.textContent = [f.movil, f.email].filter(Boolean).join(' · ') || 'No visible';
+
+  const btnFoto = document.getElementById('pf-btn-ir-fotomaton');
+  if (btnFoto) {
+    if (tienePermiso('foto') && horaEnt) btnFoto.classList.remove('hidden');
+    else btnFoto.classList.add('hidden');
+  }
+
+  const grid = document.getElementById('pf-galeria-grid');
+  const countEl = document.getElementById('pf-fotos-count');
+  if (countEl) countEl.textContent = APP.estado.nfotos[f.id] || 0;
+
+  if (grid) {
+    grid.innerHTML = `<div class="col-span-full py-8 text-center text-xs text-slate-400 flex flex-col items-center gap-2">
+      <i data-lucide="loader-2" class="w-5 h-5 animate-spin text-codegra-700"></i>
+      <span>Cargando galería del colegiado desde Drive...</span>
+    </div>`;
+  }
+
+  document.getElementById('modal-perfil-familia')?.classList.remove('hidden');
+  refreshIcons();
+
+  try {
+    let fotos = await apiCall('fotosFamilia', id);
+    if ((!fotos || fotos.length === 0) && APP.fotosPorFamiliaCache[id]) {
+      fotos = APP.fotosPorFamiliaCache[id];
+    }
+    renderGaleriaPerfil(fotos || []);
+  } catch (e) {
+    renderGaleriaPerfil(APP.fotosPorFamiliaCache[id] || [], e.message);
+  }
+}
+
+function renderGaleriaPerfil(fotos, errorMsg = '') {
+  GALERIA_ACTUAL = fotos || [];
+  const grid = document.getElementById('pf-galeria-grid');
+  const btnTodas = document.getElementById('pf-btn-borrar-todas');
+  const countEl = document.getElementById('pf-fotos-count');
+  if (countEl) countEl.textContent = GALERIA_ACTUAL.length;
+
+  if (btnTodas) {
+    if (GALERIA_ACTUAL.length > 0 && tienePermiso(['foto', 'familias_editar'])) btnTodas.classList.remove('hidden');
+    else btnTodas.classList.add('hidden');
+  }
+
+  if (!grid) return;
+  if (GALERIA_ACTUAL.length === 0) {
+    grid.innerHTML = `
+      <div class="col-span-full py-8 px-4 text-center rounded-2xl border-2 border-dashed border-hielo-200 bg-hielo-50/70">
+        <p class="text-xs font-bold text-codegra-800">Este colegiado aún no tiene retratos en su carpeta</p>
+        <p class="text-[11px] text-slate-500 mt-1">${errorMsg ? escapeHtml(errorMsg) : 'Cuando pasen por el fotomatón aparecerán aquí automáticamente.'}</p>
+      </div>`;
+    return;
+  }
+
+  grid.innerHTML = GALERIA_ACTUAL.map((ft, idx) => `
+    <div class="group relative rounded-2xl overflow-hidden border-2 border-hielo-200 bg-hielo-50 aspect-[3/4] shadow-xs">
+      <img src="${ft.dataUrl}" alt="Retrato ${idx + 1}" onclick="abrirZoomIndex(${idx})"
+        class="w-full h-full object-cover cursor-pointer group-hover:scale-105 transition-transform duration-300" />
+      <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent p-2 flex items-center justify-between text-white">
+        <span class="text-[11px] font-bold">#${idx + 1} · ${escapeHtml(ft.fecha || '')}</span>
+        <div class="flex items-center gap-1">
+          <a href="${ft.dataUrl}" download="${escapeHtml(ft.nombre || 'foto_navidad.jpg')}" onclick="event.stopPropagation()"
+            class="p-1.5 rounded-lg bg-white/20 hover:bg-white/40 text-white" title="Descargar">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          </a>
+          <button onclick="event.stopPropagation(); confirmarBorrarFoto('${APP.perfilFamiliaId}', '${escapeHtml(ft.id || '')}')"
+            class="p-1.5 rounded-lg bg-navidad-600/85 hover:bg-navidad-600 text-white cursor-pointer" title="Borrar foto">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+      </div>
+    </div>`).join('');
+  refreshIcons();
+}
+
+function abrirZoomIndex(idx) {
+  if (!GALERIA_ACTUAL.length) return;
+  ZOOM_IDX = Math.max(0, Math.min(idx, GALERIA_ACTUAL.length - 1));
+  const ft = GALERIA_ACTUAL[ZOOM_IDX];
+  const img = document.getElementById('zoom-img-src');
+  const dl = document.getElementById('zoom-img-dl');
+  const cnt = document.getElementById('zoom-counter');
+  if (img) img.src = ft.dataUrl;
+  if (dl) { dl.href = ft.dataUrl; dl.download = ft.nombre || 'foto_navidad.jpg'; }
+  if (cnt) cnt.textContent = `${ZOOM_IDX + 1} / ${GALERIA_ACTUAL.length}`;
+  document.getElementById('zoom-prev')?.classList.toggle('hidden', GALERIA_ACTUAL.length <= 1);
+  document.getElementById('zoom-next')?.classList.toggle('hidden', GALERIA_ACTUAL.length <= 1);
+  document.getElementById('modal-foto-zoom')?.classList.remove('hidden');
+  refreshIcons();
+}
+
+function navegarFotoZoom(dir) {
+  if (GALERIA_ACTUAL.length <= 1) return;
+  ZOOM_IDX = (ZOOM_IDX + dir + GALERIA_ACTUAL.length) % GALERIA_ACTUAL.length;
+  abrirZoomIndex(ZOOM_IDX);
+}
+
+function ampliarImagenModal(src) {
+  if (!src) return;
+  GALERIA_ACTUAL = [{ id: '', dataUrl: src, nombre: 'foto_navidad.jpg' }];
+  abrirZoomIndex(0);
+}
+
+async function confirmarBorrarFoto(famId, fileId) {
+  if (!confirm('¿Seguro que quieres borrar esta foto?')) return;
+  try {
+    const r = await apiCall('borrarFoto', famId, fileId);
+    APP.estado.nfotos[famId] = r.n;
+    if (APP.fotosPorFamiliaCache[famId]) {
+      APP.fotosPorFamiliaCache[famId] = APP.fotosPorFamiliaCache[famId].filter(ft => ft.id !== fileId);
+    }
+    const nuevas = GALERIA_ACTUAL.filter(ft => ft.id !== fileId);
+    cerrarModal('modal-foto-zoom');
+    renderGaleriaPerfil(nuevas);
+    actualizarKPIs();
+    renderTablaFamilias();
+    showToast('Foto eliminada correctamente', 'info');
+  } catch (e) {
+    showToast(e.message, 'error');
+  }
+}
+
+async function confirmarBorrarFotoActualZoom() {
+  const ft = GALERIA_ACTUAL[ZOOM_IDX];
+  if (!ft || !APP.perfilFamiliaId) return;
+  await confirmarBorrarFoto(APP.perfilFamiliaId, ft.id);
+}
+
+async function confirmarBorrarTodasFotos() {
+  const famId = APP.perfilFamiliaId;
+  if (!famId) return;
+  if (!confirm(`¿Seguro que quieres borrar TODAS las fotos (${GALERIA_ACTUAL.length}) de este colegiado?`)) return;
+  try {
+    await apiCall('borrarTodasFotos', famId);
+    APP.estado.nfotos[famId] = 0;
+    APP.fotosPorFamiliaCache[famId] = [];
+    renderGaleriaPerfil([]);
+    actualizarKPIs();
+    renderTablaFamilias();
+    showToast('Todas las fotos han sido eliminadas', 'info');
+  } catch (e) {
+    showToast(e.message, 'error');
+  }
+}
+
+async function irAFotomatonDesdePerfil() {
+  const id = APP.perfilFamiliaId;
+  cerrarModal('modal-perfil-familia');
+  cambiarTab('fotos');
+  if (id && typeof procesarLecturaFoto === 'function') await procesarLecturaFoto(id);
+}
+
+function abrirModalFamilia(id) {
+  const isNew = !id;
+  const elNew = document.getElementById('fam-is-new');
+  const elTitle = document.getElementById('modal-fam-title');
+  if (elNew) elNew.value = isNew ? '1' : '0';
+  if (elTitle) elTitle.textContent = isNew ? 'Alta Manual de Colegiado/a' : `Editar Colegiado/a ${id}`;
+
+  if (isNew) {
+    let maxM = 0;
+    APP.familias.forEach(x => { if (x.id.startsWith('M')) maxM = Math.max(maxM, parseInt(x.id.slice(1), 10) || 0); });
+    const elId = document.getElementById('fam-id');
+    if (elId) { elId.value = 'M' + String(maxM + 1).padStart(3, '0'); elId.readOnly = false; }
+    ['fam-num', 'fam-nombre', 'fam-apellidos', 'fam-email', 'fam-movil', 'fam-menor1', 'fam-menor2', 'fam-menor3', 'fam-menor4', 'fam-obs']
+      .forEach(elId2 => { const el = document.getElementById(elId2); if (el) el.value = ''; });
+    const ea = document.getElementById('fam-extra-adultos');
+    const en = document.getElementById('fam-extra-ninos');
+    if (ea) ea.value = '0';
+    if (en) en.value = '0';
+  } else {
+    const f = APP.familias.find(x => x.id === id);
+    if (!f) return;
+    const setVal = (elId2, v) => { const el = document.getElementById(elId2); if (el) el.value = v; };
+    const elId = document.getElementById('fam-id');
+    if (elId) { elId.value = f.id; elId.readOnly = true; }
+    setVal('fam-num', f.num || '');
+    setVal('fam-nombre', f.nombre || '');
+    setVal('fam-apellidos', f.apellidos || '');
+    setVal('fam-email', f.email || '');
+    setVal('fam-movil', f.movil || '');
+    const k = f.kids || [];
+    setVal('fam-menor1', k[0] || '');
+    setVal('fam-menor2', k[1] || '');
+    setVal('fam-menor3', k[2] || '');
+    setVal('fam-menor4', k[3] || '');
+    setVal('fam-extra-adultos', Number(f.extraAdultos || 0));
+    setVal('fam-extra-ninos', Number(f.extraNinos || 0));
+    setVal('fam-obs', f.obs || '');
+  }
+
+  document.getElementById('modal-familia')?.classList.remove('hidden');
+  refreshIcons();
+}
+
+async function guardarFamiliaForm(e) {
+  e.preventDefault();
+  const nueva = document.getElementById('fam-is-new')?.value === '1';
+  const getVal = elId => (document.getElementById(elId)?.value || '').trim();
+  const kids = ['fam-menor1', 'fam-menor2', 'fam-menor3', 'fam-menor4'].map(getVal).filter(Boolean);
+
+  const payload = {
+    id: getVal('fam-id').toUpperCase(),
+    num: getVal('fam-num').toUpperCase(),
+    nombre: getVal('fam-nombre'),
+    apellidos: getVal('fam-apellidos'),
+    email: getVal('fam-email'),
+    movil: getVal('fam-movil'),
+    kids,
+    extraAdultos: Math.max(0, Number(getVal('fam-extra-adultos') || 0)),
+    extraNinos: Math.max(0, Number(getVal('fam-extra-ninos') || 0)),
+    obs: getVal('fam-obs')
+  };
+
+  try {
+    const res = await apiCall('familiaGuardar', payload, nueva);
+    cerrarModal('modal-familia');
+    await sincronizarTodo(false);
+    showToast(`Colegiado/a ${res.id} guardado (${kids.length + payload.extraNinos} niños)`, 'success');
+  } catch (err) {
+    showToast(err.message, 'error');
+  }
+}
+
+async function eliminarFamilia(id) {
+  if (!confirm(`¿Seguro que quieres borrar el registro ${id}?`)) return;
+  try {
+    await apiCall('familiaBorrar', id);
+    await sincronizarTodo(false);
+    showToast(`Registro ${id} eliminado`, 'info');
+  } catch (err) {
+    showToast(err.message, 'error');
+  }
+}
+
+/* ---------- Vaciar Censo Completo (Solo Admin + Contraseña) ---------- */
+function abrirModalVaciarCenso() {
+  if (!esAdmin()) return showToast('Solo el administrador puede vaciar el censo', 'error');
+  const lbl = document.getElementById('vaciar-count-label');
+  const pass = document.getElementById('vaciar-censo-pass');
+  if (lbl) lbl.textContent = APP.familias.length;
+  if (pass) pass.value = '';
+  document.getElementById('modal-vaciar-censo')?.classList.remove('hidden');
+  refreshIcons();
+}
+
+async function ejecutarVaciarCenso(e) {
+  e.preventDefault();
+  if (!esAdmin()) return;
+
+  const clave = document.getElementById('vaciar-censo-pass')?.value || '';
+  if (!clave) return;
+
+  const btn = document.getElementById('btn-confirm-vaciar');
+  if (btn) { btn.disabled = true; btn.textContent = 'Vaciando censo...'; }
+
+  try {
+    await apiCall('vaciarCenso', clave);
+    APP.firmasCache = {};
+    APP.fotosPorFamiliaCache = {};
+    cerrarModal('modal-vaciar-censo');
+    await sincronizarTodo(false);
+    showToast('Censo vaciado correctamente (0 colegiados)', 'success');
+  } catch (err) {
+    showToast(err.message, 'error');
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = 'Eliminar Todo (Dejar a 0)'; }
+  }
+}
