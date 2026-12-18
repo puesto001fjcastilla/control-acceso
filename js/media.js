@@ -402,37 +402,37 @@ async function generarTarjetaInvitacionBase64(fam) {
   }
 
   // 7. Aviso destacado abajo del todo (QR necesario para entrada y foto)
-  const avisoW = W - 100;
-  const avisoH = 54;
-  const avisoX = 50;
-  const avisoY = H - 72;
+  const avisoW = W - 64;
+  const avisoH = 88;
+  const avisoX = 32;
+  const avisoY = H - 106;
 
-  ctx.fillStyle = 'rgba(255, 241, 242, 0.96)';
-  ctx.shadowColor = 'rgba(15, 41, 88, 0.16)';
-  ctx.shadowBlur = 12;
-  ctx.shadowOffsetY = 3;
+  // Fondo blanco casi sólido para máximo contraste sobre la mesa
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.97)';
+  ctx.shadowColor = 'rgba(15, 41, 88, 0.25)';
+  ctx.shadowBlur = 16;
+  ctx.shadowOffsetY = 4;
   ctx.beginPath();
-  ctx.roundRect(avisoX, avisoY, avisoW, avisoH, 16);
+  ctx.roundRect(avisoX, avisoY, avisoW, avisoH, 20);
   ctx.fill();
   ctx.shadowColor = 'transparent';
 
+  // Borde rojo bien visible
   ctx.strokeStyle = '#C81E2B';
-  ctx.lineWidth = 2.5;
+  ctx.lineWidth = 4;
   ctx.beginPath();
-  ctx.roundRect(avisoX, avisoY, avisoW, avisoH, 16);
+  ctx.roundRect(avisoX, avisoY, avisoW, avisoH, 20);
   ctx.stroke();
 
+  // Texto principal grande y claro
   ctx.textAlign = 'center';
-  ctx.fillStyle = '#A31521';
-  ctx.font = '800 14px "Plus Jakarta Sans", sans-serif';
-  ctx.fillText('⚠️ CONSERVA ESTE QR · IMPRESCINDIBLE', W / 2, avisoY + 22);
-  ctx.fillStyle = '#0F2958';
-  ctx.font = '700 14px "Plus Jakarta Sans", sans-serif';
-  ctx.fillText(`Necesario para la ENTRADA y para la FOTO · ${fam.id}`, W / 2, avisoY + 42);
+  ctx.fillStyle = '#C81E2B';
+  ctx.font = '800 18px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText('⚠️ CONSERVA ESTE QR · IMPRESCINDIBLE', W / 2, avisoY + 34);
 
-  const dataUrl = card.toDataURL('image/png');
-  return { dataUrl, base64: dataUrl.split(',')[1] };
-}
+  ctx.fillStyle = '#0F2958';
+  ctx.font = '700 17px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText(`Necesario para la ENTRADA y para la FOTO  ·  ID: ${fam.id}`, W / 2, avisoY + 64);
 /* ---------- FIN BLOQUE: Generación de Tarjeta QR 9:16 (720x1280) ---------- */
 
 /* =====================================================================
