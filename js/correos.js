@@ -1,6 +1,9 @@
 /* =====================================================================
+ * INICIO MÓDULO: js/correos.js
  * INVITACIONES, TARJETAS QR Y CORREOS @CODEGRA.ES
  * ===================================================================== */
+
+/* ---------- INICIO BLOQUE: Vista Previa de Tarjeta QR ---------- */
 async function verTarjetaQR(id) {
   const fam = APP.familias.find(f => f.id === id);
   if (!fam) return;
@@ -15,7 +18,9 @@ async function verTarjetaQR(id) {
     showToast(e.message, 'error');
   }
 }
+/* ---------- FIN BLOQUE: Vista Previa de Tarjeta QR ---------- */
 
+/* ---------- INICIO BLOQUE: Configuración de Remitente y Cuota ---------- */
 async function cargarEstadoCorreo() {
   try {
     const c = await apiCall('estadoCorreo');
@@ -47,7 +52,9 @@ async function guardarConfigCorreo() {
     showToast(e.message, 'error');
   }
 }
+/* ---------- FIN BLOQUE: Configuración de Remitente y Cuota ---------- */
 
+/* ---------- INICIO BLOQUE: Listado y Filtrado de Familias ---------- */
 function renderListaCorreos() {
   const q = (document.getElementById('search-correos')?.value || '').toLowerCase().trim();
   const cont = document.getElementById('lista-correos');
@@ -88,7 +95,9 @@ function renderListaCorreos() {
   }).join('');
   refreshIcons();
 }
+/* ---------- FIN BLOQUE: Listado y Filtrado de Familias ---------- */
 
+/* ---------- INICIO BLOQUE: Envío Individual y de Prueba ---------- */
 async function enviarInvitacionFamilia(id) {
   const fam = APP.familias.find(f => f.id === id);
   if (!fam || !fam.email) return;
@@ -121,3 +130,8 @@ async function enviarCorreoPrueba() {
     showToast(e.message, 'error');
   }
 }
+/* ---------- FIN BLOQUE: Envío Individual y de Prueba ---------- */
+
+/* =====================================================================
+ * FIN MÓDULO: js/correos.js
+ * ===================================================================== */
