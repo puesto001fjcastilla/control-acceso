@@ -1974,6 +1974,15 @@ const RUTAS_MARCOS = {
      postal: './assets/photoframes/postal y recuerdo.png'
    };
 
+if (marco === 'ninguno' || !RUTAS_MARCOS[marco]) {
+     img.classList.add('hidden');
+     empty.classList.remove('hidden');
+   } else {
+     img.src = encodeURI(RUTAS_MARCOS[marco]);
+     img.classList.remove('hidden');
+     empty.classList.add('hidden');
+   }
+
 function actualizarPrevisualizacionMarcoAdmin(marco = obtenerMarcoDefecto()) {
   const badge = document.getElementById('admin-marco-badge');
   if (badge) badge.textContent = NOMBRES_MARCOS[marco] || marco;
