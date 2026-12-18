@@ -16,91 +16,6 @@
   </div>
   <!-- FIN BLOQUE: Interruptor Reno Rudolf (Mascota navideña) -->
 
-  <!-- INICIO BLOQUE: Marco por defecto del Fotomatón (Solo Admin / Superadmin) -->
-  <div class="bg-white/95 rounded-3xl border-2 border-white shadow-card p-4 sm:p-5 space-y-4">
-    <!-- INICIO SUBBLOQUE: Cabecera y badge del marco activo -->
-    <div class="flex items-center justify-between gap-2">
-      <div>
-        <h4 class="font-festive text-sm font-bold text-codegra-800">Marco por defecto del Fotomatón</h4>
-        <p class="text-[11px] text-slate-500">Elige qué marco aparecerá seleccionado al abrir el Fotomatón en los móviles</p>
-      </div>
-      <span id="admin-marco-badge" class="px-2.5 py-1 rounded-full bg-navidad-50 text-navidad-700 text-[11px] font-bold">Belén</span>
-    </div>
-    <!-- FIN SUBBLOQUE: Cabecera y badge del marco activo -->
-
-    <!-- INICIO SUBBLOQUE: Contenedor principal (botones + vista previa/cámara) -->
-    <div class="flex flex-col gap-4 items-center">
-
-      <!-- INICIO SUBBLOQUE: Botones selectores de marco -->
-      <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 w-full max-w-xl">
-        <button type="button" id="admin-marco-btn-belen" onclick="seleccionarMarcoPorDefectoAdmin('belen')"
-          class="p-2.5 rounded-2xl border-2 border-navidad-600 bg-navidad-50 text-xs font-bold text-codegra-900 cursor-pointer transition-all">
-          ⭐ Belén
-        </button>
-        <button type="button" id="admin-marco-btn-bastones" onclick="seleccionarMarcoPorDefectoAdmin('bastones')"
-          class="p-2.5 rounded-2xl border-2 border-hielo-200 bg-white hover:bg-hielo-50 text-xs font-bold text-codegra-900 cursor-pointer transition-all">
-          🍬 Bastones
-        </button>
-        <button type="button" id="admin-marco-btn-acebo" onclick="seleccionarMarcoPorDefectoAdmin('acebo')"
-          class="p-2.5 rounded-2xl border-2 border-hielo-200 bg-white hover:bg-hielo-50 text-xs font-bold text-codegra-900 cursor-pointer transition-all">
-          🎄 Acebo
-        </button>
-        <button type="button" id="admin-marco-btn-postal" onclick="seleccionarMarcoPorDefectoAdmin('postal')"
-          class="p-2.5 rounded-2xl border-2 border-hielo-200 bg-white hover:bg-hielo-50 text-xs font-bold text-codegra-900 cursor-pointer transition-all">
-          ✉️ Postal
-        </button>
-        <button type="button" id="admin-marco-btn-ninguno" onclick="seleccionarMarcoPorDefectoAdmin('ninguno')"
-          class="col-span-2 sm:col-span-1 p-2.5 rounded-2xl border-2 border-hielo-200 bg-white hover:bg-hielo-50 text-xs font-bold text-codegra-900 cursor-pointer transition-all">
-          Sin marco
-        </button>
-      </div>
-      <!-- FIN SUBBLOQUE: Botones selectores de marco -->
-
-      <!-- INICIO SUBBLOQUE: Previsualización grande + Cámara en vivo con marco superpuesto -->
-      <div class="flex flex-col items-center gap-2.5 w-full">
-        <!-- INICIO CONTENEDOR: Visor 4:3 (vídeo, captura y marco) -->
-        <div class="w-full max-w-xl aspect-[4/3] rounded-2xl border-2 border-hielo-200 bg-slate-900 overflow-hidden shadow-md relative flex items-center justify-center">
-          <!-- Vídeo en vivo de la cámara -->
-          <video id="admin-marco-video" autoplay playsinline muted class="hidden w-full h-full object-cover"></video>
-          <!-- Foto de prueba capturada -->
-          <img id="admin-marco-captured" src="" alt="Foto de prueba" class="hidden w-full h-full object-cover absolute inset-0" />
-          <!-- Marco superpuesto (siempre por encima) -->
-          <img id="admin-marco-preview-img" src="" alt="Previsualización del marco" class="w-full h-full object-contain pointer-events-none relative z-10" />
-          <!-- Aviso cuando no hay marco seleccionado -->
-          <span id="admin-marco-preview-empty" class="hidden text-xs font-bold text-slate-300 text-center px-3 z-10">Sin marco decorativo</span>
-        </div>
-        <!-- FIN CONTENEDOR: Visor 4:3 (vídeo, captura y marco) -->
-
-        <!-- INICIO CONTENEDOR: Controles de la cámara de prueba -->
-        <div class="flex flex-wrap items-center justify-center gap-2">
-          <button type="button" id="btn-admin-cam-toggle" onclick="toggleCamaraPruebaAdmin()"
-            class="px-3.5 py-2 rounded-xl bg-codegra-800 hover:bg-codegra-900 text-white text-xs font-bold cursor-pointer transition-all">
-            📷 Probar con cámara
-          </button>
-          <button type="button" id="btn-admin-cam-shot" onclick="hacerFotoPruebaAdmin()"
-            class="hidden px-3.5 py-2 rounded-xl bg-navidad-600 hover:bg-navidad-700 text-white text-xs font-bold cursor-pointer transition-all">
-            📸 Hacer foto de prueba
-          </button>
-          <button type="button" id="btn-admin-cam-flip" onclick="cambiarCamaraPruebaAdmin()"
-            class="hidden px-3.5 py-2 rounded-xl bg-hielo-100 hover:bg-hielo-200 text-codegra-800 text-xs font-bold cursor-pointer transition-all">
-            🔄 Girar cámara
-          </button>
-          <a id="btn-admin-cam-dl" download="prueba_marco.jpg"
-            class="hidden px-3.5 py-2 rounded-xl bg-elfo-600 hover:bg-elfo-700 text-white text-xs font-bold transition-all">
-            ⬇️ Descargar
-          </a>
-        </div>
-        <!-- FIN CONTENEDOR: Controles de la cámara de prueba -->
-
-        <span class="text-[10px] font-semibold text-slate-400">Vista previa en tiempo real (las fotos de prueba no se suben a Drive)</span>
-      </div>
-      <!-- FIN SUBBLOQUE: Previsualización grande + Cámara en vivo con marco superpuesto -->
-
-    </div>
-    <!-- FIN SUBBLOQUE: Contenedor principal (botones + vista previa/cámara) -->
-  </div>
-  <!-- FIN BLOQUE: Marco por defecto del Fotomatón (Solo Admin / Superadmin) -->
-
   <!-- INICIO BLOQUE: Controles del sistema (#admin-system-controls, Solo Admin) -->
   <div id="admin-system-controls" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-5">
 
@@ -238,6 +153,92 @@
       <!-- FIN SUBBLOQUE: Tabla de auditoría -->
     </div>
     <!-- FIN PANEL: Registro de Actividad (#panel-log) -->
+
+    <!-- INICIO BLOQUE: Marco por defecto del Fotomatón (Solo Admin / Superadmin) -->
+  <div class="bg-white/95 rounded-3xl border-2 border-white shadow-card p-4 sm:p-5 space-y-4">
+    <!-- INICIO SUBBLOQUE: Cabecera y badge del marco activo -->
+    <div class="flex items-center justify-between gap-2">
+      <div>
+        <h4 class="font-festive text-sm font-bold text-codegra-800">Marco por defecto del Fotomatón</h4>
+        <p class="text-[11px] text-slate-500">Elige qué marco aparecerá seleccionado al abrir el Fotomatón en los móviles</p>
+      </div>
+      <span id="admin-marco-badge" class="px-2.5 py-1 rounded-full bg-navidad-50 text-navidad-700 text-[11px] font-bold">Belén</span>
+    </div>
+    <!-- FIN SUBBLOQUE: Cabecera y badge del marco activo -->
+
+    <!-- INICIO SUBBLOQUE: Contenedor principal (botones + vista previa/cámara) -->
+    <div class="flex flex-col gap-4 items-center">
+
+      <!-- INICIO SUBBLOQUE: Botones selectores de marco -->
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 w-full max-w-xl">
+        <button type="button" id="admin-marco-btn-belen" onclick="seleccionarMarcoPorDefectoAdmin('belen')"
+          class="p-2.5 rounded-2xl border-2 border-navidad-600 bg-navidad-50 text-xs font-bold text-codegra-900 cursor-pointer transition-all">
+          ⭐ Belén
+        </button>
+        <button type="button" id="admin-marco-btn-bastones" onclick="seleccionarMarcoPorDefectoAdmin('bastones')"
+          class="p-2.5 rounded-2xl border-2 border-hielo-200 bg-white hover:bg-hielo-50 text-xs font-bold text-codegra-900 cursor-pointer transition-all">
+          🍬 Bastones
+        </button>
+        <button type="button" id="admin-marco-btn-acebo" onclick="seleccionarMarcoPorDefectoAdmin('acebo')"
+          class="p-2.5 rounded-2xl border-2 border-hielo-200 bg-white hover:bg-hielo-50 text-xs font-bold text-codegra-900 cursor-pointer transition-all">
+          🎄 Acebo
+        </button>
+        <button type="button" id="admin-marco-btn-postal" onclick="seleccionarMarcoPorDefectoAdmin('postal')"
+          class="p-2.5 rounded-2xl border-2 border-hielo-200 bg-white hover:bg-hielo-50 text-xs font-bold text-codegra-900 cursor-pointer transition-all">
+          ✉️ Postal
+        </button>
+        <button type="button" id="admin-marco-btn-ninguno" onclick="seleccionarMarcoPorDefectoAdmin('ninguno')"
+          class="col-span-2 sm:col-span-1 p-2.5 rounded-2xl border-2 border-hielo-200 bg-white hover:bg-hielo-50 text-xs font-bold text-codegra-900 cursor-pointer transition-all">
+          Sin marco
+        </button>
+      </div>
+      <!-- FIN SUBBLOQUE: Botones selectores de marco -->
+
+      <!-- INICIO SUBBLOQUE: Previsualización grande + Cámara en vivo con marco superpuesto -->
+      <div class="flex flex-col items-center gap-2.5 w-full">
+        <!-- INICIO CONTENEDOR: Visor 4:3 (vídeo, captura y marco) -->
+        <div class="w-full max-w-xl aspect-[4/3] rounded-2xl border-2 border-hielo-200 bg-slate-900 overflow-hidden shadow-md relative flex items-center justify-center">
+          <!-- Vídeo en vivo de la cámara -->
+          <video id="admin-marco-video" autoplay playsinline muted class="hidden w-full h-full object-cover"></video>
+          <!-- Foto de prueba capturada -->
+          <img id="admin-marco-captured" src="" alt="Foto de prueba" class="hidden w-full h-full object-cover absolute inset-0" />
+          <!-- Marco superpuesto (siempre por encima) -->
+          <img id="admin-marco-preview-img" src="" alt="Previsualización del marco" class="w-full h-full object-contain pointer-events-none relative z-10" />
+          <!-- Aviso cuando no hay marco seleccionado -->
+          <span id="admin-marco-preview-empty" class="hidden text-xs font-bold text-slate-300 text-center px-3 z-10">Sin marco decorativo</span>
+        </div>
+        <!-- FIN CONTENEDOR: Visor 4:3 (vídeo, captura y marco) -->
+
+        <!-- INICIO CONTENEDOR: Controles de la cámara de prueba -->
+        <div class="flex flex-wrap items-center justify-center gap-2">
+          <button type="button" id="btn-admin-cam-toggle" onclick="toggleCamaraPruebaAdmin()"
+            class="px-3.5 py-2 rounded-xl bg-codegra-800 hover:bg-codegra-900 text-white text-xs font-bold cursor-pointer transition-all">
+            📷 Probar con cámara
+          </button>
+          <button type="button" id="btn-admin-cam-shot" onclick="hacerFotoPruebaAdmin()"
+            class="hidden px-3.5 py-2 rounded-xl bg-navidad-600 hover:bg-navidad-700 text-white text-xs font-bold cursor-pointer transition-all">
+            📸 Hacer foto de prueba
+          </button>
+          <button type="button" id="btn-admin-cam-flip" onclick="cambiarCamaraPruebaAdmin()"
+            class="hidden px-3.5 py-2 rounded-xl bg-hielo-100 hover:bg-hielo-200 text-codegra-800 text-xs font-bold cursor-pointer transition-all">
+            🔄 Girar cámara
+          </button>
+          <a id="btn-admin-cam-dl" download="prueba_marco.jpg"
+            class="hidden px-3.5 py-2 rounded-xl bg-elfo-600 hover:bg-elfo-700 text-white text-xs font-bold transition-all">
+            ⬇️ Descargar
+          </a>
+        </div>
+        <!-- FIN CONTENEDOR: Controles de la cámara de prueba -->
+
+        <span class="text-[10px] font-semibold text-slate-400">Vista previa en tiempo real (las fotos de prueba no se suben a Drive)</span>
+      </div>
+      <!-- FIN SUBBLOQUE: Previsualización grande + Cámara en vivo con marco superpuesto -->
+
+    </div>
+    <!-- FIN SUBBLOQUE: Contenedor principal (botones + vista previa/cámara) -->
+  </div>
+  <!-- FIN BLOQUE: Marco por defecto del Fotomatón (Solo Admin / Superadmin) -->
+
 
   </div>
   <!-- FIN BLOQUE: Grid Equipo/Permisos y Registro de Actividad -->
