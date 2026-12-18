@@ -401,7 +401,7 @@ async function generarTarjetaInvitacionBase64(fam) {
     ctx.fillText(kids.slice(mitad).join('  ·  '), W / 2, yKids + 18);
   }
 
-  // 7. Aviso destacado abajo del todo (QR necesario para entrada y foto)
+  /* ---------- INICIO BLOQUE: 7. Aviso destacado inferior (QR Entrada + Foto) ---------- */
   const avisoW = W - 64;
   const avisoH = 88;
   const avisoX = 32;
@@ -433,6 +433,11 @@ async function generarTarjetaInvitacionBase64(fam) {
   ctx.fillStyle = '#0F2958';
   ctx.font = '700 17px "Plus Jakarta Sans", sans-serif';
   ctx.fillText(`Necesario para la ENTRADA y para la FOTO  ·  ID: ${fam.id}`, W / 2, avisoY + 64);
+  /* ---------- FIN BLOQUE: 7. Aviso destacado inferior (QR Entrada + Foto) ---------- */
+
+  const dataUrl = card.toDataURL('image/png');
+  return { dataUrl, base64: dataUrl.split(',')[1] };
+}
 /* ---------- FIN BLOQUE: Generación de Tarjeta QR 9:16 (720x1280) ---------- */
 
 /* =====================================================================
