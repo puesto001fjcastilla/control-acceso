@@ -10,6 +10,51 @@
               <div class="w-12 h-7 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[3px] after:left-[3px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-elfo-600"></div>
             </label>
           </div>
+                <!-- Marco por defecto del Fotomatón (Solo Admin / Superadmin) -->
+          <div class="bg-white/95 rounded-3xl border-2 border-white shadow-card p-4 sm:p-5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h4 class="font-festive text-sm font-bold text-codegra-800">Marco por defecto del Fotomatón</h4>
+                <p class="text-[11px] text-slate-500">Elige qué marco aparecerá seleccionado al abrir el Fotomatón en los móviles</p>
+              </div>
+              <span id="admin-marco-badge" class="px-2.5 py-1 rounded-full bg-navidad-50 text-navidad-700 text-[11px] font-bold">Belén</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
+              <!-- Botones selectores -->
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" id="admin-marco-btn-belen" onclick="seleccionarMarcoPorDefectoAdmin('belen')"
+                  class="p-2.5 rounded-2xl border-2 border-navidad-600 bg-navidad-50 text-xs font-bold text-codegra-900 cursor-pointer transition-all">
+                  ⭐ Belén
+                </button>
+                <button type="button" id="admin-marco-btn-bastones" onclick="seleccionarMarcoPorDefectoAdmin('bastones')"
+                  class="p-2.5 rounded-2xl border-2 border-hielo-200 bg-white hover:bg-hielo-50 text-xs font-bold text-codegra-900 cursor-pointer transition-all">
+                  🍬 Bastones
+                </button>
+                <button type="button" id="admin-marco-btn-acebo" onclick="seleccionarMarcoPorDefectoAdmin('acebo')"
+                  class="p-2.5 rounded-2xl border-2 border-hielo-200 bg-white hover:bg-hielo-50 text-xs font-bold text-codegra-900 cursor-pointer transition-all">
+                  🎄 Acebo
+                </button>
+                <button type="button" id="admin-marco-btn-postal" onclick="seleccionarMarcoPorDefectoAdmin('postal')"
+                  class="p-2.5 rounded-2xl border-2 border-hielo-200 bg-white hover:bg-hielo-50 text-xs font-bold text-codegra-900 cursor-pointer transition-all">
+                  ✉️ Postal
+                </button>
+                <button type="button" id="admin-marco-btn-ninguno" onclick="seleccionarMarcoPorDefectoAdmin('ninguno')"
+                  class="col-span-2 p-2.5 rounded-2xl border-2 border-hielo-200 bg-white hover:bg-hielo-50 text-xs font-bold text-codegra-900 cursor-pointer transition-all">
+                  Sin marco (solo foto)
+                </button>
+              </div>
+
+              <!-- Previsualización del marco elegido -->
+              <div class="flex flex-col items-center gap-1.5">
+                <div class="w-40 aspect-[3/4] rounded-2xl border-2 border-hielo-200 bg-hielo-50 overflow-hidden shadow-inner flex items-center justify-center relative">
+                  <img id="admin-marco-preview-img" src="" alt="Previsualización del marco" class="w-full h-full object-contain" />
+                  <span id="admin-marco-preview-empty" class="hidden text-[11px] font-bold text-slate-400 text-center px-3">Sin marco decorativo</span>
+                </div>
+                <span class="text-[10px] font-semibold text-slate-400">Vista previa del marco</span>
+              </div>
+            </div>
+          </div>
           <div id="admin-system-controls" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-5">
             <div class="bg-white/95 rounded-3xl border-2 border-white shadow-card p-5 flex flex-col justify-between gap-4">
               <div class="flex items-start justify-between gap-3">
