@@ -407,10 +407,20 @@ function cambiarTab(id) {
   }
 
   if (id === 'fotos') seleccionarMarcoFoto(obtenerMarcoDefecto());
+  if (id === 'fotos') seleccionarMarcoFoto(obtenerMarcoDefecto());
+  if (id === 'correos') cargarEstadoCorreo();
   if (id === 'admin') {
     actualizarUIEntorno();
     actualizarPrevisualizacionMarcoAdmin(obtenerMarcoDefecto());
-    ...
+    if (tienePermiso('log')) cargarLog();
+    if (esAdmin()) {
+      document.getElementById('panel-usuarios-admin')?.classList.remove('hidden');
+      document.getElementById('btn-borrar-log')?.classList.remove('hidden');
+      cargarUsuariosAdmin();
+    }
+  }
+  refreshIcons();
+}
 
   document.querySelectorAll('[id^="nav-desk-"]').forEach(b => {
     const active = b.id === `nav-desk-${id}`;
