@@ -406,22 +406,6 @@ function cambiarTab(id) {
     if (s) s.textContent = titulos[id][1];
   }
 
-  if (id === 'fotos') seleccionarMarcoFoto(obtenerMarcoDefecto());
-  if (id === 'fotos') seleccionarMarcoFoto(obtenerMarcoDefecto());
-  if (id === 'correos') cargarEstadoCorreo();
-  if (id === 'admin') {
-    actualizarUIEntorno();
-    actualizarPrevisualizacionMarcoAdmin(obtenerMarcoDefecto());
-    if (tienePermiso('log')) cargarLog();
-    if (esAdmin()) {
-      document.getElementById('panel-usuarios-admin')?.classList.remove('hidden');
-      document.getElementById('btn-borrar-log')?.classList.remove('hidden');
-      cargarUsuariosAdmin();
-    }
-  }
-  refreshIcons();
-}
-
   document.querySelectorAll('[id^="nav-desk-"]').forEach(b => {
     const active = b.id === `nav-desk-${id}`;
     b.className = active
@@ -436,9 +420,11 @@ function cambiarTab(id) {
       : 'flex-1 flex flex-col items-center justify-center py-1.5 gap-1 rounded-2xl text-[11px] font-bold text-slate-400 cursor-pointer';
   });
 
+  if (id === 'fotos') seleccionarMarcoFoto(obtenerMarcoDefecto());
   if (id === 'correos') cargarEstadoCorreo();
   if (id === 'admin') {
     actualizarUIEntorno();
+    actualizarPrevisualizacionMarcoAdmin(obtenerMarcoDefecto());
     if (tienePermiso('log')) cargarLog();
     if (esAdmin()) {
       document.getElementById('panel-usuarios-admin')?.classList.remove('hidden');
@@ -1972,47 +1958,7 @@ async function eliminarUsuarioAdmin(u) {
   }
 }
 
-/* ---------- Modales y Contraseña Propia ---------- */
-function cerrarModal(id) { document.getElementById(id)?.classList.add('hidden'); }
-function abrirMenuPerfilMovil() { document.getElementById('modal-perfil-movil')?.classList.remove('hidden'); refreshIcons(); }
-function abrirModalClave() {
-  const v = document.getElementById('clave-vieja');
-  const n = document.getElementById('clave-nueva');
-  if (v) v.value = '';
-  if (n) n.value = '';
-  document.getElementById('modal-clave')?.classList.remove('hidden');
-}
-
-async function cambiarClaveForm(e) {
-  e.preventDefault();
-  try {
-    const res = await apiCall('cambiarClave', document.getElementById('clave-vieja')?.value || '', document.getElementById('clave-nueva')?.value || '');
-    if (res.token) {
-      APP.token = res.token;
-      localStorage.setItem(STORAGE_KEYS.TOKEN, APP.token);
-    }
-    cerrarModal('modal-clave');
-    showToast('Contraseña actualizada con éxito', 'success');
-  } catch (err) {
-    showToast(err.message, 'error');
-  }
-}
-
-/* ---------- Arranque Inicial (espera a que carguen los parciales /views) ---------- */
-document.addEventListener('DOMContentLoaded', async () => {
-  await cargarVistasHTML();
-  aplicarEstadoMascota();
-  actualizarUIEntorno();
-  refreshIcons();
-
-  if (APP.demoMode && APP.demoEnabled) {
-    entrarModoDemo();
-  } else if (APP.token && APP.user) {
-    APP.demoMode = false;
-    iniciarApp();
-  }
-});
-
+/* ---------- Selector de Marco por Defecto (Admin) ---------- */
 const NOMBRES_MARCOS = {
   belen: 'Belén',
   bastones: 'Bastones',
@@ -2053,9 +1999,49 @@ function actualizarPrevisualizacionMarcoAdmin(marco = obtenerMarcoDefecto()) {
     img.classList.add('hidden');
     empty.classList.remove('hidden');
   } else {
-    // Apunta a la ruta de tus marcos en assets/ (ajusta el nombre/extensión si fuera distinto)
     img.src = `./assets/marco-${marco}.png`;
     img.classList.remove('hidden');
     empty.classList.add('hidden');
   }
 }
+
+/* ---------- Modales y Contraseña Propia ---------- */
+function cerrarModal(id) { document.getElementById(id)?.classList.add('hidden'); }
+function abrirMenuPerfilMovil() { document.getElementById('modal-perfil-movil')?.classList.remove('hidden'); refreshIcons(); }
+function abrirModalClave() {
+  const v = document.getElementById('clave-vieja');
+  const n = document.getElementById('clave-nueva');
+  if (v) v.value = '';
+  if (n) n.value = '';
+  document.getElementById('modal-clave')?.classList.remove('hidden');
+}
+
+async function cambiarClaveForm(e) {
+  e.preventDefault();
+  try {
+    const res = await apiCall('cambiarClave', document.getElementById('clave-vieja')?.value || '', document.getElementById('clave-nueva')?.value || '');
+    if (res.token) {
+      APP.token = res.token;
+      localStorage.setItem(STORAGE_KEYS.TOKEN, APP.token);
+    }
+    cerrarModal('modal-clave');
+    showToast('Contraseña actualizada con éxito', 'success');
+  } catch (err) {
+    showToast(err.message, 'error');
+  }
+}
+
+/* ---------- Arranque Inicial (espera a que carguen los parciales /views) ---------- */
+document.addEventListener('DOMContentLoaded', async () => {
+  await cargarVistasHTML();
+  aplicarEstadoMascota();
+  actualizarUIEntorno();
+  refreshIcons();
+
+  if (APP.demoMode && APP.demoEnabled) {
+    entrarModoDemo();
+  } else if (APP.token && APP.user) {
+    APP.demoMode = false;
+    iniciarApp();
+  }
+});
