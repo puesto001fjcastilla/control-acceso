@@ -1,6 +1,8 @@
 /* =====================================================================
- * FOTOMATÓN: MARCOS, PREVISUALIZACIÓN ADMIN, TURNOS Y SUBIDA A DRIVE
+ * INICIO MÓDULO: FOTOMATÓN (MARCOS, PREVISUALIZACIÓN, CÁMARA Y DRIVE)
  * ===================================================================== */
+
+/* ---------- INICIO BLOQUE: Configuración de Marcos ---------- */
 const NOMBRES_MARCOS = {
   belen: 'Belén',
   bastones: 'Bastones',
@@ -19,7 +21,9 @@ const RUTAS_MARCOS = {
 function obtenerMarcoDefecto() {
   return localStorage.getItem('navidad_marco_defecto') || 'belen';
 }
+/* ---------- FIN BLOQUE: Configuración de Marcos ---------- */
 
+/* ---------- INICIO BLOQUE: Selector y Previsualización Admin ---------- */
 function seleccionarMarcoPorDefectoAdmin(marco) {
   if (!esAdmin()) return showToast('Solo el administrador puede cambiar el marco por defecto', 'error');
   localStorage.setItem('navidad_marco_defecto', marco);
@@ -35,7 +39,7 @@ function actualizarPrevisualizacionMarcoAdmin(marco = obtenerMarcoDefecto()) {
   ['belen', 'bastones', 'acebo', 'postal', 'ninguno'].forEach(m => {
     const btn = document.getElementById(`admin-marco-btn-${m}`);
     if (!btn) return;
-    btn.className = (m === 'ninguno' ? 'col-span-2 ' : '') + (m === marco
+    btn.className = (m === 'ninguno' ? 'col-span-2 sm:col-span-1 ' : '') + (m === marco
       ? 'p-2.5 rounded-2xl border-2 border-navidad-600 bg-navidad-50 text-xs font-bold text-codegra-900 cursor-pointer transition-all shadow-xs'
       : 'p-2.5 rounded-2xl border-2 border-hielo-200 bg-white hover:bg-hielo-50 text-xs font-bold text-codegra-900 cursor-pointer transition-all');
   });
@@ -53,7 +57,109 @@ function actualizarPrevisualizacionMarcoAdmin(marco = obtenerMarcoDefecto()) {
     empty.classList.add('hidden');
   }
 }
+/* ---------- FIN BLOQUE: Selector y Previsualización Admin ---------- */
 
+/* ---------- INICIO BLOQUE: Cámara en vivo de prueba en Admin ---------- */
+let ADMIN_TEST_STREAM = null;
+let ADMIN_TEST_FACING = 'user'; // 'user' = frontal, 'environment' = trasera
+
+async function toggleCamaraPruebaAdmin() {
+  if (ADMIN_TEST_STREAM) {
+    detenerCamaraPruebaAdmin();
+    return;
+  }
+  await iniciarCamaraPruebaAdmin();
+}
+
+async function iniciarCamaraPruebaAdmin() {
+  const video = document.getElementById('admin-marco-video');
+  const captured = document.getElementById('admin-marco-captured');
+  const btnToggle = document.getElementById('btn-admin-cam-toggle');
+  const btnShot = document.getElementById('btn-admin-cam-shot');
+  const btnFlip = document.getElementById('btn-admin-cam-flip');
+  const btnDl = document.getElementById('btn-admin-cam-dl');
+  if (!video) return;
+
+  try {
+    detenerCamaraPruebaAdmin();
+    ADMIN_TEST_STREAM = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: ADMIN_TEST_FACING },
+      audio: false
+    });
+    video.srcObject = ADMIN_TEST_STREAM;
+    video.classList.remove('hidden');
+    captured?.classList.add('hidden');
+    btnDl?.classList.add('hidden');
+    btnShot?.classList.remove('hidden');
+    btnFlip?.classList.remove('hidden');
+    if (btnToggle) btnToggle.textContent = '⏹️ Cerrar cámara';
+  } catch (e) {
+    showToast('No se pudo acceder a la cámara: ' + e.message, 'error');
+  }
+}
+
+function detenerCamaraPruebaAdmin() {
+  if (ADMIN_TEST_STREAM) {
+    ADMIN_TEST_STREAM.getTracks().forEach(t => t.stop());
+    ADMIN_TEST_STREAM = null;
+  }
+  const video = document.getElementById('admin-marco-video');
+  const btnToggle = document.getElementById('btn-admin-cam-toggle');
+  const btnShot = document.getElementById('btn-admin-cam-shot');
+  const btnFlip = document.getElementById('btn-admin-cam-flip');
+  if (video) {
+    video.srcObject = null;
+    video.classList.add('hidden');
+  }
+  btnShot?.classList.add('hidden');
+  btnFlip?.classList.add('hidden');
+  if (btnToggle) btnToggle.textContent = '📷 Probar con cámara';
+}
+
+async function cambiarCamaraPruebaAdmin() {
+  ADMIN_TEST_FACING = ADMIN_TEST_FACING === 'user' ? 'environment' : 'user';
+  await iniciarCamaraPruebaAdmin();
+}
+
+function hacerFotoPruebaAdmin() {
+  const video = document.getElementById('admin-marco-video');
+  const captured = document.getElementById('admin-marco-captured');
+  const frameImg = document.getElementById('admin-marco-preview-img');
+  const btnDl = document.getElementById('btn-admin-cam-dl');
+  if (!video || !ADMIN_TEST_STREAM) return;
+
+  const marco = obtenerMarcoDefecto();
+  const canvas = document.createElement('canvas');
+  const w = video.videoWidth || 1280;
+  const h = video.videoHeight || 960;
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d');
+
+  // Dibuja el frame actual de la cámara
+  ctx.drawImage(video, 0, 0, w, h);
+
+  // Si hay marco activo y está cargado, lo dibuja encima
+  if (marco !== 'ninguno' && frameImg && frameImg.complete && frameImg.naturalWidth > 0) {
+    ctx.drawImage(frameImg, 0, 0, w, h);
+  }
+
+  const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
+  if (captured) {
+    captured.src = dataUrl;
+    captured.classList.remove('hidden');
+  }
+  if (btnDl) {
+    btnDl.href = dataUrl;
+    btnDl.download = `prueba_${marco}_${Date.now()}.jpg`;
+    btnDl.classList.remove('hidden');
+  }
+  video.classList.add('hidden');
+  showToast('Foto de prueba lista (no se ha subido a Drive)', 'success');
+}
+/* ---------- FIN BLOQUE: Cámara en vivo de prueba en Admin ---------- */
+
+/* ---------- INICIO BLOQUE: Selección de Marco en Fotomatón ---------- */
 function seleccionarMarcoFoto(marco) {
   APP.marcoSeleccionado = marco;
   ['belen', 'bastones', 'acebo', 'postal', 'ninguno'].forEach(m => {
@@ -64,7 +170,9 @@ function seleccionarMarcoFoto(marco) {
       : 'p-2.5 rounded-2xl border-2 border-hielo-200 bg-white hover:bg-hielo-50 text-left transition-all cursor-pointer';
   });
 }
+/* ---------- FIN BLOQUE: Selección de Marco en Fotomatón ---------- */
 
+/* ---------- INICIO BLOQUE: Turno de Fotos (QR / Manual) ---------- */
 function validarManualFoto(e) {
   e.preventDefault();
   const inp = document.getElementById('input-qr-fotos');
@@ -166,7 +274,9 @@ function cerrarTurnoFoto() {
   document.getElementById('badge-fotos-subidas')?.classList.add('hidden');
   document.getElementById('fm-upload-status')?.classList.add('hidden');
 }
+/* ---------- FIN BLOQUE: Turno de Fotos (QR / Manual) ---------- */
 
+/* ---------- INICIO BLOQUE: Captura, Enmarcado y Subida a Drive ---------- */
 async function procesarFotoCapturada(event) {
   const file = event.target.files?.[0];
   event.target.value = '';
@@ -220,3 +330,8 @@ async function procesarFotoCapturada(event) {
   }
   refreshIcons();
 }
+/* ---------- FIN BLOQUE: Captura, Enmarcado y Subida a Drive ---------- */
+
+/* =====================================================================
+ * FIN MÓDULO: FOTOMATÓN
+ * ===================================================================== */
