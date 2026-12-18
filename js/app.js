@@ -406,6 +406,12 @@ function cambiarTab(id) {
     if (s) s.textContent = titulos[id][1];
   }
 
+  if (id === 'fotos') seleccionarMarcoFoto(obtenerMarcoDefecto());
+  if (id === 'admin') {
+    actualizarUIEntorno();
+    actualizarPrevisualizacionMarcoAdmin(obtenerMarcoDefecto());
+    ...
+
   document.querySelectorAll('[id^="nav-desk-"]').forEach(b => {
     const active = b.id === `nav-desk-${id}`;
     b.className = active
@@ -1996,3 +2002,50 @@ document.addEventListener('DOMContentLoaded', async () => {
     iniciarApp();
   }
 });
+
+const NOMBRES_MARCOS = {
+  belen: 'Belén',
+  bastones: 'Bastones',
+  acebo: 'Acebo',
+  postal: 'Postal',
+  ninguno: 'Sin marco'
+};
+
+function obtenerMarcoDefecto() {
+  return localStorage.getItem('navidad_marco_defecto') || 'belen';
+}
+
+function seleccionarMarcoPorDefectoAdmin(marco) {
+  if (!esAdmin()) return showToast('Solo el administrador puede cambiar el marco por defecto', 'error');
+  localStorage.setItem('navidad_marco_defecto', marco);
+  seleccionarMarcoFoto(marco);
+  actualizarPrevisualizacionMarcoAdmin(marco);
+  showToast(`Marco por defecto fijado en: ${NOMBRES_MARCOS[marco] || marco}`, 'success');
+}
+
+function actualizarPrevisualizacionMarcoAdmin(marco = obtenerMarcoDefecto()) {
+  const badge = document.getElementById('admin-marco-badge');
+  if (badge) badge.textContent = NOMBRES_MARCOS[marco] || marco;
+
+  ['belen', 'bastones', 'acebo', 'postal', 'ninguno'].forEach(m => {
+    const btn = document.getElementById(`admin-marco-btn-${m}`);
+    if (!btn) return;
+    btn.className = (m === 'ninguno' ? 'col-span-2 ' : '') + (m === marco
+      ? 'p-2.5 rounded-2xl border-2 border-navidad-600 bg-navidad-50 text-xs font-bold text-codegra-900 cursor-pointer transition-all shadow-xs'
+      : 'p-2.5 rounded-2xl border-2 border-hielo-200 bg-white hover:bg-hielo-50 text-xs font-bold text-codegra-900 cursor-pointer transition-all');
+  });
+
+  const img = document.getElementById('admin-marco-preview-img');
+  const empty = document.getElementById('admin-marco-preview-empty');
+  if (!img || !empty) return;
+
+  if (marco === 'ninguno') {
+    img.classList.add('hidden');
+    empty.classList.remove('hidden');
+  } else {
+    // Apunta a la ruta de tus marcos en assets/ (ajusta el nombre/extensión si fuera distinto)
+    img.src = `./assets/marco-${marco}.png`;
+    img.classList.remove('hidden');
+    empty.classList.add('hidden');
+  }
+}
