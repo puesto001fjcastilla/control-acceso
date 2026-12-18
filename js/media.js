@@ -1,6 +1,9 @@
 /* =====================================================================
+ * INICIO MÓDULO: js/media.js
  * ESCÁNER QR, PLANTILLAS OFICIALES PNG TRANSPARENTES Y TARJETAS QR 9:16
  * ===================================================================== */
+
+/* ---------- INICIO BLOQUE: Assets y Plantillas de Foto ---------- */
 const BRAND_ASSETS = {
   codegra: null,
   cajarural: null,
@@ -35,8 +38,9 @@ async function asegurarAssetsMarca() {
 }
 
 document.addEventListener('DOMContentLoaded', asegurarAssetsMarca);
+/* ---------- FIN BLOQUE: Assets y Plantillas de Foto ---------- */
 
-/* ---------- Escáner QR con cámara ---------- */
+/* ---------- INICIO BLOQUE: Escáner QR con Cámara ---------- */
 function parsearCodigoQR(raw) {
   const clean = String(raw || '').trim();
   const parts = clean.split(':');
@@ -93,8 +97,9 @@ async function detenerCamaras() {
     if (txt) txt.textContent = modo === 'puerta' ? 'Activar Cámara' : 'Escanear QR';
   }
 }
+/* ---------- FIN BLOQUE: Escáner QR con Cámara ---------- */
 
-/* ---------- Utilidades de dibujo ---------- */
+/* ---------- INICIO BLOQUE: Utilidades de Dibujo en Canvas ---------- */
 function dibujarLogosRealesEnCanvas(ctx, xCenter, yTop, maxTotalWidth, maxHeight) {
   const imgCod = BRAND_ASSETS.codegra;
   const imgCaj = BRAND_ASSETS.cajarural;
@@ -169,10 +174,9 @@ function dibujarFotoCoverEnRect(ctx, img, dx, dy, dw, dh) {
   }
   ctx.drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh);
 }
+/* ---------- FIN BLOQUE: Utilidades de Dibujo en Canvas ---------- */
 
-/* =====================================================================
- * COMPOSICIÓN DE FOTOS CON MARCO PNG TRANSPARENTE (FOTO DEBAJO, MARCO ENCIMA)
- * ===================================================================== */
+/* ---------- INICIO BLOQUE: Composición de Fotos con Marco PNG ---------- */
 async function componerFotoConPlantilla(file, marco) {
   const fotoUser = await new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -237,10 +241,9 @@ async function componerFotoConPlantilla(file, marco) {
   const dataUrl = canvas.toDataURL('image/jpeg', 0.88);
   return { dataUrl, base64: dataUrl.split(',')[1] };
 }
+/* ---------- FIN BLOQUE: Composición de Fotos con Marco PNG ---------- */
 
-/* =====================================================================
- * TARJETA QR 9:16 (720 x 1280) — RESPETANDO AL 100% EL DIBUJO INFERIOR
- * ===================================================================== */
+/* ---------- INICIO BLOQUE: Generación de Tarjeta QR 9:16 (720x1280) ---------- */
 async function obtenerFirmaFamilia(id) {
   if (APP.firmasCache[id]) return APP.firmasCache[id];
   const ids = APP.familias.map(f => f.id);
@@ -301,7 +304,7 @@ async function generarTarjetaInvitacionBase64(fam) {
   ctx.shadowColor = 'transparent';
   dibujarLogosRealesEnCanvas(ctx, W / 2, 52, 430, 58);
 
-  // 3. Título limpio en el cielo azul (sin trazo gordo)
+  // 3. Título limpio en el cielo azul
   ctx.textAlign = 'center';
   ctx.fillStyle = '#FFFFFF';
   ctx.shadowColor = 'rgba(15, 41, 88, 0.22)';
@@ -320,7 +323,7 @@ async function generarTarjetaInvitacionBase64(fam) {
   ctx.font = '700 20px "Fredoka", sans-serif';
   ctx.fillText('Navidad 2026', W / 2, 229);
 
-  // 4. Datos de la familia en el cielo despejado (con amplio aire lateral)
+  // 4. Datos de la familia en el cielo despejado
   const nombreColegiado = nombreCompletoFam(fam);
   ctx.fillStyle = '#C81E2B';
   ctx.font = '700 17px "Plus Jakarta Sans", sans-serif';
@@ -342,7 +345,7 @@ async function generarTarjetaInvitacionBase64(fam) {
   ctx.font = '700 16px "Plus Jakarta Sans", sans-serif';
   ctx.fillText(fam.num ? `Colegiado/a nº ${fam.num}` : `Código ${fam.id}`, W / 2, yNumCol);
 
-  // 5. Tarjeta blanca para el QR (centrada en el gran claro azul)
+  // 5. Tarjeta blanca para el QR
   const qrSize = 276;
   const qrPad = 20;
   const qrBoxSize = qrSize + qrPad * 2;
@@ -368,7 +371,7 @@ async function generarTarjetaInvitacionBase64(fam) {
     ctx.drawImage(qrCanvas, qrBoxX + qrPad, qrBoxY + qrPad, qrSize, qrSize);
   }
 
-  // 6. Píldora verde "Niños y niñas: N" + nombres (todo termina antes de la carpa de Papá Noel)
+  // 6. Píldora verde "Niños y niñas: N" + nombres
   const kids = Array.isArray(fam.kids) ? fam.kids.filter(Boolean) : [];
   const totalNinos = kids.length + Number(fam.extraNinos || 0);
   const yPill = qrBoxY + qrBoxSize + 18;
@@ -382,7 +385,7 @@ async function generarTarjetaInvitacionBase64(fam) {
   ctx.textAlign = 'center';
   ctx.fillText(`Niños y niñas: ${totalNinos}`, W / 2, yPill + 24);
 
-  // Nombres de los menores justo debajo (aún dentro del espacio azul libre)
+  // Nombres de los menores justo debajo
   ctx.fillStyle = '#0F2958';
   const yKids = yPill + 60;
   if (kids.length === 0) {
@@ -398,15 +401,40 @@ async function generarTarjetaInvitacionBase64(fam) {
     ctx.fillText(kids.slice(mitad).join('  ·  '), W / 2, yKids + 18);
   }
 
-  // 7. Etiqueta discreta abajo del todo (no tapa a Papá Noel ni la mesa)
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+  // 7. Aviso destacado abajo del todo (QR necesario para entrada y foto)
+  const avisoW = W - 100;
+  const avisoH = 54;
+  const avisoX = 50;
+  const avisoY = H - 72;
+
+  ctx.fillStyle = 'rgba(255, 241, 242, 0.96)';
+  ctx.shadowColor = 'rgba(15, 41, 88, 0.16)';
+  ctx.shadowBlur = 12;
+  ctx.shadowOffsetY = 3;
   ctx.beginPath();
-  ctx.roundRect(W / 2 - 145, H - 40, 290, 26, 99);
+  ctx.roundRect(avisoX, avisoY, avisoW, avisoH, 16);
   ctx.fill();
+  ctx.shadowColor = 'transparent';
+
+  ctx.strokeStyle = '#C81E2B';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.roundRect(avisoX, avisoY, avisoW, avisoH, 16);
+  ctx.stroke();
+
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#A31521';
+  ctx.font = '800 14px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText('⚠️ CONSERVA ESTE QR · IMPRESCINDIBLE', W / 2, avisoY + 22);
   ctx.fillStyle = '#0F2958';
-  ctx.font = '700 12px "Plus Jakarta Sans", sans-serif';
-  ctx.fillText(`Válida para un solo acceso · ${fam.id}`, W / 2, H - 23);
+  ctx.font = '700 14px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText(`Necesario para la ENTRADA y para la FOTO · ${fam.id}`, W / 2, avisoY + 42);
 
   const dataUrl = card.toDataURL('image/png');
   return { dataUrl, base64: dataUrl.split(',')[1] };
 }
+/* ---------- FIN BLOQUE: Generación de Tarjeta QR 9:16 (720x1280) ---------- */
+
+/* =====================================================================
+ * FIN MÓDULO: js/media.js
+ * ===================================================================== */
