@@ -1,19 +1,29 @@
 <!DOCTYPE html>
 <html lang="es">
+<!-- ===================================================================== -->
+<!-- INICIO BLOQUE: HEAD (Metadatos, fuentes, Tailwind, estilos y librerías) -->
+<!-- ===================================================================== -->
 <head>
+  <!-- INICIO SUBBLOQUE: Metadatos y PWA -->
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#102B5C" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Fiesta Infantil Navideña 2026 · Codegra</title>
   <link rel="icon" type="image/png" href="./assets/favicon.png?v=13" />
   <link rel="shortcut icon" type="image/png" href="./assets/favicon.png?v=13" />
   <link rel="apple-touch-icon" href="./assets/favicon.png?v=13" />
+  <!-- FIN SUBBLOQUE: Metadatos y PWA -->
+
+  <!-- INICIO SUBBLOQUE: Fuentes de Google -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- FIN SUBBLOQUE: Fuentes de Google -->
 
+  <!-- INICIO SUBBLOQUE: Tailwind CSS y configuración de tema -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -46,22 +56,34 @@
       }
     }
   </script>
+  <!-- FIN SUBBLOQUE: Tailwind CSS y configuración de tema -->
 
+  <!-- INICIO SUBBLOQUE: Estilos propios y librerías externas -->
   <link rel="stylesheet" href="./css/styles.css?v=11" />
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <!-- FIN SUBBLOQUE: Estilos propios y librerías externas -->
 </head>
+<!-- ===================================================================== -->
+<!-- FIN BLOQUE: HEAD                                                       -->
+<!-- ===================================================================== -->
+
+<!-- ===================================================================== -->
+<!-- INICIO BLOQUE: BODY                                                    -->
+<!-- ===================================================================== -->
 <body class="antialiased selection:bg-navidad-600 selection:text-white min-h-screen flex flex-col snowflake-bg">
 
-  <!-- ANCLAJE 1: LOGIN -->
+  <!-- INICIO ANCLAJE 1: LOGIN -->
   <div id="slot-login"></div>
+  <!-- FIN ANCLAJE 1: LOGIN -->
 
-  <!-- APLICACIÓN PRINCIPAL -->
+  <!-- INICIO BLOQUE: APLICACIÓN PRINCIPAL (#view-app) -->
   <div id="view-app" class="hidden flex-1 flex flex-col lg:flex-row min-h-screen">
 
-    <!-- SIDEBAR DESKTOP -->
+    <!-- INICIO SUBBLOQUE: SIDEBAR DESKTOP -->
     <aside class="hidden lg:flex lg:w-72 lg:flex-col lg:fixed lg:inset-y-0 bg-codegra-900 text-white z-30 shadow-xl">
+      <!-- INICIO CONTENEDOR: Logos e identidad del evento -->
       <div class="p-5 border-b border-white/10 flex flex-col gap-3">
         <div class="bg-white rounded-2xl px-3 py-2.5 flex items-center justify-around shadow-sm">
           <img src="./assets/logo-codegra.png" alt="Codegra" class="h-9 w-auto object-contain" />
@@ -76,10 +98,13 @@
           <span class="text-[10px] font-bold bg-navidad-600 text-white px-2 py-0.5 rounded-full">2026</span>
         </div>
       </div>
+      <!-- FIN CONTENEDOR: Logos e identidad del evento -->
 
+      <!-- INICIO CONTENEDOR: Navegación escritorio -->
       <nav id="desktop-nav" class="flex-1 px-3.5 py-5 space-y-1.5 overflow-y-auto"></nav>
-      
-      <!-- Acceso directo Usuarios Activos (Solo Superadmin) -->
+      <!-- FIN CONTENEDOR: Navegación escritorio -->
+
+      <!-- INICIO CONTENEDOR: Acceso directo Usuarios Activos (Solo Superadmin) -->
       <div id="desk-usuarios-activos-box" class="hidden px-3.5 pb-3 pt-2 border-t border-white/10">
         <div class="flex items-center justify-between px-1 mb-2">
           <span class="text-[10px] font-extrabold uppercase tracking-wider text-codegra-200 flex items-center gap-1.5">
@@ -90,7 +115,9 @@
         </div>
         <div id="desk-usuarios-activos-list" class="space-y-1 max-h-36 overflow-y-auto pr-0.5"></div>
       </div>
-      
+      <!-- FIN CONTENEDOR: Acceso directo Usuarios Activos (Solo Superadmin) -->
+
+      <!-- INICIO CONTENEDOR: Perfil de usuario y botones Clave/Salir -->
       <div class="p-4 border-t border-white/10 bg-black/20">
         <div class="flex items-center gap-3 mb-3">
           <div id="desk-user-avatar" class="w-10 h-10 rounded-xl bg-navidad-600 border-2 border-white/80 text-white font-festive font-bold flex items-center justify-center text-base shrink-0">A</div>
@@ -108,10 +135,14 @@
           </button>
         </div>
       </div>
+      <!-- FIN CONTENEDOR: Perfil de usuario y botones Clave/Salir -->
     </aside>
+    <!-- FIN SUBBLOQUE: SIDEBAR DESKTOP -->
 
-    <!-- CONTENIDO PRINCIPAL -->
+    <!-- INICIO SUBBLOQUE: CONTENIDO PRINCIPAL -->
     <div class="flex-1 lg:pl-72 flex flex-col min-w-0 pb-24 lg:pb-8">
+
+      <!-- INICIO CONTENEDOR: Banner superior Modo Demo -->
       <div id="demo-top-banner" class="hidden bg-estrella-500 text-codegra-900 px-4 py-2 text-xs font-bold flex items-center justify-between gap-2 z-30 shadow-sm">
         <div class="flex items-center gap-2 min-w-0">
           <i data-lucide="flask-conical" class="w-4 h-4 shrink-0"></i>
@@ -122,7 +153,9 @@
           <button onclick="toggleDemoModeDesdeAdmin(false)" class="px-2.5 py-1 rounded-lg bg-codegra-900 text-white hover:bg-black transition-colors cursor-pointer">Pasar a Real</button>
         </div>
       </div>
+      <!-- FIN CONTENEDOR: Banner superior Modo Demo -->
 
+      <!-- INICIO CONTENEDOR: Header fijo superior (Título, estado, KPIs, sync) -->
       <header class="sticky top-0 z-20 glass-header border-b border-hielo-200 px-4 sm:px-6 lg:px-8 py-3">
         <div class="max-w-7xl mx-auto flex items-center justify-between gap-3">
           <div class="flex items-center gap-2.5 min-w-0">
@@ -171,7 +204,9 @@
           </div>
         </div>
       </header>
+      <!-- FIN CONTENEDOR: Header fijo superior -->
 
+      <!-- INICIO CONTENEDOR: Anclajes de vistas dinámicas (/views/*.html) -->
       <main class="flex-1 px-4 sm:px-6 lg:px-8 py-5 max-w-7xl w-full mx-auto">
         <div id="slot-puerta"></div>
         <div id="slot-fotos"></div>
@@ -179,20 +214,29 @@
         <div id="slot-correos"></div>
         <div id="slot-admin"></div>
       </main>
+      <!-- FIN CONTENEDOR: Anclajes de vistas dinámicas -->
+
     </div>
+    <!-- FIN SUBBLOQUE: CONTENIDO PRINCIPAL -->
 
+    <!-- INICIO SUBBLOQUE: Barra de navegación inferior móvil -->
     <nav id="mobile-tabbar" class="lg:hidden fixed bottom-0 inset-x-0 z-30 glass-tabbar border-t border-hielo-200 px-2 pt-1.5 flex items-center justify-around shadow-float"></nav>
+    <!-- FIN SUBBLOQUE: Barra de navegación inferior móvil -->
+
   </div>
+  <!-- FIN BLOQUE: APLICACIÓN PRINCIPAL (#view-app) -->
 
-  <!-- ANCLAJE 7: MODALES -->
+  <!-- INICIO ANCLAJE 7: MODALES -->
   <div id="slot-modales"></div>
+  <!-- FIN ANCLAJE 7: MODALES -->
 
+  <!-- INICIO BLOQUE: Utilidades ocultas y notificaciones Toast -->
   <div id="hidden-qr-canvas" class="hidden"></div>
   <div id="toast-container" class="fixed top-4 right-4 left-4 sm:left-auto sm:w-96 z-50 flex flex-col gap-2 pointer-events-none"></div>
-  
-  <!-- a navideña interactiva (Reno Rudolf) -->
+  <!-- FIN BLOQUE: Utilidades ocultas y notificaciones Toast -->
+
+  <!-- INICIO BLOQUE: Mascota navideña interactiva (Reno Rudolf) -->
   <div id="mascot-widget" class="fixed bottom-20 lg:bottom-5 right-4 z-40 flex flex-col items-end gap-2 pointer-events-none">
-    
     <div id="mascot-bubble" class="hidden pointer-events-auto max-w-[230px] bg-white text-codegra-900 text-xs font-semibold px-3.5 py-2.5 rounded-2xl rounded-br-sm shadow-float border-2 border-navidad-100 leading-snug">
       <p id="mascot-text">¡Ho, ho, ho! Tócame si quieres un resumen rápido del evento.</p>
     </div>
@@ -220,7 +264,9 @@
       </svg>
     </button>
   </div>
-  
+  <!-- FIN BLOQUE: Mascota navideña interactiva (Reno Rudolf) -->
+
+  <!-- INICIO BLOQUE: Scripts de la aplicación (en orden de carga) -->
   <script src="./js/config.js?v=2"></script>
   <script src="./js/api.js?v=2"></script>
   <script src="./js/media.js?v=2"></script>
@@ -228,11 +274,15 @@
   <script src="./js/fx.js?v=2"></script>
   <script src="./js/ui-core.js?v=1"></script>
   <script src="./js/puerta.js?v=1"></script>
-  <script src="./js/fotomaton.js?v=1"></script>
+  <script src="./js/fotomaton.js?v=2"></script>
   <script src="./js/censo.js?v=1"></script>
   <script src="./js/importador.js?v=1"></script>
   <script src="./js/correos.js?v=1"></script>
   <script src="./js/admin.js?v=1"></script>
-  <!-- <script src="./js/app.js?v=6"></script> -->
+  <!-- FIN BLOQUE: Scripts de la aplicación -->
+
 </body>
+<!-- ===================================================================== -->
+<!-- FIN BLOQUE: BODY                                                       -->
+<!-- ===================================================================== -->
 </html>
