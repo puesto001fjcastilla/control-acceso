@@ -432,7 +432,7 @@ async function generarTarjetaInvitacionBase64(fam) {
 
   ctx.fillStyle = '#0F2958';
   ctx.font = '700 17px "Plus Jakarta Sans", sans-serif';
-  ctx.fillText(`Necesario para la ENTRADA y para la FOTO  ·  ID: ${fam.id}`, W / 2, avisoY + 64);
+  ctx.fillText(`Necesario para la ENTRADA y para las fotos  ·  ID: ${fam.id}`, W / 2, avisoY + 64);
   /* ---------- FIN BLOQUE: 7. Aviso destacado inferior (QR Entrada + Foto) ---------- */
 
   const dataUrl = card.toDataURL('image/png');
