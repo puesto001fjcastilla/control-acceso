@@ -1968,11 +1968,11 @@ const NOMBRES_MARCOS = {
 };
 
 const RUTAS_MARCOS = {
-  belen: './assets/photoframes/belen.png',
-  bastones: './assets/photoframes/bastones y bolardos.png',
-  acebo: './assets/photoframes/acebo y bolas.png',
-  postal: './assets/photoframes/postal y recuerdo.png'
-};
+     belen: './assets/photoframes/belen.png',
+     bastones: './assets/photoframes/bastones y bolardos.png',
+     acebo: './assets/photoframes/acebo y bolas.png',
+     postal: './assets/photoframes/postal y recuerdo.png'
+   };
 
 function actualizarPrevisualizacionMarcoAdmin(marco = obtenerMarcoDefecto()) {
   const badge = document.getElementById('admin-marco-badge');
