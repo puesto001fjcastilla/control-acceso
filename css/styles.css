@@ -1,3 +1,8 @@
+/* =====================================================================
+ * INICIO ARCHIVO: css/styles.css
+ * ===================================================================== */
+
+/* ---------- INICIO BLOQUE: Variables CSS y Reset ---------- */
 :root {
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-top: env(safe-area-inset-top, 0px);
@@ -7,7 +12,9 @@
   -webkit-tap-highlight-color: transparent;
   box-sizing: border-box;
 }
+/* ---------- FIN BLOQUE: Variables CSS y Reset ---------- */
 
+/* ---------- INICIO BLOQUE: Fondo y tipografía base ---------- */
 body {
   background-color: #EBF3FA;
   background-image:
@@ -19,8 +26,9 @@ body {
   color: #091A3A;
   overscroll-behavior-y: none;
 }
+/* ---------- FIN BLOQUE: Fondo y tipografía base ---------- */
 
-/* Rótulos estilo pegatina del cartel oficial */
+/* ---------- INICIO BLOQUE: Rótulos estilo pegatina ---------- */
 .sticker-title {
   font-family: 'Fredoka', sans-serif;
   color: #FFFFFF;
@@ -37,8 +45,9 @@ body {
   border: 2.5px solid #FFFFFF;
   box-shadow: 0 3px 0 #8F111B;
 }
+/* ---------- FIN BLOQUE: Rótulos estilo pegatina ---------- */
 
-/* Glassmorphism en barras */
+/* ---------- INICIO BLOQUE: Glassmorphism en barras ---------- */
 .glass-header {
   background: rgba(255, 255, 255, 0.88);
   backdrop-filter: blur(16px);
@@ -54,8 +63,9 @@ body {
 
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+/* ---------- FIN BLOQUE: Glassmorphism en barras ---------- */
 
-/* Escáner QR */
+/* ---------- INICIO BLOQUE: Escáner QR ---------- */
 #qr-reader {
   border: none !important;
   border-radius: 1.25rem;
@@ -84,8 +94,9 @@ body {
   animation: pulse-ring 2s cubic-bezier(0.24, 0, 0.38, 1) infinite;
   pointer-events: none;
 }
+/* ---------- FIN BLOQUE: Escáner QR ---------- */
 
-/* Animaciones Bottom Sheets y Modales */
+/* ---------- INICIO BLOQUE: Animaciones Bottom Sheets y Modales ---------- */
 @keyframes sheetUp {
   from { transform: translateY(100%); opacity: 0.5; }
   to { transform: translateY(0); opacity: 1; }
@@ -98,8 +109,14 @@ body {
 @media (min-width: 768px) {
   .animate-sheet { animation: modalFade 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
 }
+/* ---------- FIN BLOQUE: Animaciones Bottom Sheets y Modales ---------- */
 
-/* Copos de nieve decorativos sutiles */
+/* ---------- INICIO BLOQUE: Copos de nieve decorativos ---------- */
 .snowflake-bg {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' opacity='0.65'%3E%3Cpath d='M30 16v28M16 30h28M20 20l20 20M40 20L20 40'/%3E%3Ccircle cx='90' cy='25' r='3' fill='%23ffffff'/%3E%3Ccircle cx='75' cy='85' r='2.5' fill='%23ffffff'/%3E%3Cpath d='M92 78v16M84 86h16' stroke='%23F59E0B' stroke-width='1.5' opacity='0.5'/%3E%3C/g%3E%3C/svg%3E");
 }
+/* ---------- FIN BLOQUE: Copos de nieve decorativos ---------- */
+
+/* =====================================================================
+ * FIN ARCHIVO: css/styles.css
+ * ===================================================================== */
