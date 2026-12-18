@@ -11,10 +11,10 @@ const BRAND_ASSETS = {
 };
 
 const PLANTILLAS_FOTO = {
-  belen:    { src: './assets/photoframes/belen.png',                   x: 0.258, y: 0.292, w: 0.484, h: 0.495, rot: 0 },
-  bastones: { src: './assets/photoframes/bastones%20y%20bolardos.png', x: 0.184, y: 0.205, w: 0.632, h: 0.605, rot: 0 },
-  acebo:    { src: './assets/photoframes/acebo%20y%20bolas.png',       x: 0.192, y: 0.214, w: 0.616, h: 0.562, rot: 0 },
-  postal:   { src: './assets/photoframes/postal%20y%20recuerdo.png',   x: 0.238, y: 0.268, w: 0.525, h: 0.478, rot: -0.056 }
+  belen:    { src: './assets/photoframes/belen.png',                   x: 0.254, y: 0.288, w: 0.492, h: 0.503, rot: 0 },
+  bastones: { src: './assets/photoframes/bastones%20y%20bolardos.png', x: 0.180, y: 0.201, w: 0.640, h: 0.613, rot: 0 },
+  acebo:    { src: './assets/photoframes/acebo%20y%20bolas.png',       x: 0.182, y: 0.204, w: 0.636, h: 0.582, rot: 0 },
+  postal:   { src: './assets/photoframes/postal%20y%20recuerdo.png',   x: 0.234, y: 0.264, w: 0.533, h: 0.486, rot: -0.056 }
 };
 
 function cargarImagenAsset(src) {
@@ -176,7 +176,7 @@ function dibujarFotoCoverEnRect(ctx, img, dx, dy, dw, dh) {
 }
 /* ---------- FIN BLOQUE: Utilidades de Dibujo en Canvas ---------- */
 
-/* ---------- INICIO BLOQUE: Composición de Fotos con Marco PNG ---------- */
+/* ---------- INICIO BLOQUE: Composición de Fotos con Marco PNG (2048px / 0.94) ---------- */
 async function componerFotoConPlantilla(file, marco) {
   const fotoUser = await new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -191,7 +191,7 @@ async function componerFotoConPlantilla(file, marco) {
   });
 
   if (!marco || marco === 'ninguno' || !PLANTILLAS_FOTO[marco]) {
-    const maxSide = 1600;
+    const maxSide = 2048;
     let iw = fotoUser.width, ih = fotoUser.height;
     if (iw > maxSide || ih > maxSide) {
       if (iw > ih) { ih = Math.round((ih * maxSide) / iw); iw = maxSide; }
@@ -200,7 +200,7 @@ async function componerFotoConPlantilla(file, marco) {
     const c = document.createElement('canvas');
     c.width = iw; c.height = ih;
     c.getContext('2d').drawImage(fotoUser, 0, 0, iw, ih);
-    const dataUrl = c.toDataURL('image/jpeg', 0.88);
+    const dataUrl = c.toDataURL('image/jpeg', 0.94);
     return { dataUrl, base64: dataUrl.split(',')[1] };
   }
 
@@ -208,7 +208,7 @@ async function componerFotoConPlantilla(file, marco) {
   const tplImg = await cargarImagenAsset(cfg.src);
   if (!tplImg) throw new Error(`No se encontró la plantilla ${cfg.src} en GitHub`);
 
-  const W = Math.min(1600, tplImg.width);
+  const W = Math.min(2048, tplImg.width);
   const H = Math.round((W * tplImg.height) / tplImg.width);
 
   const canvas = document.createElement('canvas');
@@ -238,10 +238,10 @@ async function componerFotoConPlantilla(file, marco) {
 
   ctx.drawImage(tplImg, 0, 0, W, H);
 
-  const dataUrl = canvas.toDataURL('image/jpeg', 0.88);
+  const dataUrl = canvas.toDataURL('image/jpeg', 0.94);
   return { dataUrl, base64: dataUrl.split(',')[1] };
 }
-/* ---------- FIN BLOQUE: Composición de Fotos con Marco PNG ---------- */
+/* ---------- FIN BLOQUE: Composición de Fotos con Marco PNG (2048px / 0.94) ---------- */
 
 /* ---------- INICIO BLOQUE: Generación de Tarjeta QR 9:16 (720x1280) ---------- */
 async function obtenerFirmaFamilia(id) {
@@ -432,7 +432,7 @@ async function generarTarjetaInvitacionBase64(fam) {
 
   ctx.fillStyle = '#0F2958';
   ctx.font = '700 17px "Plus Jakarta Sans", sans-serif';
-  ctx.fillText(`Necesario para la ENTRADA y para las fotos  ·  ID: ${fam.id}`, W / 2, avisoY + 64);
+  ctx.fillText(`Necesario para la ENTRADA y para la/s foto/s  ·  ID: ${fam.id}`, W / 2, avisoY + 64);
   /* ---------- FIN BLOQUE: 7. Aviso destacado inferior (QR Entrada + Foto) ---------- */
 
   const dataUrl = card.toDataURL('image/png');
