@@ -223,6 +223,7 @@ function cerrarSesion() {
   if (typeof CACHE_TARJETAS === 'object') Object.keys(CACHE_TARJETAS).forEach(k => delete CACHE_TARJETAS[k]);
   if (typeof actualizarIndicadorConexion === 'function') actualizarIndicadorConexion();
   if (typeof cerrarRecuento === 'function') cerrarRecuento();
+  if (typeof detenerChat === 'function') detenerChat();
   document.getElementById('view-app')?.classList.add('hidden');
   document.getElementById('view-login')?.classList.remove('hidden');
   document.getElementById('desk-usuarios-activos-box')?.classList.add('hidden');
@@ -231,6 +232,7 @@ function cerrarSesion() {
 }
 
 function iniciarApp() {
+  if (typeof iniciarChat === 'function') iniciarChat();
   document.getElementById('view-login')?.classList.add('hidden');
   document.getElementById('view-app')?.classList.remove('hidden');
 

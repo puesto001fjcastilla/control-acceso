@@ -32,8 +32,8 @@
   <!-- INICIO SUBBLOQUE: Estilos propios y librerías externas -->
   <link rel="stylesheet" href="./css/styles.css?v=12" />
   <!-- Tailwind va después de styles.css: el mismo orden que tenía la versión anterior -->
-  <link rel="stylesheet" href="./css/tailwind.css?v=1" />
-  <script src="./js/libs/lucide-iconos.min.js?v=1"></script>
+  <link rel="stylesheet" href="./css/tailwind.css?v=2" />
+  <script src="./js/libs/lucide-iconos.min.js?v=2"></script>
   <!-- El lector QR (html5-qrcode) y el generador de QR (qrcodejs) se cargan
        solo cuando hacen falta: ver cargarLibreria() en js/config.js -->
   <!-- FIN SUBBLOQUE: Estilos propios y librerías externas -->
@@ -166,6 +166,12 @@
               </span>
             </div>
 
+            <button onclick="abrirChat()" title="Chat del equipo"
+              class="relative p-2.5 rounded-xl bg-white hover:bg-hielo-100 text-codegra-800 border border-hielo-200 shadow-xs transition-all active:scale-95 cursor-pointer">
+              <i data-lucide="message-circle" class="w-4 h-4"></i>
+              <span id="chat-badge" class="hidden absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-navidad-600 text-white text-[10px] font-bold leading-[18px] text-center ring-2 ring-white"></span>
+            </button>
+
             <button onclick="abrirRecuento()" title="Recuento en directo"
               class="p-2.5 rounded-xl bg-white hover:bg-hielo-100 text-codegra-800 border border-hielo-200 shadow-xs transition-all active:scale-95 cursor-pointer">
               <i data-lucide="chart-column" class="w-4 h-4"></i>
@@ -246,11 +252,11 @@
 
   <!-- INICIO BLOQUE: Scripts de la aplicación (en orden de carga) -->
   <script src="./js/config.js?v=5"></script>
-  <script src="./js/api.js?v=6"></script>
+  <script src="./js/api.js?v=7"></script>
   <script src="./js/media.js?v=12"></script>
   <script src="./js/loader.js?v=4"></script>
   <script src="./js/fx.js?v=4"></script>
-  <script src="./js/ui-core.js?v=6"></script>
+  <script src="./js/ui-core.js?v=7"></script>
   <script src="./js/puerta.js?v=3"></script>
   <script src="./js/fotomaton.js?v=7"></script>
   <script src="./js/censo.js?v=3"></script>
@@ -259,6 +265,7 @@
   <script src="./js/admin.js?v=2"></script>
   <script src="./js/extras.js?v=2"></script>
   <script src="./js/envios.js?v=1"></script>
+  <script src="./js/chat.js?v=1"></script>
   <!-- FIN BLOQUE: Scripts de la aplicación -->
 
   <!-- INICIO SUBBLOQUE: Registro del service worker (app instalable) -->

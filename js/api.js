@@ -185,6 +185,29 @@ async function mockApiCall(fn, ...args) {
       return true;
     case 'cambiarClave':
       return { token: APP.token };
+    case 'chatLeer': {
+      db.chat = db.chat || [];
+      const ultimo = db.chat.length ? db.chat[db.chat.length - 1].id : 0;
+      if (args[0] != null && Number(args[0]) === ultimo) return { sinCambios: true, ultimo };
+      return { mensajes: db.chat.slice(-100), ultimo };
+    }
+    case 'chatEnviar': {
+      db.chat = db.chat || [];
+      const texto = String(args[0] || '').trim().slice(0, 500);
+      if (!texto) throw new Error('El mensaje está vacío');
+      const previo = db.chat.length ? db.chat[db.chat.length - 1].id : 0;
+      const m = { id: Math.max(Date.now(), previo + 1), u: APP.user.u, nombre: APP.user.nombre || APP.user.u, texto };
+      db.chat.push(m);
+      return m;
+    }
+    case 'chatBorrar':
+      db.chat = (db.chat || []).filter(m => m.id !== Number(args[0]));
+      return { ok: true };
+    case 'chatVaciar': {
+      const n = (db.chat || []).length;
+      db.chat = [];
+      return { ok: true, borrados: n };
+    }
     default:
       return true;
   }
