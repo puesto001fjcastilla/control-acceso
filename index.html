@@ -14,7 +14,9 @@
   <title>Fiesta Infantil Navideña 2026 · Codegra</title>
   <link rel="icon" type="image/png" href="./assets/favicon.png?v=13" />
   <link rel="shortcut icon" type="image/png" href="./assets/favicon.png?v=13" />
-  <link rel="apple-touch-icon" href="./assets/favicon.png?v=13" />
+  <link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon.png" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <meta name="apple-mobile-web-app-title" content="Control Acceso" />
   <!-- FIN SUBBLOQUE: Metadatos y PWA -->
 
   <!-- INICIO SUBBLOQUE: Fuentes de Google -->
@@ -281,6 +283,15 @@
   <script src="./js/admin.js?v=2"></script>
   <!-- FIN BLOQUE: Scripts de la aplicación -->
 
+  <!-- INICIO SUBBLOQUE: Registro del service worker (app instalable) -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch((e) => console.warn('[PWA] SW no registrado:', e));
+      });
+    }
+  </script>
+  <!-- FIN SUBBLOQUE: Registro del service worker -->
 </body>
 <!-- ===================================================================== -->
 <!-- FIN BLOQUE: BODY                                                       -->
