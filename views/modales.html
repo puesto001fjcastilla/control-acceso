@@ -216,6 +216,10 @@
         <button onclick="cerrarModal('modal-qr-preview')" class="p-1.5 rounded-xl text-slate-400 hover:bg-hielo-200 cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <div class="p-6 flex flex-col items-center text-center space-y-4">
+        <div id="qr-card-loading" class="hidden w-full max-w-[310px] aspect-[9/16] rounded-2xl bg-hielo-50 border-2 border-dashed border-hielo-200 flex flex-col items-center justify-center gap-3 text-codegra-800">
+          <i data-lucide="loader-2" class="w-8 h-8 animate-spin"></i>
+          <span class="text-xs font-bold">Generando tarjeta QR...</span>
+        </div>
         <img id="qr-card-img" src="" alt="Tarjeta QR" class="w-full max-w-[310px] rounded-2xl shadow-card border-2 border-white" />
         <div class="flex gap-2.5 w-full">
           <a id="qr-card-download" download="invitacion_navidad_2026.png" href="#" class="flex-1 py-3 rounded-xl bg-codegra-800 text-white text-xs font-bold flex items-center justify-center gap-1.5">

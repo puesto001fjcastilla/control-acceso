@@ -217,6 +217,8 @@ function cerrarSesion() {
   // Protección de datos: al salir se borra la copia del censo guardada en este móvil.
   // (Las entradas pendientes de envío se conservan y se enviarán al volver a entrar.)
   if (typeof borrarCopiaLocalDatos === 'function') borrarCopiaLocalDatos();
+  APP.firmasCache = {};
+  if (typeof CACHE_TARJETAS === 'object') Object.keys(CACHE_TARJETAS).forEach(k => delete CACHE_TARJETAS[k]);
   if (typeof actualizarIndicadorConexion === 'function') actualizarIndicadorConexion();
   if (typeof cerrarRecuento === 'function') cerrarRecuento();
   document.getElementById('view-app')?.classList.add('hidden');
@@ -431,6 +433,7 @@ async function sincronizarTodo(notificar = false) {
 
     if (notificar) showToast('Datos actualizados correctamente', 'success');
     if (typeof sincronizarColaPendiente === 'function') sincronizarColaPendiente();
+    if (typeof precargarFirmas === 'function') precargarFirmas();
   } catch (e) {
     // Sin conexión: usamos la última copia guardada en el móvil para que la puerta siga funcionando.
     if (e.esRed && typeof cargarCopiaLocalDatos === 'function' && cargarCopiaLocalDatos()) {

@@ -4,18 +4,38 @@
  * ===================================================================== */
 
 /* ---------- INICIO BLOQUE: Vista Previa de Tarjeta QR ---------- */
+let QR_TARJETA_PEDIDA = null; // evita que una tarjeta lenta tape a la última pulsada
+
 async function verTarjetaQR(id) {
   const fam = APP.familias.find(f => f.id === id);
   if (!fam) return;
+  const img = document.getElementById('qr-card-img');
+  const dl = document.getElementById('qr-card-download');
+  const cargando = document.getElementById('qr-card-loading');
+
+  // 1) Abrimos la ventana AL INSTANTE con "Generando..."
+  QR_TARJETA_PEDIDA = id;
+  if (img) { img.classList.add('hidden'); img.removeAttribute('src'); }
+  if (dl) dl.classList.add('pointer-events-none', 'opacity-50');
+  cargando?.classList.remove('hidden');
+  document.getElementById('modal-qr-preview')?.classList.remove('hidden');
+  refreshIcons();
+
+  // 2) Generamos la tarjeta (al instante si ya estaba hecha)
   try {
     const { dataUrl } = await generarTarjetaInvitacionBase64(fam);
-    const img = document.getElementById('qr-card-img');
-    const dl = document.getElementById('qr-card-download');
-    if (img) img.src = dataUrl;
-    if (dl) { dl.href = dataUrl; dl.download = `tarjeta_qr_${fam.id}_${fam.num || 'codegra'}.png`; }
-    document.getElementById('modal-qr-preview')?.classList.remove('hidden');
+    if (QR_TARJETA_PEDIDA !== id) return;
+    if (img) { img.src = dataUrl; img.classList.remove('hidden'); }
+    if (dl) {
+      dl.href = dataUrl;
+      dl.download = `tarjeta_qr_${fam.id}_${fam.num || 'codegra'}.png`;
+      dl.classList.remove('pointer-events-none', 'opacity-50');
+    }
   } catch (e) {
+    cerrarModal('modal-qr-preview');
     showToast(e.message, 'error');
+  } finally {
+    if (QR_TARJETA_PEDIDA === id) cargando?.classList.add('hidden');
   }
 }
 /* ---------- FIN BLOQUE: Vista Previa de Tarjeta QR ---------- */

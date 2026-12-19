@@ -244,16 +244,48 @@ async function componerFotoConPlantilla(file, marco) {
 /* ---------- FIN BLOQUE: Composición de Fotos con Marco PNG (2048px / 0.94) ---------- */
 
 /* ---------- INICIO BLOQUE: Generación de Tarjeta QR 9:16 (720x1280) ---------- */
+let PETICION_FIRMAS = null; // una sola petición al servidor aunque se pulse varias veces
+
 async function obtenerFirmaFamilia(id) {
   if (APP.firmasCache[id]) return APP.firmasCache[id];
-  const ids = APP.familias.map(f => f.id);
-  if (!ids.includes(id)) ids.push(id);
-  const map = await apiCall('firmas', ids);
-  Object.assign(APP.firmasCache, map);
+  if (!PETICION_FIRMAS) {
+    const ids = APP.familias.map(f => f.id);
+    if (!ids.includes(id)) ids.push(id);
+    PETICION_FIRMAS = apiCall('firmas', ids)
+      .then(map => { Object.assign(APP.firmasCache, map || {}); })
+      .finally(() => { PETICION_FIRMAS = null; });
+  }
+  await PETICION_FIRMAS;
+  if (APP.firmasCache[id]) return APP.firmasCache[id];
+  // Familia nueva que no estaba en la última petición: la pedimos sola.
+  const map = await apiCall('firmas', [id]);
+  Object.assign(APP.firmasCache, map || {});
   return APP.firmasCache[id];
 }
 
+/** Descarga en segundo plano las firmas de todo el censo (solo quien puede ver tarjetas QR).
+ *  Así abrir una tarjeta es inmediato y la puerta puede comprobar QR sin conexión. */
+function precargarFirmas() {
+  if (!APP.user || !(esAdmin() || tienePermiso(['exportar', 'correos']))) return;
+  const falta = APP.familias.some(f => !APP.firmasCache[f.id]);
+  if (!falta || PETICION_FIRMAS) return;
+  obtenerFirmaFamilia(APP.familias[0]?.id).catch(() => { /* se reintentará al pulsar */ });
+}
+
+// Tarjetas ya dibujadas (se rehacen solas si cambian los datos de la familia).
+const CACHE_TARJETAS = {};
+
 async function generarTarjetaInvitacionBase64(fam) {
+  const firmaGuardada = await obtenerFirmaFamilia(fam.id);
+  const clave = JSON.stringify([fam.id, fam.num, fam.nombre, fam.apellidos, fam.kids, fam.extraNinos, fam.extraAdultos, firmaGuardada]);
+  const previa = CACHE_TARJETAS[fam.id];
+  if (previa && previa.clave === clave) return previa.resultado;
+  const resultado = await dibujarTarjetaInvitacion_(fam);
+  CACHE_TARJETAS[fam.id] = { clave, resultado };
+  return resultado;
+}
+
+async function dibujarTarjetaInvitacion_(fam) {
   await asegurarAssetsMarca();
 
   const firma = await obtenerFirmaFamilia(fam.id);
