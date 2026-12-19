@@ -180,7 +180,7 @@ async function enviarFotosFamilia(id) {
     if (!APP.estado.sentFotos) APP.estado.sentFotos = {};
     APP.estado.sentFotos[fam.id] = r.fecha;
     renderListaCorreos();
-    showToast(`Enviadas ${r.totalFotos} foto(s) a ${fam.email}`, 'success');
+    showToast(`Enviadas ${r.totalFotos} foto(s) a ${fam.email}${r.correos > 1 ? ` en ${r.correos} correos` : ''}`, 'success');
   } catch (e) {
     showToast(e.message, 'error');
   }

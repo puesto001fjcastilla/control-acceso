@@ -15,6 +15,33 @@ window.addEventListener('beforeunload', (e) => {
   if (ENVIO_MASIVO.activo) { e.preventDefault(); e.returnValue = ''; }
 });
 
+/* Pantalla siempre encendida durante el envío: si el móvil se bloquea o se
+ * cambia de app, el navegador congela la página y el envío se queda parado. */
+let BLOQUEO_PANTALLA = null;
+async function mantenerPantallaEncendida() {
+  try {
+    if (!ENVIO_MASIVO.activo || !('wakeLock' in navigator) || document.hidden) return;
+    if (BLOQUEO_PANTALLA && !BLOQUEO_PANTALLA.released) return;
+    BLOQUEO_PANTALLA = await navigator.wakeLock.request('screen');
+  } catch (e) { /* el móvil no lo permite: se avisa en el panel */ }
+}
+function liberarPantalla() {
+  try { if (BLOQUEO_PANTALLA) BLOQUEO_PANTALLA.release(); } catch (e) {}
+  BLOQUEO_PANTALLA = null;
+}
+document.addEventListener('visibilitychange', () => {
+  if (!ENVIO_MASIVO.activo) return;
+  if (document.hidden) {
+    ENVIO_MASIVO.salioDeLaApp = true;
+  } else {
+    mantenerPantallaEncendida();
+    if (ENVIO_MASIVO.salioDeLaApp) {
+      ENVIO_MASIVO.salioDeLaApp = false;
+      showToast('Has vuelto: el envío sigue donde se quedó', 'info');
+    }
+  }
+});
+
 function cuotaCorreoRestante() {
   const c = APP.correoCfg?.cuota ?? APP.estado?.cuota;
   return typeof c === 'number' ? c : null;
@@ -58,6 +85,7 @@ function pintarPanelEnvio({ titulo, hechos, total, ok, fallos, actual, terminado
       </div>
       <p class="text-sm font-bold text-codegra-900">${hechos} de ${total} · ✓ ${ok} enviados${fallos ? ` · ⛔ ${fallos} con error` : ''}</p>
       ${actual && !terminado ? `<p class="text-xs text-slate-600">Enviando a: <strong>${escapeHtml(actual)}</strong></p>` : ''}
+      ${!terminado ? `<p class="text-[11px] font-bold text-estrella-600 bg-estrella-100 rounded-xl px-3 py-2">⚠️ No cierres la app ni cambies a otra mientras envía: el envío se pausa. ${'wakeLock' in navigator ? 'La pantalla se mantiene encendida sola.' : 'Este navegador no puede mantener la pantalla encendida: toca la pantalla de vez en cuando o usa un ordenador.'}</p>` : ''}
       ${resumen ? `<div class="text-xs text-slate-700 bg-hielo-50 border border-hielo-200 rounded-2xl p-3 max-h-40 overflow-y-auto whitespace-pre-line">${escapeHtml(resumen)}</div>` : ''}
       <div class="flex justify-end">
         ${terminado
@@ -72,6 +100,8 @@ function pintarPanelEnvio({ titulo, hechos, total, ok, fallos, actual, terminado
 async function ejecutarEnvioMasivo({ titulo, lista, enviarUno, alTerminar }) {
   ENVIO_MASIVO.activo = true;
   ENVIO_MASIVO.detener = false;
+  ENVIO_MASIVO.salioDeLaApp = false;
+  mantenerPantallaEncendida();
   let ok = 0, fallos = 0, seguidos = 0, hechos = 0;
   const errores = [];
   let motivoParada = '';
@@ -84,9 +114,11 @@ async function ejecutarEnvioMasivo({ titulo, lista, enviarUno, alTerminar }) {
 
       pintarPanelEnvio({ titulo, hechos, total: lista.length, ok, fallos, actual: `${nombreCompletoFam(fam)} (${fam.email})` });
       try {
-        await enviarUno(fam);
+        const r = await enviarUno(fam);
         ok++; seguidos = 0;
-        if (APP.correoCfg && typeof APP.correoCfg.cuota === 'number') APP.correoCfg.cuota--;
+        // Una familia con muchas fotos puede recibir varios correos: cuentan todos para la cuota
+        const gastados = Math.max(1, Number(r?.correos) || 1);
+        if (APP.correoCfg && typeof APP.correoCfg.cuota === 'number') APP.correoCfg.cuota -= gastados;
       } catch (e) {
         fallos++; seguidos++;
         errores.push(`• ${nombreCompletoFam(fam)} (${fam.id}): ${e.message}`);
@@ -97,6 +129,7 @@ async function ejecutarEnvioMasivo({ titulo, lista, enviarUno, alTerminar }) {
     }
   } finally {
     ENVIO_MASIVO.activo = false;
+    liberarPantalla();
     renderListaCorreos();
     if (typeof alTerminar === 'function') alTerminar();
   }
@@ -165,7 +198,8 @@ async function enviarFotosMasivo() {
 
   const totalFotos = lista.reduce((a, f) => a + Number(APP.estado.nfotos?.[f.id] || 0), 0);
   const cuota = cuotaCorreoRestante();
-  if (!confirm(`Vas a enviar ${lista.length} correo(s) REALES con ${totalFotos} foto(s) en total, cada familia solo las suyas.\n\n` +
+  if (!confirm(`Vas a enviar las fotos a ${lista.length} familia(s): ${totalFotos} foto(s) en total, cada familia solo las suyas.\n` +
+    `Si a una familia no le caben todas en un correo, las recibe en varios.\n\n` +
     (cuota !== null ? `Cuota de Gmail disponible hoy: ${cuota}\n\n` : '') + '¿Enviar ahora?')) return;
 
   await ejecutarEnvioMasivo({
@@ -175,6 +209,7 @@ async function enviarFotosMasivo() {
       const r = await apiCall('enviarFotosColegiado', { id: fam.id, to: fam.email, prueba: false });
       if (!APP.estado.sentFotos) APP.estado.sentFotos = {};
       APP.estado.sentFotos[fam.id] = r.fecha;
+      return r;
     }
   });
 }

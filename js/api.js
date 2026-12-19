@@ -167,7 +167,7 @@ async function mockApiCall(fn, ...args) {
       const n = db.nfotos[o.id] || 0;
       if (!n) throw new Error('Este colegiado no tiene fotos');
       db.log.unshift([new Date().toLocaleString('es-ES'), APP.user.u, 'correo_fotos', o.id || '', '', '', o.to]);
-      return { fecha, totalFotos: n };
+      return { fecha, totalFotos: n, correos: Math.max(1, Math.ceil(n / 12)) };
     }
     case 'verLog':
       return { url: 'https://docs.google.com/spreadsheets', filas: db.log };
