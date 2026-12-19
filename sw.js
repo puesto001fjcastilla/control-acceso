@@ -2,19 +2,19 @@
  * INICIO ARCHIVO: sw.js
  * SERVICE WORKER: permite instalar la web como aplicación en el móvil
  * y abrirla aunque falle el wifi.
- *  - Archivos de esta web: "red primero" (siempre la versión más nueva;
- *    la copia guardada solo se usa si no hay conexión).
+ *  - Archivos de esta web con número de versión (?v=N): se sirven de la
+ *    copia guardada al instante (son siempre iguales para ese número; al
+ *    publicar cambios se sube el número y se descargan de nuevo).
+ *  - El resto de archivos de esta web: "red primero" (siempre la versión
+ *    más nueva; la copia guardada solo se usa si no hay conexión).
  *  - Librerías externas (estilos, iconos, lector QR, fuentes): se guardan
  *    para poder abrir la app sin conexión y se actualizan en segundo plano.
  *  - NO toca las llamadas al servidor (Google Apps Script): son POST y
  *    pasan siempre directas.
  * ===================================================================== */
-const CACHE = 'control-acceso-v4';
+const CACHE = 'control-acceso-v5';
 
 const HOSTS_LIBRERIAS = [
-  'cdn.tailwindcss.com',
-  'unpkg.com',
-  'cdnjs.cloudflare.com',
   'fonts.googleapis.com',
   'fonts.gstatic.com'
 ];
@@ -27,7 +27,10 @@ const PRECARGA = [
   './assets/icons/icono-blanco-192.png',
   './favicon.ico',
   './assets/logo-codegra.png',
-  './assets/logo-cajarural.png'
+  './assets/logo-cajarural.webp',
+  // Lector QR: se guarda ya para poder escanear aunque se abra la app sin conexión
+  './js/libs/html5-qrcode.min.js?v=1',
+  './js/libs/qrcode.min.js?v=1'
 ];
 
 self.addEventListener('install', (event) => {
@@ -57,7 +60,37 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
 
-  // 1) Archivos de esta web: red primero, copia guardada si no hay conexión.
+  // 1a) Archivos de esta web con versión (?v=N): copia guardada al instante.
+  if (url.origin === self.location.origin && url.searchParams.has('v')) {
+    event.respondWith(
+      caches.open(CACHE).then((c) =>
+        c.match(req.url).then((guardada) => {
+          if (guardada) return guardada;
+          return fetch(req).then((res) => {
+            if (res.ok) {
+              const copia = res.clone();
+              // Guarda esta versión y borra las versiones anteriores del mismo archivo
+              c.keys().then((claves) => Promise.all(
+                claves
+                  .filter((k) => { const ku = new URL(k.url); return ku.pathname === url.pathname && ku.search !== url.search; })
+                  .map((k) => c.delete(k))
+              )).then(() => c.put(req.url, copia));
+            }
+            return res;
+          }).catch(() =>
+            // Sin conexión y sin esta versión exacta: vale cualquier versión guardada del archivo
+            c.keys().then((claves) => {
+              const otra = claves.find((k) => new URL(k.url).pathname === url.pathname);
+              return otra ? c.match(otra) : (caches.match(claveSinVersion(req.url)).then((r) => r || Response.error()));
+            })
+          );
+        })
+      )
+    );
+    return;
+  }
+
+  // 1b) Resto de archivos de esta web: red primero, copia guardada si no hay conexión.
   if (url.origin === self.location.origin) {
     const clave = claveSinVersion(req.url);
     event.respondWith(

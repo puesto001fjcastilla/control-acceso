@@ -65,6 +65,26 @@ function crearDatosDemoIniciales() {
 
 APP.demoDB = crearDatosDemoIniciales();
 
+/* Carga una librería solo cuando hace falta (lector QR, generador de QR).
+ * Devuelve una promesa; si ya está cargada, no la descarga otra vez. */
+const LIBRERIAS_CARGANDO = {};
+function cargarLibreria(src, nombreGlobal) {
+  if (window[nombreGlobal]) return Promise.resolve();
+  if (!LIBRERIAS_CARGANDO[src]) {
+    LIBRERIAS_CARGANDO[src] = new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = src;
+      s.async = true;
+      s.onload = () => (window[nombreGlobal] ? resolve() : reject(new Error('No se pudo cargar ' + nombreGlobal)));
+      s.onerror = () => { delete LIBRERIAS_CARGANDO[src]; s.remove(); reject(new Error('No se pudo cargar ' + nombreGlobal)); };
+      document.head.appendChild(s);
+    });
+  }
+  return LIBRERIAS_CARGANDO[src];
+}
+const LIB_LECTOR_QR = './js/libs/html5-qrcode.min.js?v=1';
+const LIB_GENERADOR_QR = './js/libs/qrcode.min.js?v=1';
+
 function refreshIcons() {
   if (window.lucide && typeof window.lucide.createIcons === 'function') {
     window.lucide.createIcons();

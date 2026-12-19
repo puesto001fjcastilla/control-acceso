@@ -11,11 +11,13 @@ const NOMBRES_MARCOS = {
   ninguno: 'Sin marco'
 };
 
+// Versiones pequeñas, solo para la vista previa del panel de administración
+// (la foto final usa los marcos a tamaño completo: ver PLANTILLAS en media.js)
 const RUTAS_MARCOS = {
-  belen: './assets/photoframes/belen.webp',
-  bastones: './assets/photoframes/bastones y bolardos.webp',
-  acebo: './assets/photoframes/acebo y bolas.webp',
-  postal: './assets/photoframes/postal y recuerdo.webp'
+  belen: './assets/photoframes/mini/belen.webp',
+  bastones: './assets/photoframes/mini/bastones.webp',
+  acebo: './assets/photoframes/mini/acebo.webp',
+  postal: './assets/photoframes/mini/postal.webp'
 };
 
 function obtenerMarcoDefecto() {

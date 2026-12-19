@@ -29,15 +29,17 @@ function cargarImagenAsset(src) {
 
 async function asegurarAssetsMarca() {
   if (!BRAND_ASSETS.codegra) BRAND_ASSETS.codegra = await cargarImagenAsset('./assets/logo-codegra.png');
-  if (!BRAND_ASSETS.cajarural) BRAND_ASSETS.cajarural = await cargarImagenAsset('./assets/logo-cajarural.png');
+  if (!BRAND_ASSETS.cajarural) BRAND_ASSETS.cajarural = (await cargarImagenAsset('./assets/logo-cajarural.webp')) || (await cargarImagenAsset('./assets/logo-cajarural.png'));
   if (!BRAND_ASSETS.bgInvitacion) {
     BRAND_ASSETS.bgInvitacion =
+      await cargarImagenAsset('./assets/bg-invitacion.webp') ||
       await cargarImagenAsset('./assets/bg-invitacion.jpeg') ||
       await cargarImagenAsset('./assets/bg-invitacion.png');
   }
 }
 
-document.addEventListener('DOMContentLoaded', asegurarAssetsMarca);
+// Se precargan cuando la app ya está abierta y en reposo (no retrasan el arranque)
+window.addEventListener('load', () => setTimeout(() => (window.requestIdleCallback || setTimeout)(asegurarAssetsMarca), 2500));
 /* ---------- FIN BLOQUE: Assets y Plantillas de Foto ---------- */
 
 /* ---------- INICIO BLOQUE: Escáner QR con Cámara ---------- */
@@ -62,6 +64,8 @@ async function toggleCamara(modo) {
   txt.textContent = 'Cerrar Cámara';
 
   try {
+    await cargarLibreria(LIB_LECTOR_QR, 'Html5Qrcode');
+    if (!APP.scanners || box.classList.contains('hidden')) return; // se cerró mientras cargaba
     const html5QrCode = new Html5Qrcode(containerId);
     APP.scanners[modo] = html5QrCode;
     await html5QrCode.start(
@@ -291,6 +295,7 @@ async function dibujarTarjetaInvitacion_(fam) {
   const firma = await obtenerFirmaFamilia(fam.id);
   const qrPayload = `${fam.id}:${firma}`;
 
+  await cargarLibreria(LIB_GENERADOR_QR, 'QRCode');
   const holder = document.getElementById('hidden-qr-canvas');
   holder.innerHTML = '';
   new QRCode(holder, {

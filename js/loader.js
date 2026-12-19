@@ -15,9 +15,14 @@ const VISTAS_HTML = [
 ];
 /* ---------- FIN BLOQUE: Mapa de anclajes y archivos de vista ---------- */
 
-/* ---------- INICIO BLOQUE: Función principal de carga sin caché ---------- */
+/* ---------- INICIO BLOQUE: Función principal de carga ---------- */
+// Número de versión de las vistas: SUBIRLO cada vez que se cambie un archivo de views/
+// (y subir también el ?v= de loader.js en index.html). Así el móvil guarda las
+// vistas y abre al instante, pero descarga las nuevas en cuanto se publican.
+const VERSION_VISTAS = 2;
+
 async function cargarVistasHTML() {
-  const cacheBuster = `?v=${Date.now()}`;
+  const cacheBuster = `?v=${VERSION_VISTAS}`;
 
   await Promise.all(
     VISTAS_HTML.map(async ({ slot, url }) => {
@@ -25,7 +30,7 @@ async function cargarVistasHTML() {
       if (!contenedor) return;
 
       try {
-        const res = await fetch(url + cacheBuster, { cache: 'no-store' });
+        const res = await fetch(url + cacheBuster);
         if (!res.ok) throw new Error(`HTTP ${res.status} al cargar ${url}`);
         contenedor.innerHTML = await res.text();
       } catch (err) {
@@ -34,7 +39,7 @@ async function cargarVistasHTML() {
     })
   );
 }
-/* ---------- FIN BLOQUE: Función principal de carga sin caché ---------- */
+/* ---------- FIN BLOQUE: Función principal de carga ---------- */
 
 /* =====================================================================
  * FIN ARCHIVO: js/loader.js

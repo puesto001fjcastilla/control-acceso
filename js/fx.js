@@ -107,6 +107,56 @@
       ctx.restore();
     }
 
+    // Ahorro: en el móvil se dibuja a 30 imágenes por segundo (se ve igual de suave),
+    // y la animación se para con la app en segundo plano o con la cámara abierta.
+    const esMovil = W < 640;
+    const intervaloMin = esMovil ? 1000 / 30 : 0;
+    const sinMovimiento = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let ultimo = 0;
+    let comprobacion = 0;
+    let camaraAbierta = false;
+
+    function hayCamaraAbierta() {
+      const v = document.querySelectorAll('video');
+      for (const el of v) if (!el.paused && el.offsetParent !== null) return true;
+      return false;
+    }
+
+    function bucle(ahora) {
+      if (document.hidden) { pausada = true; return; }
+      if (++comprobacion % 15 === 0) camaraAbierta = hayCamaraAbierta();
+      if (!camaraAbierta && ahora - ultimo >= intervaloMin) {
+        // Con 30 imágenes por segundo, cada paso avanza el doble para mantener la velocidad
+        const pasos = esMovil ? 2 : 1;
+        for (let i = 1; i < pasos; i++) avanzar();
+        frame();
+        ultimo = ahora;
+      }
+      requestAnimationFrame(bucle);
+    }
+
+    let pausada = false;
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && pausada && !sinMovimiento) { pausada = false; requestAnimationFrame(bucle); }
+    });
+
+    // Avanza la animación sin dibujar (para el modo de 30 imágenes por segundo)
+    function avanzar() {
+      t += 0.016;
+      const viento = Math.sin(t * 0.55) * 0.9 + Math.sin(t * 1.35) * 0.35;
+      rachas.forEach(r => {
+        r.x += r.speed + Math.max(0, viento * 1.2);
+        if (r.x - r.len > W) { r.x = -r.len - Math.random() * 200; r.y = 80 + Math.random() * (H - 160); }
+      });
+      copos.forEach(c => {
+        c.y += c.vy;
+        c.x += c.vx + viento * 0.75 + Math.sin(t + c.phase) * 0.35;
+        if (c.y > H + 10) { c.y = -10; c.x = Math.random() * W; }
+        if (c.x > W + 10) c.x = -10;
+        if (c.x < -10) c.x = W + 10;
+      });
+    }
+
     function frame() {
       ctx.clearRect(0, 0, W, H);
       t += 0.016;
@@ -157,11 +207,11 @@
         ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
         ctx.fill();
       });
-
-      requestAnimationFrame(frame);
     }
 
-    requestAnimationFrame(frame);
+    // Si el móvil tiene activado "reducir movimiento", se dibuja una sola vez, quieta
+    if (sinMovimiento) frame();
+    else requestAnimationFrame(bucle);
   }
 
   document.addEventListener('DOMContentLoaded', iniciarEscenaInvernal);
