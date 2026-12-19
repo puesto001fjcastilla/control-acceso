@@ -121,25 +121,15 @@
                   </div>
                 </div>
 
-                <!-- INICIO SUBBLOQUE: Permiso de imagen (protección de datos, hay menores) -->
-                <label id="fm-permiso-box" class="flex items-start gap-3 p-3.5 rounded-2xl bg-estrella-100/70 border-2 border-estrella-400/60 cursor-pointer">
-                  <input id="fm-permiso-foto" type="checkbox" onchange="actualizarPermisoFotoUI()" class="mt-0.5 w-5 h-5 rounded accent-elfo-600 shrink-0 cursor-pointer" />
-                  <span class="text-xs text-amber-900 leading-snug">
-                    <strong class="block text-[13px]">La familia autoriza la foto</strong>
-                    Pregunta antes de disparar: la foto (con los menores) se guardará y se les enviará por correo.
-                  </span>
-                </label>
-                <!-- FIN SUBBLOQUE: Permiso de imagen -->
-
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <label onclick="return comprobarPermisoFoto(event)" class="cursor-pointer flex flex-col items-center justify-center gap-2 p-5 rounded-2xl bg-navidad-600 hover:bg-navidad-700 active:scale-[0.99] text-white shadow-sticker transition-all text-center">
+                  <label class="cursor-pointer flex flex-col items-center justify-center gap-2 p-5 rounded-2xl bg-navidad-600 hover:bg-navidad-700 active:scale-[0.99] text-white shadow-sticker transition-all text-center">
                     <i data-lucide="camera" class="w-7 h-7"></i>
                     <span class="font-festive text-base font-bold">Hacer Foto con Cámara</span>
                     <span class="text-[11px] text-navidad-100">Se aplica el marco y se sube a Drive</span>
                     <input type="file" accept="image/*" capture="environment" class="hidden" onchange="procesarFotoCapturada(event)" />
                   </label>
 
-                  <label onclick="return comprobarPermisoFoto(event)" class="cursor-pointer flex flex-col items-center justify-center gap-2 p-5 rounded-2xl bg-hielo-50 hover:bg-hielo-100 border-2 border-hielo-200 text-codegra-800 transition-all text-center">
+                  <label class="cursor-pointer flex flex-col items-center justify-center gap-2 p-5 rounded-2xl bg-hielo-50 hover:bg-hielo-100 border-2 border-hielo-200 text-codegra-800 transition-all text-center">
                     <i data-lucide="image-plus" class="w-7 h-7 text-codegra-700"></i>
                     <span class="font-festive text-base font-bold">Subir desde Galería</span>
                     <span class="text-[11px] text-slate-500">Enmarca cualquier foto existente</span>

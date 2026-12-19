@@ -4,7 +4,6 @@
  *  1. Aviso con vibración y sonido al escanear un QR.
  *  2. Puerta sin conexión: guarda entradas en el móvil y las envía solas.
  *  3. Copia local de los datos para abrir la app aunque falle el wifi.
- *  4. Permiso de imagen en el fotomatón.
  *  5. Pantalla de recuento en directo.
  *  6. Exportar asistencia a Excel (CSV).
  * ===================================================================== */
@@ -270,36 +269,6 @@ window.addEventListener('beforeunload', (e) => {
   if (colaEntradas().length) { e.preventDefault(); e.returnValue = ''; }
 });
 /* ---------- FIN BLOQUE 3 ---------- */
-
-/* ---------- INICIO BLOQUE 4: Permiso de imagen en el fotomatón ---------- */
-function reiniciarPermisoFoto() {
-  const chk = document.getElementById('fm-permiso-foto');
-  if (chk) chk.checked = false;
-  actualizarPermisoFotoUI();
-}
-
-function actualizarPermisoFotoUI() {
-  const chk = document.getElementById('fm-permiso-foto');
-  const box = document.getElementById('fm-permiso-box');
-  if (!chk || !box) return;
-  box.className = chk.checked
-    ? 'flex items-start gap-3 p-3.5 rounded-2xl bg-elfo-50 border-2 border-elfo-600/40 cursor-pointer'
-    : 'flex items-start gap-3 p-3.5 rounded-2xl bg-estrella-100/70 border-2 border-estrella-400/60 cursor-pointer';
-}
-
-/** Impide abrir la cámara o la galería sin haber marcado el permiso. */
-function comprobarPermisoFoto(event) {
-  const chk = document.getElementById('fm-permiso-foto');
-  if (chk && !chk.checked) {
-    event.preventDefault();
-    avisoEscaneo('repetido');
-    showToast('Primero pregunta a la familia y marca «La familia autoriza la foto»', 'warning');
-    document.getElementById('fm-permiso-box')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    return false;
-  }
-  return true;
-}
-/* ---------- FIN BLOQUE 4 ---------- */
 
 /* ---------- INICIO BLOQUE 5: Recuento en directo ---------- */
 let RECUENTO_TIMER = null;

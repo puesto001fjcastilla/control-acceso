@@ -251,12 +251,6 @@ async function registrarEntradaDesdeFotomaton(id) {
 function activarPanelDisparoFoto() {
   const f = APP.familiaFotoActiva;
   if (!f) return;
-  // Cada familia NUEVA empieza con la casilla de permiso sin marcar
-  // (con la misma familia se mantiene entre foto y foto).
-  if (APP.permisoFotoFamiliaId !== f.id) {
-    APP.permisoFotoFamiliaId = f.id;
-    if (typeof reiniciarPermisoFoto === 'function') reiniciarPermisoFoto();
-  }
   document.getElementById('fotomaton-empty')?.classList.add('hidden');
   document.getElementById('fotomaton-activo')?.classList.remove('hidden');
   const elId = document.getElementById('fm-fam-id');
@@ -278,7 +272,6 @@ function activarPanelDisparoFoto() {
 
 function cerrarTurnoFoto() {
   APP.familiaFotoActiva = null;
-  APP.permisoFotoFamiliaId = null;
   document.getElementById('fotomaton-activo')?.classList.add('hidden');
   document.getElementById('fotomaton-empty')?.classList.remove('hidden');
   document.getElementById('badge-fotos-subidas')?.classList.add('hidden');
