@@ -187,26 +187,57 @@ async function mockApiCall(fn, ...args) {
       return { token: APP.token };
     case 'chatLeer': {
       db.chat = db.chat || [];
-      const ultimo = db.chat.length ? db.chat[db.chat.length - 1].id : 0;
-      if (args[0] != null && Number(args[0]) === ultimo) return { sinCambios: true, ultimo };
-      return { mensajes: db.chat.slice(-100), ultimo };
+      db.chatFijados = db.chatFijados || [];
+      db.chatVersion = db.chatVersion || 1;
+      if (args[0] != null && Number(args[0]) === db.chatVersion) return { sinCambios: true, version: db.chatVersion };
+      return { mensajes: db.chat.slice(-100), fijados: db.chatFijados, version: db.chatVersion };
     }
     case 'chatEnviar': {
       db.chat = db.chat || [];
       const texto = String(args[0] || '').trim().slice(0, 500);
       if (!texto) throw new Error('El mensaje está vacío');
+      const urgente = args[1] === true;
+      if (urgente && !['admin', 'superadmin'].includes(APP.user.rol)) throw new Error('Solo el administrador puede enviar avisos urgentes');
       const previo = db.chat.length ? db.chat[db.chat.length - 1].id : 0;
       const m = { id: Math.max(Date.now(), previo + 1), u: APP.user.u, nombre: APP.user.nombre || APP.user.u, texto };
+      if (urgente) m.urgente = true;
       db.chat.push(m);
+      db.chatVersion = (db.chatVersion || 1) + 1;
       return m;
+    }
+    case 'chatFijar': {
+      const [id, fijar] = args;
+      db.chatFijados = (db.chatFijados || []).filter(m => m.id !== Number(id));
+      if (fijar !== false) {
+        const m = (db.chat || []).find(x => x.id === Number(id));
+        if (!m) throw new Error('Mensaje no encontrado');
+        db.chatFijados.unshift({ ...m });
+        db.chatFijados = db.chatFijados.slice(0, 5);
+      }
+      db.chatVersion = (db.chatVersion || 1) + 1;
+      return { ok: true, fijados: db.chatFijados };
     }
     case 'chatBorrar':
       db.chat = (db.chat || []).filter(m => m.id !== Number(args[0]));
+      db.chatFijados = (db.chatFijados || []).filter(m => m.id !== Number(args[0]));
+      db.chatVersion = (db.chatVersion || 1) + 1;
       return { ok: true };
     case 'chatVaciar': {
       const n = (db.chat || []).length;
       db.chat = [];
+      db.chatFijados = [];
+      db.chatVersion = (db.chatVersion || 1) + 1;
       return { ok: true, borrados: n };
+    }
+    case 'cifrasAnios':
+      return db.cifrasAnios || [];
+    case 'guardarCifrasAnio': {
+      const [anio, cifras] = args;
+      db.cifrasAnios = (db.cifrasAnios || []).filter(x => x.anio !== Number(anio));
+      const limpio = { anio: Number(anio), guardado: new Date().toLocaleString('es-ES'), por: APP.user.u, ...cifras };
+      db.cifrasAnios.push(limpio);
+      db.cifrasAnios.sort((x, y) => x.anio - y.anio);
+      return limpio;
     }
     default:
       return true;
