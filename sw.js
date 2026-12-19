@@ -9,7 +9,7 @@
  *  - NO toca las llamadas al servidor (Google Apps Script): son POST y
  *    pasan siempre directas.
  * ===================================================================== */
-const CACHE = 'control-acceso-v3';
+const CACHE = 'control-acceso-v4';
 
 const HOSTS_LIBRERIAS = [
   'cdn.tailwindcss.com',
@@ -24,7 +24,7 @@ const PRECARGA = [
   './index.html',
   './css/styles.css',
   './manifest.webmanifest',
-  './assets/icons/icono-192.png',
+  './assets/icons/icono-blanco-192.png',
   './favicon.ico',
   './assets/logo-codegra.png',
   './assets/logo-cajarural.png'
