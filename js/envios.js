@@ -199,7 +199,8 @@ async function enviarFotosMasivo() {
   const totalFotos = lista.reduce((a, f) => a + Number(APP.estado.nfotos?.[f.id] || 0), 0);
   const cuota = cuotaCorreoRestante();
   if (!confirm(`Vas a enviar las fotos a ${lista.length} familia(s): ${totalFotos} foto(s) en total, cada familia solo las suyas.\n` +
-    `Si a una familia no le caben todas en un correo, las recibe en varios.\n\n` +
+    `Si a una familia no le caben todas en un correo, las recibe en varios.\n` +
+    (APP.correoCfg?.encuesta ? 'Incluye el enlace a la encuesta de satisfacción anónima.\n\n' : 'Sin encuesta de satisfacción (no se ha creado en Apps Script).\n\n') +
     (cuota !== null ? `Cuota de Gmail disponible hoy: ${cuota}\n\n` : '') + '¿Enviar ahora?')) return;
 
   await ejecutarEnvioMasivo({
