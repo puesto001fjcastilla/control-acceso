@@ -67,6 +67,17 @@ Adjuntamos vuestra invitación oficial con código QR único para acceder a la F
                 </button>
               </div>
 
+              <!-- INICIO SUBBLOQUE: Envíos masivos (siempre piden confirmación) -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <button id="btn-masivo-invitaciones" type="button" onclick="enviarInvitacionesMasivo()" class="px-3.5 py-2.5 rounded-xl bg-navidad-600 hover:bg-navidad-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer">
+                  <i data-lucide="send" class="w-3.5 h-3.5"></i> <span>Enviar invitaciones pendientes</span>
+                </button>
+                <button id="btn-masivo-fotos" type="button" onclick="enviarFotosMasivo()" class="px-3.5 py-2.5 rounded-xl bg-codegra-800 hover:bg-codegra-900 text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer">
+                  <i data-lucide="images" class="w-3.5 h-3.5"></i> <span>Enviar fotos pendientes</span>
+                </button>
+              </div>
+              <!-- FIN SUBBLOQUE: Envíos masivos -->
+
               <div class="relative">
                 <i data-lucide="search" class="w-4 h-4 text-codegra-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
                 <input id="search-correos" type="search" oninput="renderListaCorreos()" placeholder="Buscar colegiado/a para enviar o previsualizar tarjeta QR..."

@@ -393,6 +393,7 @@ function cambiarTab(id) {
   }
   if (id === 'admin') {
     actualizarUIEntorno();
+    if (typeof pintarAvisoBorradoFotos === 'function') pintarAvisoBorradoFotos();
     if (typeof actualizarPrevisualizacionMarcoAdmin === 'function') {
       actualizarPrevisualizacionMarcoAdmin(obtenerMarcoDefecto());
     }
@@ -436,6 +437,11 @@ async function sincronizarTodo(notificar = false) {
     if (notificar) showToast('Datos actualizados correctamente', 'success');
     if (typeof sincronizarColaPendiente === 'function') sincronizarColaPendiente();
     if (typeof precargarFirmas === 'function') precargarFirmas();
+    if (typeof pintarAvisoBorradoFotos === 'function') pintarAvisoBorradoFotos();
+    if (!APP.avisoBorradoMostrado && typeof avisoBorradoAlEntrar === 'function') {
+      APP.avisoBorradoMostrado = true;
+      avisoBorradoAlEntrar();
+    }
   } catch (e) {
     // Sin conexión: usamos la última copia guardada en el móvil para que la puerta siga funcionando.
     if (e.esRed && typeof cargarCopiaLocalDatos === 'function' && cargarCopiaLocalDatos()) {

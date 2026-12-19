@@ -1,0 +1,283 @@
+/* =====================================================================
+ * INICIO ARCHIVO: js/envios.js
+ * ENVÍOS MASIVOS (invitaciones QR y fotos) Y AVISO DE BORRADO DE FOTOS
+ *  - Siempre pide confirmación antes de enviar o borrar nada.
+ *  - Envía de uno en uno, con pausa, y se puede detener en cualquier momento.
+ *  - Se para solo si falla varias veces seguidas o se acaba la cuota de Gmail.
+ * ===================================================================== */
+
+/* ---------- INICIO BLOQUE 1: Estado del envío masivo ---------- */
+const ENVIO_MASIVO = { activo: false, detener: false };
+const PAUSA_ENTRE_CORREOS_MS = 1200;
+const MAX_FALLOS_SEGUIDOS = 3;
+
+window.addEventListener('beforeunload', (e) => {
+  if (ENVIO_MASIVO.activo) { e.preventDefault(); e.returnValue = ''; }
+});
+
+function cuotaCorreoRestante() {
+  const c = APP.correoCfg?.cuota ?? APP.estado?.cuota;
+  return typeof c === 'number' ? c : null;
+}
+
+function invitacionesPendientes(incluirEnviadas) {
+  return APP.familias.filter(f => f.email && (incluirEnviadas || !APP.estado.sent?.[f.id]));
+}
+
+function fotosPendientes(incluirEnviadas) {
+  return APP.familias.filter(f =>
+    f.email && Number(APP.estado.nfotos?.[f.id] || 0) > 0 &&
+    (incluirEnviadas || !APP.estado.sentFotos?.[f.id]));
+}
+
+/** Actualiza el texto de los dos botones masivos con el nº de pendientes. */
+function actualizarBotonesMasivos() {
+  const bInv = document.getElementById('btn-masivo-invitaciones');
+  const bFot = document.getElementById('btn-masivo-fotos');
+  if (bInv) bInv.querySelector('span').textContent = `Enviar invitaciones pendientes (${invitacionesPendientes(false).length})`;
+  if (bFot) bFot.querySelector('span').textContent = `Enviar fotos pendientes (${fotosPendientes(false).length})`;
+}
+/* ---------- FIN BLOQUE 1 ---------- */
+
+/* ---------- INICIO BLOQUE 2: Panel de progreso ---------- */
+function pintarPanelEnvio({ titulo, hechos, total, ok, fallos, actual, terminado, resumen }) {
+  let panel = document.getElementById('panel-envio-masivo');
+  if (!panel) {
+    panel = document.createElement('div');
+    panel.id = 'panel-envio-masivo';
+    panel.className = 'fixed inset-0 z-[75] bg-codegra-900/70 flex items-center justify-center p-4';
+    document.body.appendChild(panel);
+  }
+  panel.classList.remove('hidden');
+  const pct = total ? Math.round((hechos / total) * 100) : 0;
+  panel.innerHTML = `
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-float p-6 space-y-4">
+      <h3 class="font-festive text-lg font-bold text-codegra-800">${escapeHtml(titulo)}</h3>
+      <div class="rounded-full bg-hielo-100 h-3 overflow-hidden">
+        <div class="h-full bg-elfo-600 rounded-full transition-all" style="width:${pct}%"></div>
+      </div>
+      <p class="text-sm font-bold text-codegra-900">${hechos} de ${total} · ✓ ${ok} enviados${fallos ? ` · ⛔ ${fallos} con error` : ''}</p>
+      ${actual && !terminado ? `<p class="text-xs text-slate-600">Enviando a: <strong>${escapeHtml(actual)}</strong></p>` : ''}
+      ${resumen ? `<div class="text-xs text-slate-700 bg-hielo-50 border border-hielo-200 rounded-2xl p-3 max-h-40 overflow-y-auto whitespace-pre-line">${escapeHtml(resumen)}</div>` : ''}
+      <div class="flex justify-end">
+        ${terminado
+          ? `<button type="button" onclick="document.getElementById('panel-envio-masivo').classList.add('hidden')" class="px-4 py-2.5 rounded-xl bg-codegra-800 text-white text-xs font-bold cursor-pointer">Cerrar</button>`
+          : `<button type="button" onclick="ENVIO_MASIVO.detener = true; this.disabled = true; this.textContent = 'Deteniendo...'" class="px-4 py-2.5 rounded-xl bg-navidad-600 text-white text-xs font-bold cursor-pointer">Detener</button>`}
+      </div>
+    </div>`;
+}
+/* ---------- FIN BLOQUE 2 ---------- */
+
+/* ---------- INICIO BLOQUE 3: Motor común de envío ---------- */
+async function ejecutarEnvioMasivo({ titulo, lista, enviarUno, alTerminar }) {
+  ENVIO_MASIVO.activo = true;
+  ENVIO_MASIVO.detener = false;
+  let ok = 0, fallos = 0, seguidos = 0, hechos = 0;
+  const errores = [];
+  let motivoParada = '';
+
+  try {
+    for (const fam of lista) {
+      if (ENVIO_MASIVO.detener) { motivoParada = 'Detenido por ti.'; break; }
+      const cuota = cuotaCorreoRestante();
+      if (cuota !== null && cuota <= 0) { motivoParada = 'Se ha agotado la cuota diaria de Gmail. Sigue mañana con los pendientes.'; break; }
+
+      pintarPanelEnvio({ titulo, hechos, total: lista.length, ok, fallos, actual: `${nombreCompletoFam(fam)} (${fam.email})` });
+      try {
+        await enviarUno(fam);
+        ok++; seguidos = 0;
+        if (APP.correoCfg && typeof APP.correoCfg.cuota === 'number') APP.correoCfg.cuota--;
+      } catch (e) {
+        fallos++; seguidos++;
+        errores.push(`• ${nombreCompletoFam(fam)} (${fam.id}): ${e.message}`);
+        if (seguidos >= MAX_FALLOS_SEGUIDOS) { motivoParada = `Parado tras ${MAX_FALLOS_SEGUIDOS} errores seguidos. Revisa la conexión o el servidor.`; hechos++; break; }
+      }
+      hechos++;
+      if (hechos < lista.length) await new Promise(r => setTimeout(r, PAUSA_ENTRE_CORREOS_MS));
+    }
+  } finally {
+    ENVIO_MASIVO.activo = false;
+    renderListaCorreos();
+    if (typeof alTerminar === 'function') alTerminar();
+  }
+
+  const pendientes = lista.length - hechos;
+  const resumen = [
+    motivoParada,
+    pendientes > 0 ? `Quedan ${pendientes} sin enviar (seguirán como pendientes).` : '',
+    errores.length ? `Errores:\n${errores.join('\n')}` : ''
+  ].filter(Boolean).join('\n\n');
+  pintarPanelEnvio({ titulo: titulo + (motivoParada ? ' · parado' : ' · terminado'), hechos, total: lista.length, ok, fallos, terminado: true, resumen: resumen || '¡Todo enviado correctamente!' });
+  showToast(`${ok} correo(s) enviados${fallos ? `, ${fallos} con error` : ''}`, fallos ? 'warning' : 'success');
+}
+/* ---------- FIN BLOQUE 3 ---------- */
+
+/* ---------- INICIO BLOQUE 4: Invitaciones con QR ---------- */
+async function enviarInvitacionesMasivo() {
+  if (ENVIO_MASIVO.activo) return showToast('Ya hay un envío en marcha', 'warning');
+  if (!tienePermiso('correos')) return showToast('No tienes permiso para enviar correos', 'error');
+
+  const yaEnviadas = APP.familias.filter(f => f.email && APP.estado.sent?.[f.id]).length;
+  let incluir = false;
+  if (yaEnviadas > 0) {
+    incluir = confirm(`${yaEnviadas} colegiado(s) ya tienen la invitación marcada como enviada.\n\n` +
+      `Aceptar = enviar TAMBIÉN a esos (reenvío).\nCancelar = enviar SOLO a los pendientes.`);
+  }
+  const lista = invitacionesPendientes(incluir);
+  const sinEmail = APP.familias.filter(f => !f.email).length;
+  if (!lista.length) return showToast('No hay invitaciones pendientes de enviar', 'info');
+
+  const asunto = (document.getElementById('mail-asunto')?.value || '').trim();
+  const cuota = cuotaCorreoRestante();
+  const aviso = `Vas a enviar ${lista.length} correo(s) REALES con la invitación QR.\n\n` +
+    `Asunto: ${asunto}\n` +
+    (cuota !== null ? `Cuota de Gmail disponible hoy: ${cuota}\n` : '') +
+    (sinEmail ? `(${sinEmail} colegiado(s) sin email no recibirán nada)\n` : '') +
+    `\nRevisa antes el texto del correo y haz un «Enviar Prueba».\n\n¿Enviar ahora?`;
+  if (!confirm(aviso)) return;
+
+  const cuerpo = document.getElementById('mail-cuerpo')?.value || '';
+  await ejecutarEnvioMasivo({
+    titulo: 'Enviando invitaciones QR',
+    lista,
+    enviarUno: async (fam) => {
+      const { base64 } = await generarTarjetaInvitacionBase64(fam);
+      const r = await apiCall('enviarCodegra', { id: fam.id, to: fam.email, asunto, cuerpo, png: base64, prueba: false });
+      APP.estado.sent[fam.id] = r.fecha;
+    }
+  });
+}
+/* ---------- FIN BLOQUE 4 ---------- */
+
+/* ---------- INICIO BLOQUE 5: Fotos después de la fiesta ---------- */
+async function enviarFotosMasivo() {
+  if (ENVIO_MASIVO.activo) return showToast('Ya hay un envío en marcha', 'warning');
+  if (!tienePermiso('correos')) return showToast('No tienes permiso para enviar correos', 'error');
+
+  const yaEnviadas = APP.familias.filter(f => f.email && Number(APP.estado.nfotos?.[f.id] || 0) > 0 && APP.estado.sentFotos?.[f.id]).length;
+  let incluir = false;
+  if (yaEnviadas > 0) {
+    incluir = confirm(`${yaEnviadas} colegiado(s) ya recibieron sus fotos.\n\n` +
+      `Aceptar = enviar TAMBIÉN a esos (reenvío).\nCancelar = enviar SOLO a los pendientes.`);
+  }
+  const lista = fotosPendientes(incluir);
+  if (!lista.length) return showToast('No hay fotos pendientes de enviar', 'info');
+
+  const totalFotos = lista.reduce((a, f) => a + Number(APP.estado.nfotos?.[f.id] || 0), 0);
+  const cuota = cuotaCorreoRestante();
+  if (!confirm(`Vas a enviar ${lista.length} correo(s) REALES con ${totalFotos} foto(s) en total, cada familia solo las suyas.\n\n` +
+    (cuota !== null ? `Cuota de Gmail disponible hoy: ${cuota}\n\n` : '') + '¿Enviar ahora?')) return;
+
+  await ejecutarEnvioMasivo({
+    titulo: 'Enviando fotos a las familias',
+    lista,
+    enviarUno: async (fam) => {
+      const r = await apiCall('enviarFotosColegiado', { id: fam.id, to: fam.email, prueba: false });
+      if (!APP.estado.sentFotos) APP.estado.sentFotos = {};
+      APP.estado.sentFotos[fam.id] = r.fecha;
+    }
+  });
+}
+/* ---------- FIN BLOQUE 5 ---------- */
+
+/* ---------- INICIO BLOQUE 6: Fecha de conservación y borrado de fotos ---------- */
+const CLAVE_FECHA_BORRADO = 'navidad2026_fecha_borrado_fotos';
+const FECHA_BORRADO_POR_DEFECTO = '2027-01-31';
+
+function fechaBorradoFotos() {
+  return localStorage.getItem(CLAVE_FECHA_BORRADO) || FECHA_BORRADO_POR_DEFECTO;
+}
+
+function guardarFechaBorradoFotos(valor) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(valor)) return showToast('Fecha no válida', 'error');
+  localStorage.setItem(CLAVE_FECHA_BORRADO, valor);
+  pintarAvisoBorradoFotos();
+  showToast('Fecha de borrado guardada en este dispositivo', 'success');
+}
+
+function totalFotosEvento() {
+  return Object.values(APP.estado?.nfotos || {}).reduce((a, n) => a + Number(n || 0), 0);
+}
+
+function fechaLegible(iso) {
+  const [y, m, d] = iso.split('-');
+  return `${d}/${m}/${y}`;
+}
+
+/** Pinta el recuadro en Admin y avisa si ya ha pasado la fecha. */
+function pintarAvisoBorradoFotos() {
+  const box = document.getElementById('admin-borrado-fotos');
+  if (!box) return;
+  if (!esAdmin()) { box.classList.add('hidden'); return; }
+  box.classList.remove('hidden');
+
+  const fecha = fechaBorradoFotos();
+  const hoy = new Date().toISOString().slice(0, 10);
+  const vencida = hoy >= fecha;
+  const total = totalFotosEvento();
+  const familiasConFotos = APP.familias.filter(f => Number(APP.estado.nfotos?.[f.id] || 0) > 0).length;
+  const sinEnviar = fotosPendientes(false).length;
+
+  box.className = vencida && total > 0
+    ? 'bg-navidad-50 rounded-3xl border-2 border-navidad-200 shadow-card p-4 space-y-3'
+    : 'bg-white/95 rounded-3xl border-2 border-white shadow-card p-4 space-y-3';
+  box.innerHTML = `
+    <div>
+      <h4 class="font-festive text-sm font-bold ${vencida && total > 0 ? 'text-navidad-700' : 'text-codegra-800'}">
+        ${vencida && total > 0 ? '⏰ Toca borrar las fotos del evento' : '🗓️ Conservación de fotos (protección de datos)'}
+      </h4>
+      <p class="text-[11px] text-slate-600 mt-0.5">
+        Las fotos se conservan hasta el <strong>${fechaLegible(fecha)}</strong>. Ahora hay <strong>${total}</strong> foto(s) de ${familiasConFotos} familia(s)${sinEnviar ? `, ${sinEnviar} familia(s) aún sin recibirlas` : ''}.
+      </p>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <input id="input-fecha-borrado" type="date" value="${fecha}" class="px-3 py-2 rounded-xl bg-hielo-50 border border-hielo-200 text-xs font-bold text-codegra-800" />
+      <button type="button" onclick="guardarFechaBorradoFotos(document.getElementById('input-fecha-borrado').value)" class="px-3 py-2 rounded-xl bg-hielo-100 hover:bg-hielo-200 text-codegra-800 text-xs font-bold cursor-pointer">Guardar fecha</button>
+      ${total > 0 ? `<button type="button" onclick="borrarTodasLasFotosEvento()" class="px-3 py-2 rounded-xl bg-navidad-600 hover:bg-navidad-700 text-white text-xs font-bold cursor-pointer">Borrar todas las fotos del evento</button>` : ''}
+    </div>`;
+}
+
+/** Al entrar como admin, si la fecha ya pasó y quedan fotos, se avisa una vez. */
+function avisoBorradoAlEntrar() {
+  if (!esAdmin() || APP.demoMode) return;
+  if (new Date().toISOString().slice(0, 10) >= fechaBorradoFotos() && totalFotosEvento() > 0) {
+    showToast(`Ha pasado la fecha de conservación de fotos (${fechaLegible(fechaBorradoFotos())}). Bórralas desde «Actividad y Admin».`, 'warning');
+  }
+}
+
+async function borrarTodasLasFotosEvento() {
+  if (!esAdmin()) return showToast('Solo el administrador puede hacerlo', 'error');
+  const familias = APP.familias.filter(f => Number(APP.estado.nfotos?.[f.id] || 0) > 0);
+  const total = totalFotosEvento();
+  const sinEnviar = fotosPendientes(false).length;
+  const texto = prompt(
+    `Vas a BORRAR ${total} foto(s) de ${familias.length} familia(s) de Google Drive.\n` +
+    (sinEnviar ? `⚠️ ${sinEnviar} familia(s) aún NO han recibido sus fotos.\n` : '') +
+    `Irán a la papelera de Drive (30 días para recuperarlas).\n\nEscribe BORRAR para confirmar:`);
+  if (texto !== 'BORRAR') return showToast('Borrado cancelado', 'info');
+
+  let ok = 0;
+  const errores = [];
+  for (const f of familias) {
+    try {
+      await apiCall('borrarTodasFotos', f.id);
+      APP.estado.nfotos[f.id] = 0;
+      APP.fotosPorFamiliaCache[f.id] = [];
+      if (APP.galeriasVistas) APP.galeriasVistas[f.id] = [];
+      ok++;
+    } catch (e) {
+      errores.push(`${f.id}: ${e.message}`);
+    }
+  }
+  actualizarKPIs();
+  if (typeof renderTablaFamilias === 'function') renderTablaFamilias();
+  renderListaCorreos();
+  pintarAvisoBorradoFotos();
+  if (errores.length) showToast(`Fotos borradas de ${ok} familias. Errores: ${errores.join(' · ')}`, 'error');
+  else showToast(`Fotos borradas de ${ok} familia(s)`, 'success');
+}
+/* ---------- FIN BLOQUE 6 ---------- */
+
+/* =====================================================================
+ * FIN ARCHIVO: js/envios.js
+ * ===================================================================== */

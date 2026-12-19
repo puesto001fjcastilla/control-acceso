@@ -129,6 +129,7 @@ function renderListaCorreos() {
         </div>
       </div>`;
   }).join('');
+  if (typeof actualizarBotonesMasivos === 'function') actualizarBotonesMasivos();
   refreshIcons();
 }
 /* ---------- FIN BLOQUE: Listado y Filtrado de Familias ---------- */

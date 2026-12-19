@@ -161,6 +161,14 @@ async function mockApiCall(fn, ...args) {
       db.log.unshift([new Date().toLocaleString('es-ES'), APP.user.u, o.prueba ? 'correo_prueba' : 'correo', o.id || '', '', '', o.to]);
       return { fecha };
     }
+    case 'enviarFotosColegiado': {
+      const [o] = args;
+      const fecha = new Date().toLocaleString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+      const n = db.nfotos[o.id] || 0;
+      if (!n) throw new Error('Este colegiado no tiene fotos');
+      db.log.unshift([new Date().toLocaleString('es-ES'), APP.user.u, 'correo_fotos', o.id || '', '', '', o.to]);
+      return { fecha, totalFotos: n };
+    }
     case 'verLog':
       return { url: 'https://docs.google.com/spreadsheets', filas: db.log };
     case 'usuarios':
