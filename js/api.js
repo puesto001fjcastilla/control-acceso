@@ -98,6 +98,12 @@ async function mockApiCall(fn, ...args) {
     }
     case 'fotosFamilia':
       return db.fotosGaleria[args[0]] || [];
+    case 'fotoCompleta': {
+      const [id, fileId] = args;
+      const ft = (db.fotosGaleria[id] || []).find(x => x.id === fileId);
+      if (!ft) throw new Error('Foto no encontrada');
+      return { dataUrl: ft.dataUrl, nombre: ft.nombre };
+    }
     case 'borrarFoto': {
       const [id, fileId] = args;
       if (db.fotosGaleria[id]) {

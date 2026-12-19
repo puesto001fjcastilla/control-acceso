@@ -27,6 +27,7 @@ const APP = {
   marcoSeleccionado: 'bastones',
   perfilFamiliaId: null,
   fotosPorFamiliaCache: {},
+  galeriasVistas: {},   // galerías ya abiertas en Censo (reabrir = instantáneo)
   scanners: { puerta: null, fotos: null },
   demoDB: null
 };

@@ -318,6 +318,7 @@ async function procesarFotoCapturada(event) {
     const r = await apiCall('subirFoto', { id: f.id, b64: base64, ts: Date.now() });
 
     APP.estado.nfotos[f.id] = r.n;
+    delete APP.galeriasVistas[f.id]; // la galería de Censo se recargará con la foto nueva
     if (!APP.fotosPorFamiliaCache[f.id]) APP.fotosPorFamiliaCache[f.id] = [];
     APP.fotosPorFamiliaCache[f.id].push({
       id: 'local_' + Date.now(),

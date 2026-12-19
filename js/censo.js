@@ -188,15 +188,57 @@ async function abrirPerfilFamilia(id) {
   document.getElementById('modal-perfil-familia')?.classList.remove('hidden');
   refreshIcons();
 
+  // Si ya habíamos visto esta galería, la mostramos al instante y la refrescamos detrás.
+  const vista = APP.galeriasVistas[id];
+  if (vista) renderGaleriaPerfil(vista);
+
   try {
     let fotos = await apiCall('fotosFamilia', id);
     if ((!fotos || fotos.length === 0) && APP.fotosPorFamiliaCache[id]) {
       fotos = APP.fotosPorFamiliaCache[id];
     }
-    renderGaleriaPerfil(fotos || []);
+    fotos = fotos || [];
+    // Conservamos las fotos grandes que ya se habían descargado.
+    (vista || []).forEach(v => {
+      const n = fotos.find(x => x.id && x.id === v.id);
+      if (n && v.full) n.full = v.full;
+    });
+    APP.galeriasVistas[id] = fotos;
+    if (APP.perfilFamiliaId === id) renderGaleriaPerfil(fotos);
   } catch (e) {
-    renderGaleriaPerfil(APP.fotosPorFamiliaCache[id] || [], e.message);
+    if (APP.perfilFamiliaId === id && !vista) renderGaleriaPerfil(APP.fotosPorFamiliaCache[id] || [], e.message);
+    else if (vista) showToast('No se pudo actualizar la galería: ' + e.message, 'warning');
   }
+}
+
+/** Devuelve la foto a tamaño completo. El servidor nuevo manda miniaturas en la galería
+ *  (completa === false) y la grande se pide solo al ampliar o descargar.
+ *  Con el servidor antiguo la galería ya trae la foto grande y no se pide nada. */
+async function fotoGrande(ft, famId = APP.perfilFamiliaId) {
+  if (!ft) return '';
+  if (ft.completa !== false) return ft.dataUrl;
+  if (ft.full) return ft.full;
+  try {
+    const r = await apiCall('fotoCompleta', famId, ft.id);
+    ft.full = r && r.dataUrl ? r.dataUrl : ft.dataUrl;
+  } catch (e) {
+    showToast('No se pudo cargar la foto grande: ' + e.message, 'warning');
+    return ft.dataUrl;
+  }
+  return ft.full;
+}
+
+async function descargarFotoGaleria(idx) {
+  const ft = GALERIA_ACTUAL[idx];
+  if (!ft) return;
+  showToast('Preparando descarga...', 'info');
+  const src = await fotoGrande(ft);
+  const a = document.createElement('a');
+  a.href = src;
+  a.download = ft.nombre || 'foto_navidad.jpg';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
 }
 
 function renderGaleriaPerfil(fotos, errorMsg = '') {
@@ -223,12 +265,12 @@ function renderGaleriaPerfil(fotos, errorMsg = '') {
 
   grid.innerHTML = GALERIA_ACTUAL.map((ft, idx) => `
     <div class="group relative rounded-2xl overflow-hidden border-2 border-hielo-200 bg-hielo-50 aspect-[3/4] shadow-xs">
-      <img src="${ft.dataUrl}" alt="Retrato ${idx + 1}" onclick="abrirZoomIndex(${idx})"
+      <img src="${ft.dataUrl}" alt="Retrato ${idx + 1}" loading="lazy" decoding="async" onclick="abrirZoomIndex(${idx})"
         class="w-full h-full object-cover cursor-pointer group-hover:scale-105 transition-transform duration-300" />
       <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent p-2 flex items-center justify-between text-white">
         <span class="text-[11px] font-bold">#${idx + 1} · ${escapeHtml(ft.fecha || '')}</span>
         <div class="flex items-center gap-1">
-          <a href="${ft.dataUrl}" download="${escapeHtml(ft.nombre || 'foto_navidad.jpg')}" onclick="event.stopPropagation()"
+          <a href="#" onclick="event.preventDefault(); event.stopPropagation(); descargarFotoGaleria(${idx})"
             class="p-1.5 rounded-lg bg-white/20 hover:bg-white/40 text-white" title="Descargar">
             <i data-lucide="download" class="w-3.5 h-3.5"></i>
           </a>
@@ -249,8 +291,23 @@ function abrirZoomIndex(idx) {
   const img = document.getElementById('zoom-img-src');
   const dl = document.getElementById('zoom-img-dl');
   const cnt = document.getElementById('zoom-counter');
-  if (img) img.src = ft.dataUrl;
-  if (dl) { dl.href = ft.dataUrl; dl.download = ft.nombre || 'foto_navidad.jpg'; }
+  // Primero la miniatura (al instante) y después la foto grande cuando llegue.
+  if (img) img.src = ft.full || ft.dataUrl;
+  const listo = ft.completa !== false || !!ft.full;
+  if (dl) {
+    dl.href = ft.full || ft.dataUrl;
+    dl.download = ft.nombre || 'foto_navidad.jpg';
+    dl.classList.toggle('pointer-events-none', !listo);
+    dl.classList.toggle('opacity-50', !listo);
+  }
+  if (!listo) {
+    const pedida = ZOOM_IDX;
+    fotoGrande(ft).then(src => {
+      if (ZOOM_IDX !== pedida || GALERIA_ACTUAL[pedida] !== ft) return;
+      if (img) img.src = src;
+      if (dl) { dl.href = src; dl.classList.remove('pointer-events-none', 'opacity-50'); }
+    });
+  }
   if (cnt) cnt.textContent = `${ZOOM_IDX + 1} / ${GALERIA_ACTUAL.length}`;
   document.getElementById('zoom-prev')?.classList.toggle('hidden', GALERIA_ACTUAL.length <= 1);
   document.getElementById('zoom-next')?.classList.toggle('hidden', GALERIA_ACTUAL.length <= 1);
@@ -279,6 +336,7 @@ async function confirmarBorrarFoto(famId, fileId) {
       APP.fotosPorFamiliaCache[famId] = APP.fotosPorFamiliaCache[famId].filter(ft => ft.id !== fileId);
     }
     const nuevas = GALERIA_ACTUAL.filter(ft => ft.id !== fileId);
+    APP.galeriasVistas[famId] = nuevas;
     cerrarModal('modal-foto-zoom');
     renderGaleriaPerfil(nuevas);
     actualizarKPIs();
@@ -303,6 +361,7 @@ async function confirmarBorrarTodasFotos() {
     await apiCall('borrarTodasFotos', famId);
     APP.estado.nfotos[famId] = 0;
     APP.fotosPorFamiliaCache[famId] = [];
+    APP.galeriasVistas[famId] = [];
     renderGaleriaPerfil([]);
     actualizarKPIs();
     renderTablaFamilias();
@@ -427,6 +486,7 @@ async function ejecutarVaciarCenso(e) {
     await apiCall('vaciarCenso', clave);
     APP.firmasCache = {};
     APP.fotosPorFamiliaCache = {};
+    APP.galeriasVistas = {};
     cerrarModal('modal-vaciar-censo');
     await sincronizarTodo(false);
     showToast('Censo vaciado correctamente (0 colegiados)', 'success');

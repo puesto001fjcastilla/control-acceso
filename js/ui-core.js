@@ -87,6 +87,7 @@ function reiniciarDatosDemo() {
   if (!esAdmin() || !APP.demoMode) return;
   APP.demoDB = crearDatosDemoIniciales();
   APP.fotosPorFamiliaCache = {};
+  APP.galeriasVistas = {};
   APP.familiaFotoActiva = null;
   document.getElementById('fotomaton-activo')?.classList.add('hidden');
   document.getElementById('fotomaton-empty')?.classList.remove('hidden');
@@ -218,6 +219,7 @@ function cerrarSesion() {
   // (Las entradas pendientes de envío se conservan y se enviarán al volver a entrar.)
   if (typeof borrarCopiaLocalDatos === 'function') borrarCopiaLocalDatos();
   APP.firmasCache = {};
+  APP.galeriasVistas = {};
   if (typeof CACHE_TARJETAS === 'object') Object.keys(CACHE_TARJETAS).forEach(k => delete CACHE_TARJETAS[k]);
   if (typeof actualizarIndicadorConexion === 'function') actualizarIndicadorConexion();
   if (typeof cerrarRecuento === 'function') cerrarRecuento();
