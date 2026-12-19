@@ -62,7 +62,7 @@
 
   <!-- INICIO SUBBLOQUE: Estilos propios y librerías externas -->
   <link rel="stylesheet" href="./css/styles.css?v=11" />
-  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://unpkg.com/lucide@1.94.0/dist/umd/lucide.min.js"></script>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <!-- FIN SUBBLOQUE: Estilos propios y librerías externas -->
@@ -195,6 +195,11 @@
               </span>
             </div>
 
+            <button onclick="abrirRecuento()" title="Recuento en directo"
+              class="p-2.5 rounded-xl bg-white hover:bg-hielo-100 text-codegra-800 border border-hielo-200 shadow-xs transition-all active:scale-95 cursor-pointer">
+              <i data-lucide="chart-column" class="w-4 h-4"></i>
+            </button>
+
             <button onclick="sincronizarTodo(true)" title="Actualizar datos"
               class="p-2.5 rounded-xl bg-white hover:bg-hielo-100 text-codegra-800 border border-hielo-200 shadow-xs transition-all active:scale-95 cursor-pointer">
               <i id="sync-icon" data-lucide="refresh-cw" class="w-4 h-4"></i>
@@ -270,17 +275,18 @@
 
   <!-- INICIO BLOQUE: Scripts de la aplicación (en orden de carga) -->
   <script src="./js/config.js?v=3"></script>
-  <script src="./js/api.js?v=3"></script>
-  <script src="./js/media.js?v=8"></script>
+  <script src="./js/api.js?v=4"></script>
+  <script src="./js/media.js?v=9"></script>
   <script src="./js/loader.js?v=3"></script>
   <script src="./js/fx.js?v=3"></script>
-  <script src="./js/ui-core.js?v=2"></script>
-  <script src="./js/puerta.js?v=2"></script>
-  <script src="./js/fotomaton.js?v=3"></script>
+  <script src="./js/ui-core.js?v=3"></script>
+  <script src="./js/puerta.js?v=3"></script>
+  <script src="./js/fotomaton.js?v=4"></script>
   <script src="./js/censo.js?v=2"></script>
   <script src="./js/importador.js?v=2"></script>
   <script src="./js/correos.js?v=4"></script>
   <script src="./js/admin.js?v=2"></script>
+  <script src="./js/extras.js?v=1"></script>
   <!-- FIN BLOQUE: Scripts de la aplicación -->
 
   <!-- INICIO SUBBLOQUE: Registro del service worker (app instalable) -->

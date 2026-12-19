@@ -214,6 +214,11 @@ function cerrarSesion() {
   localStorage.removeItem(STORAGE_KEYS.TOKEN);
   localStorage.removeItem(STORAGE_KEYS.USER);
   localStorage.setItem(STORAGE_KEYS.DEMO_ACTIVE, 'false');
+  // Protección de datos: al salir se borra la copia del censo guardada en este móvil.
+  // (Las entradas pendientes de envío se conservan y se enviarán al volver a entrar.)
+  if (typeof borrarCopiaLocalDatos === 'function') borrarCopiaLocalDatos();
+  if (typeof actualizarIndicadorConexion === 'function') actualizarIndicadorConexion();
+  if (typeof cerrarRecuento === 'function') cerrarRecuento();
   document.getElementById('view-app')?.classList.add('hidden');
   document.getElementById('view-login')?.classList.remove('hidden');
   document.getElementById('desk-usuarios-activos-box')?.classList.add('hidden');
@@ -326,6 +331,9 @@ function construirNavegacion() {
     document.getElementById('btn-importar-csv')?.classList.remove('hidden');
     document.getElementById('btn-nueva-familia')?.classList.remove('hidden');
   }
+  if (esAdmin() || tienePermiso('exportar')) {
+    document.getElementById('btn-exportar-asistencia')?.classList.remove('hidden');
+  }
   if (esAdmin()) {
     document.getElementById('btn-vaciar-censo')?.classList.remove('hidden');
     document.getElementById('btn-borrar-log')?.classList.remove('hidden');
@@ -407,17 +415,36 @@ async function sincronizarTodo(notificar = false) {
       sent: {}, cuota: 0, entradas: {}, fotos: {}, nfotos: {},
       ...(est || {})
     };
+    if (!APP.estado.entradas) APP.estado.entradas = {};
+
+    // Las entradas guardadas sin conexión aún no están en el servidor: siguen contando como "dentro".
+    if (typeof colaEntradas === 'function') {
+      colaEntradas().forEach(it => { if (!APP.estado.entradas[it.id]) APP.estado.entradas[it.id] = it.hora; });
+    }
+    if (typeof guardarCopiaLocalDatos === 'function') guardarCopiaLocalDatos();
 
     actualizarKPIs();
     if (typeof renderListaPuerta === 'function') renderListaPuerta();
     if (typeof renderTablaFamilias === 'function') renderTablaFamilias();
     if (typeof renderListaCorreos === 'function') renderListaCorreos();
+    if (typeof pintarRecuento === 'function') pintarRecuento();
 
     if (notificar) showToast('Datos actualizados correctamente', 'success');
+    if (typeof sincronizarColaPendiente === 'function') sincronizarColaPendiente();
   } catch (e) {
+    // Sin conexión: usamos la última copia guardada en el móvil para que la puerta siga funcionando.
+    if (e.esRed && typeof cargarCopiaLocalDatos === 'function' && cargarCopiaLocalDatos()) {
+      actualizarKPIs();
+      if (typeof renderListaPuerta === 'function') renderListaPuerta();
+      if (typeof renderTablaFamilias === 'function') renderTablaFamilias();
+      if (typeof renderListaCorreos === 'function') renderListaCorreos();
+      showToast('Sin conexión: usando los últimos datos guardados en este móvil', 'warning');
+      return;
+    }
     showToast(e.message, 'error');
     throw e;
   } finally {
+    if (typeof actualizarIndicadorConexion === 'function') actualizarIndicadorConexion();
     const iconEnd = document.getElementById('sync-icon');
     if (iconEnd) iconEnd.classList.remove('animate-spin');
   }

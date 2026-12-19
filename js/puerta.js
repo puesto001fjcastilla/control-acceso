@@ -16,6 +16,12 @@ async function procesarLecturaPuerta(raw) {
   const fam = APP.familias.find(f => f.id === id);
   const nomCompleto = fam ? nombreCompletoFam(fam) : id;
 
+  // Sin conexión (el móvil lo sabe): no esperamos, guardamos la entrada en el móvil.
+  if (!APP.demoMode && navigator.onLine === false && typeof registrarEntradaSinConexion === 'function') {
+    registrarEntradaSinConexion(id, firma, fam, nomCompleto, resBox);
+    return;
+  }
+
   try {
     const r = await apiCall('pasar', id, horaActual(), firma);
     if (!resBox) return;
@@ -65,20 +71,29 @@ async function procesarLecturaPuerta(raw) {
             <span>Guardar extras en su ficha</span>
           </button>
         </div>`;
+      avisoEscaneo('ok');
       showToast(`Entrada registrada: ${nomCompleto}`, 'success');
     } else if (r.motivo === 'qr_invalido') {
       resBox.className = 'mt-4 rounded-2xl p-4 border-2 bg-navidad-50 border-navidad-200 text-navidad-700';
       resBox.innerHTML = `<p class="font-bold text-sm">⛔ QR NO VÁLIDO O MANIPULADO</p><p class="text-xs mt-1">La firma criptográfica no coincide con el código ${escapeHtml(id)}.</p>`;
+      avisoEscaneo('error');
       showToast('QR inválido detectado', 'error');
     } else {
       resBox.className = 'mt-4 rounded-2xl p-4 border-2 bg-estrella-100/70 border-estrella-400 text-amber-900';
       resBox.innerHTML = `
         <p class="font-festive text-sm font-bold">⚠️ ESTE COLEGIADO YA ENTRÓ (${escapeHtml(r.when)})</p>
         <p class="text-xs font-semibold mt-0.5">${escapeHtml(nomCompleto)}</p>`;
+      avisoEscaneo('repetido');
       showToast(`Ya había entrado a las ${r.when}`, 'warning');
     }
     refreshIcons();
   } catch (err) {
+    // Fallo de conexión: la entrada se guarda en el móvil y se envía sola al volver la red.
+    if (err.esRed && !APP.demoMode && typeof registrarEntradaSinConexion === 'function') {
+      registrarEntradaSinConexion(id, firma, fam, nomCompleto, resBox);
+      return;
+    }
+    avisoEscaneo('error');
     showToast(err.message, 'error');
   }
 }

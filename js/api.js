@@ -8,18 +8,33 @@ async function apiCall(fn, ...args) {
     throw new Error('No hay URL de servidor configurada.');
   }
 
+  // Límite de espera SOLO para la lectura de la puerta: con wifi malo, mejor guardar la
+  // entrada en el móvil a los 15 s que dejar la cola parada. Subir fotos, enviar correos,
+  // importar, etc. no tienen límite (pueden tardar más y no deben cortarse).
+  const TIEMPO_MAX_MS = 15000;
+  const conLimite = fn === 'pasar';
+  const controlador = conLimite && typeof AbortController === 'function' ? new AbortController() : null;
+  const temporizador = controlador ? setTimeout(() => controlador.abort(), TIEMPO_MAX_MS) : null;
+
   let res;
+  let rawText;
   try {
     res = await fetch(APP.apiUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ fn, token: APP.token, args })
+      body: JSON.stringify({ fn, token: APP.token, args }),
+      signal: controlador ? controlador.signal : undefined
     });
+    rawText = await res.text();
   } catch (netErr) {
-    throw new Error('Error de red al conectar con Google Apps Script.');
+    // esRed = true permite a la puerta guardar la entrada en el móvil y enviarla después.
+    const err = new Error('Sin conexión con el servidor. Revisa el wifi o los datos móviles.');
+    err.esRed = true;
+    throw err;
+  } finally {
+    if (temporizador) clearTimeout(temporizador);
   }
 
-  const rawText = await res.text();
   let json;
   try {
     json = JSON.parse(rawText);

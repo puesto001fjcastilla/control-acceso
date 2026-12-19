@@ -12,10 +12,10 @@ const NOMBRES_MARCOS = {
 };
 
 const RUTAS_MARCOS = {
-  belen: './assets/photoframes/belen.png',
-  bastones: './assets/photoframes/bastones y bolardos.png',
-  acebo: './assets/photoframes/acebo y bolas.png',
-  postal: './assets/photoframes/postal y recuerdo.png'
+  belen: './assets/photoframes/belen.webp',
+  bastones: './assets/photoframes/bastones y bolardos.webp',
+  acebo: './assets/photoframes/acebo y bolas.webp',
+  postal: './assets/photoframes/postal y recuerdo.webp'
 };
 
 function obtenerMarcoDefecto() {
@@ -204,6 +204,7 @@ async function procesarLecturaFoto(raw) {
         : `✓ Turno de fotos activado para ${nomCompleto}`;
 
       activarPanelDisparoFoto();
+      avisoEscaneo('ok');
       showToast('Colegiado listo en el set de fotos', 'success');
     } else {
       resBox.className = 'rounded-2xl p-3.5 border bg-navidad-50 border-navidad-200 text-navidad-700 text-xs';
@@ -225,9 +226,11 @@ async function procesarLecturaFoto(raw) {
       } else {
         resBox.innerHTML = `<strong>⛔ QR no válido.</strong>`;
       }
+      avisoEscaneo(r.motivo === 'ya_foto' ? 'repetido' : 'error');
       showToast('No se pudo activar el turno de fotos', 'error');
     }
   } catch (err) {
+    avisoEscaneo('error');
     showToast(err.message, 'error');
   }
 }
@@ -248,6 +251,12 @@ async function registrarEntradaDesdeFotomaton(id) {
 function activarPanelDisparoFoto() {
   const f = APP.familiaFotoActiva;
   if (!f) return;
+  // Cada familia NUEVA empieza con la casilla de permiso sin marcar
+  // (con la misma familia se mantiene entre foto y foto).
+  if (APP.permisoFotoFamiliaId !== f.id) {
+    APP.permisoFotoFamiliaId = f.id;
+    if (typeof reiniciarPermisoFoto === 'function') reiniciarPermisoFoto();
+  }
   document.getElementById('fotomaton-empty')?.classList.add('hidden');
   document.getElementById('fotomaton-activo')?.classList.remove('hidden');
   const elId = document.getElementById('fm-fam-id');
@@ -269,6 +278,7 @@ function activarPanelDisparoFoto() {
 
 function cerrarTurnoFoto() {
   APP.familiaFotoActiva = null;
+  APP.permisoFotoFamiliaId = null;
   document.getElementById('fotomaton-activo')?.classList.add('hidden');
   document.getElementById('fotomaton-empty')?.classList.remove('hidden');
   document.getElementById('badge-fotos-subidas')?.classList.add('hidden');
