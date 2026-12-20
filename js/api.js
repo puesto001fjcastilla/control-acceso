@@ -239,6 +239,53 @@ async function mockApiCall(fn, ...args) {
       db.cifrasAnios.sort((x, y) => x.anio - y.anio);
       return limpio;
     }
+    case 'turnosLeer': {
+      const t = db.turnos || (db.turnos = { puestos: [], tareas: [], version: 1 });
+      if (args[0] && Number(args[0]) === t.version) return { sinCambios: true, version: t.version };
+      return JSON.parse(JSON.stringify(t));
+    }
+    case 'turnosGuardarPuestos': {
+      const t = db.turnos || (db.turnos = { puestos: [], tareas: [], version: 1 });
+      t.puestos = (args[0] || []).slice(0, 40).map((p, i) => ({ id: Date.now() + i, puesto: p.puesto, u: p.u || '', quien: p.quien || '', desde: p.desde || '', hasta: p.hasta || '' }));
+      t.version++;
+      return JSON.parse(JSON.stringify(t));
+    }
+    case 'tareaAnadir': {
+      const t = db.turnos || (db.turnos = { puestos: [], tareas: [], version: 1 });
+      t.tareas.push({ id: Date.now(), texto: String(args[0]).slice(0, 200), hecha: false });
+      t.version++;
+      return JSON.parse(JSON.stringify(t));
+    }
+    case 'tareaMarcar': {
+      const t = db.turnos || (db.turnos = { puestos: [], tareas: [], version: 1 });
+      const x = t.tareas.find(y => y.id === Number(args[0]));
+      if (!x) throw new Error('Esa tarea ya no existe');
+      x.hecha = !!args[1];
+      x.por = x.hecha ? (APP.user.nombre || APP.user.u) : '';
+      x.cuando = x.hecha ? new Date().toLocaleString('es-ES') : '';
+      t.version++;
+      return JSON.parse(JSON.stringify(t));
+    }
+    case 'tareaBorrar': {
+      const t = db.turnos || (db.turnos = { puestos: [], tareas: [], version: 1 });
+      t.tareas = t.tareas.filter(y => y.id !== Number(args[0]));
+      t.version++;
+      return JSON.parse(JSON.stringify(t));
+    }
+    case 'copiaSeguridad': {
+      const fecha = new Date().toLocaleString('es-ES');
+      db.copias = (db.copias || 0) + 1;
+      db.copiaUltima = fecha;
+      return { url: 'https://docs.google.com/spreadsheets/', fecha, colegiados: db.familias.length };
+    }
+    case 'copiasInfo':
+      return { ultima: db.copiaUltima || '', total: db.copias || 0 };
+    case 'borrarCopiasSeguridad': {
+      if (!args[0]) throw new Error('Contraseña de administrador incorrecta');
+      const n = db.copias || 0;
+      db.copias = 0; db.copiaUltima = '';
+      return { borradas: n };
+    }
     default:
       return true;
   }

@@ -3,6 +3,29 @@
 <!-- ===================================================================== -->
 <section id="tab-admin" class="tab-panel hidden space-y-5">
 
+  <!-- INICIO BLOQUE: Organización del evento (lo usa js/organizacion.js, solo admin) -->
+  <div id="admin-organizacion" class="hidden bg-white/95 rounded-3xl border-2 border-white shadow-card p-4 space-y-3">
+    <div>
+      <h4 class="font-festive text-sm font-bold text-codegra-800">Organización del evento</h4>
+      <p id="org-copia-info" class="text-[11px] text-slate-500">Copias de seguridad: consultando…</p>
+    </div>
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-2">
+      <button type="button" onclick="comprobarTodoListo()" class="px-3 py-2.5 rounded-xl bg-elfo-50 hover:bg-elfo-100 text-elfo-700 border border-elfo-100 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer">
+        <i data-lucide="list-checks" class="w-4 h-4"></i> ¿Está todo listo?
+      </button>
+      <button type="button" onclick="abrirRevisionCenso()" class="px-3 py-2.5 rounded-xl bg-hielo-100 hover:bg-hielo-200 text-codegra-800 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer">
+        <i data-lucide="user-search" class="w-4 h-4"></i> Revisar censo
+      </button>
+      <button type="button" onclick="hacerCopiaSeguridad(this)" class="px-3 py-2.5 rounded-xl bg-codegra-50 hover:bg-codegra-100 text-codegra-800 border border-codegra-100 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50">
+        <i data-lucide="save" class="w-4 h-4"></i> Copia de seguridad
+      </button>
+      <button type="button" onclick="abrirCierreEvento()" class="px-3 py-2.5 rounded-xl bg-navidad-50 hover:bg-navidad-100 text-navidad-700 border border-navidad-200 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer">
+        <i data-lucide="flag" class="w-4 h-4"></i> Cierre del evento
+      </button>
+    </div>
+  </div>
+  <!-- FIN BLOQUE: Organización del evento -->
+
   <!-- INICIO BLOQUE: Conservación y borrado de fotos (lo rellena js/envios.js) -->
   <div id="admin-borrado-fotos" class="hidden"></div>
   <!-- FIN BLOQUE: Conservación y borrado de fotos -->

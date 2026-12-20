@@ -400,6 +400,7 @@ function cambiarTab(id) {
   if (id === 'admin') {
     actualizarUIEntorno();
     if (typeof pintarAvisoBorradoFotos === 'function') pintarAvisoBorradoFotos();
+    if (typeof pintarTarjetaOrganizacion === 'function') pintarTarjetaOrganizacion();
     if (typeof actualizarPrevisualizacionMarcoAdmin === 'function') {
       actualizarPrevisualizacionMarcoAdmin(obtenerMarcoDefecto());
     }

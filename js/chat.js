@@ -58,6 +58,10 @@ function iniciarChat() {
 
 function detenerChat() {
   CHAT.activo = false;
+  if (typeof TURNOS !== 'undefined') {
+    clearTimeout(TURNOS.timer);
+    Object.assign(TURNOS, { datos: null, version: 0, usuarios: null, editando: false });
+  }
   clearTimeout(CHAT.timer);
   CHAT.timer = null;
   CHAT.mensajes = [];
@@ -216,6 +220,12 @@ function abrirChat() {
             </button>
           </div>
         </div>
+        <div class="flex gap-1 px-3 py-2 bg-white border-b border-hielo-200">
+          <button id="chat-pestana-muro" type="button" onclick="cambiarPestanaChat('muro')" class="flex-1 py-2 text-xs font-bold rounded-xl cursor-pointer bg-codegra-800 text-white">Chat</button>
+          <button id="chat-pestana-turnos" type="button" onclick="cambiarPestanaChat('turnos')" class="flex-1 py-2 text-xs font-bold rounded-xl cursor-pointer text-codegra-800 hover:bg-hielo-100">Turnos y tareas</button>
+        </div>
+        <div id="chat-panel-turnos" class="hidden flex-1 overflow-y-auto"></div>
+        <div id="chat-panel-muro" class="flex-1 flex flex-col min-h-0">
         <div id="chat-vaciar-box" class="hidden px-5 py-3 bg-navidad-50 border-b border-navidad-100">
           <p class="text-xs font-bold text-navidad-700 mb-2">Se borrarán todos los mensajes para todos. Escribe tu contraseña de administrador:</p>
           <div class="flex gap-2">
@@ -239,6 +249,7 @@ function abrirChat() {
             <i data-lucide="send" class="w-5 h-5"></i>
           </button>
         </form>
+        </div>
       </div>`;
     document.body.appendChild(modal);
     const ta = modal.querySelector('#chat-texto');
@@ -271,6 +282,7 @@ function abrirChat() {
 function cerrarChat() {
   const modal = document.getElementById('modal-chat');
   if (modal) modal.classList.add('hidden');
+  if (typeof TURNOS !== 'undefined') clearTimeout(TURNOS.timer);
   if (!CHAT.abierto) return;
   CHAT.abierto = false;
   marcarChatLeido_();
@@ -456,6 +468,7 @@ async function borrarMensajeChat(id) {
 }
 
 function mostrarVaciarChat() {
+  if (typeof cambiarPestanaChat === 'function') cambiarPestanaChat('muro');
   document.getElementById('chat-vaciar-box')?.classList.remove('hidden');
   document.getElementById('chat-vaciar-clave')?.focus();
 }

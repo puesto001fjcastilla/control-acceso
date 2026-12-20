@@ -149,6 +149,7 @@ async function ejecutarEnvioMasivo({ titulo, lista, enviarUno, alTerminar }) {
 async function enviarInvitacionesMasivo() {
   if (ENVIO_MASIVO.activo) return showToast('Ya hay un envío en marcha', 'warning');
   if (!tienePermiso('correos')) return showToast('No tienes permiso para enviar correos', 'error');
+  if (typeof pararEnvioPorCenso === 'function' && pararEnvioPorCenso()) return;
 
   const yaEnviadas = APP.familias.filter(f => f.email && APP.estado.sent?.[f.id]).length;
   let incluir = false;
