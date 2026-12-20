@@ -341,7 +341,7 @@ function pintarRecuento() {
       ${tarjeta('Familias dentro', `${d.familiasDentro}<span class="text-2xl text-codegra-200"> / ${d.familiasTotal}</span>`, `${pct}% han llegado · faltan ${d.familiasTotal - d.familiasDentro}`, 'text-white')}
       ${tarjeta('Niños en el salón', `${d.ninosDentro}<span class="text-2xl text-codegra-200"> / ${d.ninosTotal}</span>`, 'Incluye niños extra añadidos en puerta', 'text-estrella-400')}
       ${tarjeta('Adultos dentro', d.adultosDentro, 'Colegiado/a + adultos extra', 'text-hielo-200')}
-      ${tarjeta('Fotos hechas', d.fotos, `${d.familiasFoto} familias han pasado por el fotomatón`, 'text-navidad-500')}
+      ${tarjeta('Fotos hechas', d.fotos, `${d.familiasFoto} familias se han hecho la foto`, 'text-navidad-500')}
       <div class="sm:col-span-2 rounded-full bg-white/10 h-4 overflow-hidden">
         <div class="h-full bg-elfo-600 rounded-full transition-all" style="width:${pct}%"></div>
       </div>
@@ -366,7 +366,7 @@ function exportarAsistenciaCSV() {
     return `"${seguro.replace(/"/g, '""')}"`;
   };
   const cab = ['ID', 'Nº colegiado', 'Nombre', 'Apellidos', 'Email', 'Móvil', 'Menores', 'Nº menores',
-    'Adultos extra', 'Niños extra', 'Entrada', 'Hora entrada', 'Hora fotomatón', 'Nº fotos', 'Invitación enviada', 'Observaciones'];
+    'Adultos extra', 'Niños extra', 'Entrada', 'Hora entrada', 'Hora foto', 'Nº fotos', 'Invitación enviada', 'Observaciones'];
   const filas = fams.map(f => [
     f.id, f.num, f.nombre, f.apellidos, f.email, f.movil,
     (f.kids || []).join(', '), (f.kids || []).length,

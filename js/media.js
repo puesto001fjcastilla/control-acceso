@@ -471,10 +471,10 @@ async function dibujarTarjetaInvitacion_(fam) {
   ctx.font = '700 17px "Plus Jakarta Sans", sans-serif';
   ctx.fillText(`Necesario para la ENTRADA y para la/s foto/s  ·  ID: ${fam.id}`, W / 2, avisoY + 64);
 
-  // Aviso de imagen: usar el QR en el fotomatón = autorizar la foto
+  // Aviso de imagen: usar el QR en el puesto de fotos = autorizar la foto
   ctx.fillStyle = '#475569';
   ctx.font = '600 14px "Plus Jakarta Sans", sans-serif';
-  ctx.fillText('📸 Al presentar este QR en el fotomatón autorizáis la foto de vuestra familia', W / 2, avisoY + 92);
+  ctx.fillText('📸 Al presentar este QR en el puesto de fotos autorizáis la foto de vuestra familia', W / 2, avisoY + 92);
   /* ---------- FIN BLOQUE: 7. Aviso destacado inferior (QR Entrada + Foto) ---------- */
 
   const dataUrl = card.toDataURL('image/png');

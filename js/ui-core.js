@@ -276,7 +276,7 @@ function interactuarMascota() {
 
   const frases = [
     `¡Feliz Navidad! Ya han entrado ${dentro} de ${total} colegiados.`,
-    `¡Llevamos ${fotos} fotos mágicas guardadas en el fotomatón!`,
+    `¡Llevamos ${fotos} fotos mágicas con Papá Noel!`,
     `Consejo de reno: en Puerta puedes sumar adultos o niños extra con un toque.`,
     `¿Sabías que cada invitación QR es única y lleva los nombres de los peques?`,
     `¡Sigo guiando el trineo mientras vosotros organizáis la fiesta!`
@@ -305,7 +305,7 @@ function toggleMascotaVisible(visible) {
 function construirNavegacion() {
   const items = [
     { id: 'puerta', label: 'Puerta', fullLabel: 'Control de Puerta', icon: 'scan-line', show: tienePermiso('entrada') },
-    { id: 'fotos', label: 'Fotomatón', fullLabel: 'Fotomatón Papá Noel', icon: 'camera', show: tienePermiso('foto') },
+    { id: 'fotos', label: 'Fotos', fullLabel: 'Fotos con Papá Noel', icon: 'camera', show: tienePermiso('foto') },
     { id: 'familias', label: 'Censo', fullLabel: 'Censo de Colegiados', icon: 'users', show: true },
     { id: 'correos', label: 'Tarjetas QR', fullLabel: 'Tarjetas QR y Correos', icon: 'mail', show: tienePermiso('correos') },
     { id: 'admin', label: 'Admin', fullLabel: 'Actividad y Admin', icon: 'shield-check', show: tienePermiso(['log', 'admin']) }
@@ -362,7 +362,7 @@ function cambiarTab(id) {
 
   const titulos = {
     puerta: ['Control de Puerta', 'Acreditación por colegiado/a con QR único o listado'],
-    fotos: ['Fotomatón Papá Noel', 'Marcos navideños con logos oficiales y Drive'],
+    fotos: ['Fotos con Papá Noel', 'Marcos navideños con logos oficiales y Drive'],
     familias: ['Censo de Colegiados', '1 fila por colegiado/a · Menores inscritos y galería'],
     correos: ['Tarjetas QR y Correos', 'Pase único por colegiado con nombres de sus menores'],
     admin: ['Actividad y Admin', 'Configuración del sistema, auditoría y usuarios']
@@ -371,7 +371,7 @@ function cambiarTab(id) {
     const t = document.getElementById('header-title');
     const s = document.getElementById('header-subtitle');
     if (t) t.textContent = titulos[id][0];
-    const corto = { puerta: 'Puerta', fotos: 'Fotomatón', familias: 'Censo', correos: 'Tarjetas QR', admin: 'Admin' }[id];
+    const corto = { puerta: 'Puerta', fotos: 'Fotos', familias: 'Censo', correos: 'Tarjetas QR', admin: 'Admin' }[id];
     const tc = document.getElementById('header-title-corto');
     if (tc) tc.textContent = corto || titulos[id][0];
     if (s) s.textContent = titulos[id][1];

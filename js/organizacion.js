@@ -415,7 +415,7 @@ async function editarPuestos() {
   }
   const panel = document.getElementById('chat-panel-turnos');
   const filas = (TURNOS.datos?.puestos || []).slice();
-  if (!filas.length) filas.push({ puesto: 'Puerta principal' }, { puesto: 'Fotomatón' });
+  if (!filas.length) filas.push({ puesto: 'Puerta principal' }, { puesto: 'Fotos con Papá Noel' });
   panel.innerHTML = `
     <div class="p-4 space-y-3">
       <p class="font-festive font-bold text-codegra-900">Editar puestos</p>

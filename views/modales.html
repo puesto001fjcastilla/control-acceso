@@ -35,7 +35,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h4 class="font-festive text-base font-bold text-codegra-800 flex items-center gap-2">
               <i data-lucide="images" class="w-4 h-4 text-navidad-600"></i>
-              <span>Fotos del Fotomatón (<span id="pf-fotos-count">0</span>)</span>
+              <span>Fotos con Papá Noel (<span id="pf-fotos-count">0</span>)</span>
             </h4>
             <div class="flex flex-wrap items-center gap-2">
               <button id="pf-btn-borrar-todas" onclick="confirmarBorrarTodasFotos()" class="hidden px-3 py-1.5 rounded-xl bg-navidad-50 hover:bg-navidad-100 text-navidad-700 border border-navidad-200 text-xs font-bold flex items-center gap-1.5 cursor-pointer">
@@ -189,7 +189,7 @@
           <label class="block text-xs font-bold text-codegra-800 mb-2">Permisos habilitados</label>
           <div class="grid grid-cols-2 gap-2 text-xs">
             <label class="flex items-center gap-2 p-2 rounded-xl bg-hielo-50 border border-hielo-200 cursor-pointer"><input type="checkbox" name="usr-perm" value="entrada" class="rounded text-codegra-800" /> Puerta / Entrada</label>
-            <label class="flex items-center gap-2 p-2 rounded-xl bg-hielo-50 border border-hielo-200 cursor-pointer"><input type="checkbox" name="usr-perm" value="foto" class="rounded text-codegra-800" /> Fotomatón</label>
+            <label class="flex items-center gap-2 p-2 rounded-xl bg-hielo-50 border border-hielo-200 cursor-pointer"><input type="checkbox" name="usr-perm" value="foto" class="rounded text-codegra-800" /> Fotos</label>
             <label class="flex items-center gap-2 p-2 rounded-xl bg-hielo-50 border border-hielo-200 cursor-pointer"><input type="checkbox" name="usr-perm" value="familias_editar" class="rounded text-codegra-800" /> Editar Familias</label>
             <label class="flex items-center gap-2 p-2 rounded-xl bg-hielo-50 border border-hielo-200 cursor-pointer"><input type="checkbox" name="usr-perm" value="correos" class="rounded text-codegra-800" /> Enviar Correos</label>
             <label class="flex items-center gap-2 p-2 rounded-xl bg-hielo-50 border border-hielo-200 cursor-pointer"><input type="checkbox" name="usr-perm" value="exportar" class="rounded text-codegra-800" /> Firmas / Exportar</label>
@@ -351,7 +351,7 @@
 
       <form onsubmit="ejecutarVaciarCenso(event)" class="p-6 space-y-4">
         <div class="p-3.5 rounded-2xl bg-navidad-50 border border-navidad-200 text-xs text-navidad-800 leading-relaxed">
-          <strong>Acción irreversible:</strong> Se eliminarán todos los colegiados inscritos (<span id="vaciar-count-label" class="font-bold">0</span>), sus registros de entrada en puerta, turnos de fotomatón y contadores, dejando el censo a <strong>0</strong>.
+          <strong>Acción irreversible:</strong> Se eliminarán todos los colegiados inscritos (<span id="vaciar-count-label" class="font-bold">0</span>), sus registros de entrada en puerta, turnos de foto y contadores, dejando el censo a <strong>0</strong>.
         </div>
 
         <div>

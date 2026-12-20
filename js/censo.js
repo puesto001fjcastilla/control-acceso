@@ -258,7 +258,7 @@ function renderGaleriaPerfil(fotos, errorMsg = '') {
     grid.innerHTML = `
       <div class="col-span-full py-8 px-4 text-center rounded-2xl border-2 border-dashed border-hielo-200 bg-hielo-50/70">
         <p class="text-xs font-bold text-codegra-800">Este colegiado aún no tiene retratos en su carpeta</p>
-        <p class="text-[11px] text-slate-500 mt-1">${errorMsg ? escapeHtml(errorMsg) : 'Cuando pasen por el fotomatón aparecerán aquí automáticamente.'}</p>
+        <p class="text-[11px] text-slate-500 mt-1">${errorMsg ? escapeHtml(errorMsg) : 'Cuando se hagan la foto aparecerán aquí automáticamente.'}</p>
       </div>`;
     return;
   }

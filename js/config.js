@@ -57,7 +57,7 @@ function crearDatosDemoIniciales() {
     usuarios: [
       { u: 'fjcastilla.admin', nombre: 'Administrador Codegra', rol: 'admin', perm: [], activo: true },
       { u: 'puerta1', nombre: 'Control Puerta Principal', rol: 'user', perm: ['entrada'], activo: true },
-      { u: 'fotomaton', nombre: 'Set Papá Noel', rol: 'user', perm: ['foto'], activo: true },
+      { u: 'fotomaton', nombre: 'Fotos Papá Noel', rol: 'user', perm: ['foto'], activo: true },
       { u: 'secretaria', nombre: 'Secretaría Codegra', rol: 'user', perm: ['familias_editar', 'correos', 'exportar', 'log'], activo: true }
     ]
   };
