@@ -371,6 +371,9 @@ function cambiarTab(id) {
     const t = document.getElementById('header-title');
     const s = document.getElementById('header-subtitle');
     if (t) t.textContent = titulos[id][0];
+    const corto = { puerta: 'Puerta', fotos: 'Fotomatón', familias: 'Censo', correos: 'Tarjetas QR', admin: 'Admin' }[id];
+    const tc = document.getElementById('header-title-corto');
+    if (tc) tc.textContent = corto || titulos[id][0];
     if (s) s.textContent = titulos[id][1];
   }
 

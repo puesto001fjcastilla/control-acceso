@@ -32,7 +32,7 @@
   <!-- INICIO SUBBLOQUE: Estilos propios y librerías externas -->
   <link rel="stylesheet" href="./css/styles.css?v=12" />
   <!-- Tailwind va después de styles.css: el mismo orden que tenía la versión anterior -->
-  <link rel="stylesheet" href="./css/tailwind.css?v=4" />
+  <link rel="stylesheet" href="./css/tailwind.css?v=5" />
   <script src="./js/libs/lucide-iconos.min.js?v=3"></script>
   <!-- El lector QR (html5-qrcode) y el generador de QR (qrcodejs) se cargan
        solo cuando hacen falta: ver cargarLibreria() en js/config.js -->
@@ -132,23 +132,23 @@
       <header class="sticky top-0 z-20 glass-header border-b border-hielo-200 px-4 sm:px-6 lg:px-8 py-3">
         <div class="max-w-7xl mx-auto flex items-center justify-between gap-3">
           <div class="flex items-center gap-2.5 min-w-0">
-            <div class="lg:hidden w-9 h-9 rounded-xl bg-navidad-600 border-2 border-white shadow-sm flex items-center justify-center text-white shrink-0">
-              <i data-lucide="sparkles" class="w-4 h-4"></i>
-            </div>
+            <img src="./assets/icons/logo-cabecera.png" alt="Fiesta Infantil Navideña" width="40" height="40" class="lg:hidden w-10 h-10 object-contain shrink-0" />
             <div class="min-w-0">
-              <div class="flex items-center gap-2">
-                <h2 id="header-title" class="font-festive text-lg sm:text-xl font-bold text-codegra-800 truncate">Control de Puerta</h2>
+              <!-- En el móvil: título corto arriba y la etiqueta EN VIVO / MODO DEMO debajo (para que no se corte nada) -->
+              <div class="flex flex-col items-start gap-0.5 sm:flex-row sm:items-center sm:gap-2 min-w-0">
+                <h2 id="header-title" class="hidden sm:block font-festive text-lg sm:text-xl font-bold text-codegra-800 truncate">Control de Puerta</h2>
+                <h2 id="header-title-corto" class="sm:hidden font-festive text-lg font-bold text-codegra-800 truncate max-w-full leading-tight">Puerta</h2>
                 <button id="env-status-badge" type="button" onclick="onEnvBadgeClick()"
                   class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold border transition-all">
                   <span id="env-status-dot" class="w-2 h-2 rounded-full"></span>
                   <span id="env-status-label">Conectado</span>
                 </button>
               </div>
-              <p id="header-subtitle" class="text-xs font-medium text-codegra-700/75 truncate">Fiesta Infantil Navideña · Codegra & Caja Rural Granada</p>
+              <p id="header-subtitle" class="hidden sm:block text-xs font-medium text-codegra-700/75 truncate">Fiesta Infantil Navideña · Codegra & Caja Rural Granada</p>
             </div>
           </div>
 
-          <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+          <div class="flex items-center gap-1.5 sm:gap-3 shrink-0">
             <div class="hidden sm:flex items-center gap-2 bg-white px-3.5 py-1.5 rounded-2xl border border-hielo-200 shadow-xs text-xs">
               <span class="flex items-center gap-1.5 font-extrabold text-elfo-600">
                 <span class="w-2 h-2 rounded-full bg-elfo-600 animate-pulse"></span>
@@ -167,22 +167,22 @@
             </div>
 
             <button onclick="abrirChat()" title="Chat del equipo"
-              class="relative p-2.5 rounded-xl bg-white hover:bg-hielo-100 text-codegra-800 border border-hielo-200 shadow-xs transition-all active:scale-95 cursor-pointer">
+              class="relative p-2 sm:p-2.5 rounded-xl bg-white hover:bg-hielo-100 text-codegra-800 border border-hielo-200 shadow-xs transition-all active:scale-95 cursor-pointer">
               <i data-lucide="message-circle" class="w-4 h-4"></i>
               <span id="chat-badge" class="hidden absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-navidad-600 text-white text-[10px] font-bold leading-[18px] text-center ring-2 ring-white"></span>
             </button>
 
             <button onclick="abrirRecuento()" title="Recuento en directo"
-              class="p-2.5 rounded-xl bg-white hover:bg-hielo-100 text-codegra-800 border border-hielo-200 shadow-xs transition-all active:scale-95 cursor-pointer">
+              class="p-2 sm:p-2.5 rounded-xl bg-white hover:bg-hielo-100 text-codegra-800 border border-hielo-200 shadow-xs transition-all active:scale-95 cursor-pointer">
               <i data-lucide="chart-column" class="w-4 h-4"></i>
             </button>
 
             <button onclick="sincronizarTodo(true)" title="Actualizar datos"
-              class="p-2.5 rounded-xl bg-white hover:bg-hielo-100 text-codegra-800 border border-hielo-200 shadow-xs transition-all active:scale-95 cursor-pointer">
+              class="p-2 sm:p-2.5 rounded-xl bg-white hover:bg-hielo-100 text-codegra-800 border border-hielo-200 shadow-xs transition-all active:scale-95 cursor-pointer">
               <i id="sync-icon" data-lucide="refresh-cw" class="w-4 h-4"></i>
             </button>
 
-            <button onclick="abrirMenuPerfilMovil()" class="lg:hidden w-9 h-9 rounded-xl bg-codegra-800 text-white font-festive font-bold text-sm flex items-center justify-center shadow-sm">
+            <button onclick="abrirMenuPerfilMovil()" class="lg:hidden w-9 h-9 shrink-0 rounded-xl bg-codegra-800 text-white font-festive font-bold text-sm flex items-center justify-center shadow-sm">
               <span id="mob-user-avatar">U</span>
             </button>
           </div>
@@ -256,7 +256,7 @@
   <script src="./js/media.js?v=12"></script>
   <script src="./js/loader.js?v=5"></script>
   <script src="./js/fx.js?v=4"></script>
-  <script src="./js/ui-core.js?v=8"></script>
+  <script src="./js/ui-core.js?v=9"></script>
   <script src="./js/puerta.js?v=3"></script>
   <script src="./js/fotomaton.js?v=7"></script>
   <script src="./js/censo.js?v=3"></script>

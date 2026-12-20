@@ -12,7 +12,7 @@
  *  - NO toca las llamadas al servidor (Google Apps Script): son POST y
  *    pasan siempre directas.
  * ===================================================================== */
-const CACHE = 'control-acceso-v5';
+const CACHE = 'control-acceso-v6';
 
 const HOSTS_LIBRERIAS = [
   'fonts.googleapis.com',
@@ -25,6 +25,7 @@ const PRECARGA = [
   './css/styles.css',
   './manifest.webmanifest',
   './assets/icons/icono-blanco-192.png',
+  './assets/icons/logo-cabecera.png',
   './favicon.ico',
   './assets/logo-codegra.png',
   './assets/logo-cajarural.webp',
