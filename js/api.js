@@ -151,13 +151,26 @@ async function mockApiCall(fn, ...args) {
       return o;
     }
     case 'estadoCorreo':
-      return { remitente: 'no-responder@codegra.es', nombre: 'Colegio de Enfermería de Granada', responder: 'secretaria@codegra.es', sent: db.sent, cuota: 1480, cuenta: 'secretaria@codegra.es', autorizado: true };
+      return { remitente: 'no-responder@codegra.es', nombre: 'Colegio de Enfermería de Granada', responder: 'secretaria@codegra.es', sent: db.sent, cuota: 1480, cuenta: 'secretaria@codegra.es', autorizado: true,
+        rebotes: db.rebotes || {}, confirmados: db.confirmados || {} };
+    case 'comprobarRebotes': {
+      // En la demo: la primera invitación enviada «rebota» y la segunda se da por confirmada
+      const enviadas = Object.keys(db.sent);
+      db.rebotes = db.rebotes || {};
+      db.confirmados = db.confirmados || {};
+      if (enviadas[0] && !db.confirmados[enviadas[0]]) {
+        const f = db.familias.find(x => x.id === enviadas[0]);
+        if (f) db.rebotes[f.id] = { email: f.email, motivo: 'La dirección no existe', fecha: new Date().toLocaleString('es-ES') };
+      }
+      if (enviadas[1]) db.confirmados[enviadas[1]] = new Date().toLocaleString('es-ES');
+      return { rebotes: db.rebotes, confirmados: db.confirmados };
+    }
     case 'guardarRemitente':
       return { ...args[0], sent: db.sent, cuota: 1480, cuenta: 'secretaria@codegra.es', autorizado: true };
     case 'enviarCodegra': {
       const [o] = args;
       const fecha = new Date().toLocaleString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-      if (!o.prueba) db.sent[o.id] = fecha;
+      if (!o.prueba) { db.sent[o.id] = fecha; if (db.rebotes) delete db.rebotes[o.id]; }
       db.log.unshift([new Date().toLocaleString('es-ES'), APP.user.u, o.prueba ? 'correo_prueba' : 'correo', o.id || '', '', '', o.to]);
       return { fecha };
     }

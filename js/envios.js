@@ -176,8 +176,9 @@ async function enviarInvitacionesMasivo() {
     lista,
     enviarUno: async (fam) => {
       const { base64 } = await generarTarjetaInvitacionBase64(fam);
-      const r = await apiCall('enviarCodegra', { id: fam.id, to: fam.email, asunto, cuerpo, png: base64, prueba: false });
+      const r = await apiCall('enviarCodegra', { id: fam.id, to: fam.email, asunto, cuerpo, png: base64, prueba: false, urlConfirmar: urlConfirmacion() });
       APP.estado.sent[fam.id] = r.fecha;
+      if (APP.correoCfg?.rebotes) delete APP.correoCfg.rebotes[fam.id];
     }
   });
 }

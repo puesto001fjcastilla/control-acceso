@@ -104,6 +104,11 @@ function problemasCenso() {
     const num = String(f.num || '').trim().toUpperCase();
     if (num) (porNum[num] = porNum[num] || []).push(f);
   });
+  const rebotes = APP.correoCfg?.rebotes || {};
+  (APP.familias || []).forEach(f => {
+    if (rebotes[f.id]) problemas.push({ tipo: 'rebote', grave: true, fam: f,
+      texto: `La invitación no le ha llegado (${rebotes[f.id].motivo}) a «${rebotes[f.id].email}». Corrige el email y reenvía.` });
+  });
   Object.entries(porNum).forEach(([num, fams]) => {
     if (fams.length > 1) fams.forEach(f => problemas.push({
       tipo: 'repetido', grave: true, fam: f,

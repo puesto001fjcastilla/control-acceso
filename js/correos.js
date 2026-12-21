@@ -82,7 +82,13 @@ function renderListaCorreos() {
   const cont = document.getElementById('lista-correos');
   if (!cont) return;
 
+  const rebotes = APP.correoCfg?.rebotes || {};
+  const confirmados = APP.correoCfg?.confirmados || {};
+  pintarResumenSeguimiento();
   const filtradas = APP.familias.filter(f => {
+    if (FILTRO_SEGUIMIENTO === 'rebotes' && !rebotes[f.id]) return false;
+    if (FILTRO_SEGUIMIENTO === 'confirmados' && !confirmados[f.id]) return false;
+    if (FILTRO_SEGUIMIENTO === 'sin_confirmar' && (confirmados[f.id] || !APP.estado.sent?.[f.id] || rebotes[f.id])) return false;
     if (!q) return true;
     return `${f.id} ${f.num} ${nombreCompletoFam(f)} ${f.email || ''} ${(f.kids || []).join(' ')}`.toLowerCase().includes(q);
   });
@@ -95,7 +101,7 @@ function renderListaCorreos() {
     const puedeFotos = !!f.email && numFotos > 0;
 
     return `
-      <div class="p-3.5 rounded-2xl border border-hielo-200 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="p-3.5 rounded-2xl border ${rebotes[f.id] ? 'border-navidad-200 bg-navidad-50' : 'border-hielo-200 bg-white'} flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div class="min-w-0 flex-1">
           <div class="flex items-center gap-2 flex-wrap">
             <span class="px-2 py-0.5 rounded-md bg-codegra-800 text-white font-mono text-[11px] font-bold">${escapeHtml(f.id)}</span>
@@ -109,6 +115,8 @@ function renderListaCorreos() {
           </p>
           <div class="flex flex-wrap gap-x-3 gap-y-0.5 mt-1">
             ${enviado ? `<p class="text-[11px] text-elfo-600 font-bold">✓ Invitación: ${escapeHtml(enviado)}</p>` : ''}
+            ${confirmados[f.id] ? `<p class="text-[11px] text-elfo-700 font-extrabold">✔ Confirmada: ${escapeHtml(confirmados[f.id])}</p>` : ''}
+            ${rebotes[f.id] ? `<p class="text-[11px] text-navidad-700 font-extrabold">❌ No le ha llegado: ${escapeHtml(rebotes[f.id].motivo)}</p>` : ''}
             ${enviadoFotos ? `<p class="text-[11px] text-codegra-700 font-bold">✓ Fotos: ${escapeHtml(enviadoFotos)}</p>` : ''}
           </div>
         </div>
@@ -132,9 +140,62 @@ function renderListaCorreos() {
   if (typeof actualizarBotonesMasivos === 'function') actualizarBotonesMasivos();
   refreshIcons();
 }
+
+/* Resumen de seguimiento: rebotes y confirmaciones (con filtro al pulsar) */
+let FILTRO_SEGUIMIENTO = 'todos';
+
+function filtrarSeguimiento(cual) {
+  FILTRO_SEGUIMIENTO = FILTRO_SEGUIMIENTO === cual ? 'todos' : cual;
+  renderListaCorreos();
+}
+
+function pintarResumenSeguimiento() {
+  const box = document.getElementById('correos-seguimiento');
+  if (!box) return;
+  const rebotes = APP.correoCfg?.rebotes || {};
+  const confirmados = APP.correoCfg?.confirmados || {};
+  const ids = new Set(APP.familias.map(f => f.id));
+  const nReb = Object.keys(rebotes).filter(id => ids.has(id)).length;
+  const nConf = Object.keys(confirmados).filter(id => ids.has(id)).length;
+  const nEnv = APP.familias.filter(f => APP.estado.sent?.[f.id]).length;
+  const nSin = APP.familias.filter(f => APP.estado.sent?.[f.id] && !confirmados[f.id] && !rebotes[f.id]).length;
+  const chip = (cual, txt, clases) => `<button type="button" onclick="filtrarSeguimiento('${cual}')"
+      class="px-3 py-1.5 rounded-full text-[11px] font-extrabold border cursor-pointer ${clases} ${FILTRO_SEGUIMIENTO === cual ? 'ring-2 ring-offset-1 ring-codegra-500' : ''}">${txt}</button>`;
+  box.innerHTML = `
+    <div class="flex flex-wrap items-center gap-2">
+      ${chip('rebotes', `❌ No les ha llegado: ${nReb}`, nReb ? 'bg-navidad-50 text-navidad-700 border-navidad-200' : 'bg-white text-slate-500 border-hielo-200')}
+      ${chip('confirmados', `✔ Confirmadas: ${nConf} de ${nEnv}`, 'bg-elfo-50 text-elfo-700 border-elfo-100')}
+      ${chip('sin_confirmar', `⏳ Enviadas sin confirmar: ${nSin}`, 'bg-white text-codegra-800 border-hielo-200')}
+      <button type="button" onclick="comprobarRebotesAhora(this)" class="ml-auto px-3 py-1.5 rounded-xl bg-hielo-100 hover:bg-hielo-200 text-codegra-800 text-[11px] font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50">
+        <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Comprobar rebotes
+      </button>
+    </div>
+    ${FILTRO_SEGUIMIENTO !== 'todos' ? `<p class="text-[11px] text-slate-500 mt-1.5">Mostrando solo un grupo. <button type="button" onclick="filtrarSeguimiento('${FILTRO_SEGUIMIENTO}')" class="font-bold text-codegra-700 underline cursor-pointer">Ver todos</button></p>` : ''}
+    ${APP.correoCfg?.errorRebotes ? `<p class="text-[11px] text-amber-700 mt-1.5">No se pudieron revisar los rebotes: ${escapeHtml(APP.correoCfg.errorRebotes)}</p>` : ''}`;
+}
+
+async function comprobarRebotesAhora(btn) {
+  if (btn) btn.disabled = true;
+  try {
+    const r = await apiCall('comprobarRebotes');
+    APP.correoCfg = Object.assign(APP.correoCfg || {}, r);
+    renderListaCorreos();
+    const n = Object.keys(r.rebotes || {}).length;
+    showToast(n ? `${n} invitación(es) no han llegado. Corrige su email y reenvía.` : 'Ningún correo ha rebotado', n ? 'warning' : 'success');
+  } catch (e) {
+    showToast(/no permitida/i.test(e.message || '') ? 'Falta actualizar el servidor (Nueva versión)' : e.message, 'error');
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
 /* ---------- FIN BLOQUE: Listado y Filtrado de Familias ---------- */
 
 /* ---------- INICIO BLOQUE: 1er Correo — Envío Individual y de Prueba ---------- */
+/** Dirección de la página «He recibido mi invitación» (está en esta misma web). */
+function urlConfirmacion() {
+  return new URL('confirmar.html', location.href.split('#')[0].split('?')[0]).href;
+}
+
 async function enviarInvitacionFamilia(id) {
   const fam = APP.familias.find(f => f.id === id);
   if (!fam || !fam.email) return;
@@ -144,8 +205,9 @@ async function enviarInvitacionFamilia(id) {
     const { base64 } = await generarTarjetaInvitacionBase64(fam);
     const asunto = (document.getElementById('mail-asunto')?.value || '').trim();
     const cuerpo = document.getElementById('mail-cuerpo')?.value || '';
-    const r = await apiCall('enviarCodegra', { id: fam.id, to: fam.email, asunto, cuerpo, png: base64, prueba: false });
+    const r = await apiCall('enviarCodegra', { id: fam.id, to: fam.email, asunto, cuerpo, png: base64, prueba: false, urlConfirmar: urlConfirmacion() });
     APP.estado.sent[fam.id] = r.fecha;
+    if (APP.correoCfg?.rebotes) delete APP.correoCfg.rebotes[fam.id];
     renderListaCorreos();
     showToast(`Invitación enviada a ${fam.email}`, 'success');
   } catch (e) {
@@ -161,7 +223,7 @@ async function enviarCorreoPrueba() {
     const { base64 } = await generarTarjetaInvitacionBase64(famEjemplo);
     const asunto = '[PRUEBA] ' + (document.getElementById('mail-asunto')?.value || '').trim();
     const cuerpo = document.getElementById('mail-cuerpo')?.value || '';
-    await apiCall('enviarCodegra', { id: famEjemplo.id, to: destino.trim(), asunto, cuerpo, png: base64, prueba: true });
+    await apiCall('enviarCodegra', { id: famEjemplo.id, to: destino.trim(), asunto, cuerpo, png: base64, prueba: true, urlConfirmar: urlConfirmacion() });
     showToast(`Correo de prueba enviado a ${destino}`, 'success');
   } catch (e) {
     showToast(e.message, 'error');
