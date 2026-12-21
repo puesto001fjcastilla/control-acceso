@@ -58,7 +58,8 @@ async function mockApiCall(fn, ...args) {
   switch (fn) {
     case 'yo': return APP.user;
     case 'cargar': return JSON.stringify(db.familias);
-    case 'estado': return { sent: db.sent, cuota: 1480, entradas: db.entradas, fotos: db.fotos, nfotos: db.nfotos };
+    case 'estado': return { sent: db.sent, cuota: 1480, entradas: db.entradas, fotos: db.fotos, nfotos: db.nfotos, marco: db.marco || 'bastones' };
+    case 'guardarMarcoDefecto': db.marco = args[0]; return { marco: args[0] };
     case 'pasar': {
       const [id, hora] = args;
       const fam = db.familias.find(f => f.id === id);

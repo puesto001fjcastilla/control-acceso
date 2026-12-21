@@ -26,12 +26,27 @@ function obtenerMarcoDefecto() {
 /* ---------- FIN BLOQUE: Configuración de Marcos ---------- */
 
 /* ---------- INICIO BLOQUE: Selector y Previsualización Admin ---------- */
-function seleccionarMarcoPorDefectoAdmin(marco) {
+/** Aplica el marco por defecto que llega del servidor (el mismo para todos los móviles). */
+function aplicarMarcoDelServidor(marco) {
+  if (!marco || !NOMBRES_MARCOS[marco]) return;
+  const antes = localStorage.getItem('navidad_marco_defecto');
+  localStorage.setItem('navidad_marco_defecto', marco);
+  if (antes === marco) return;
+  if (!APP.familiaFotoActiva) seleccionarMarcoFoto(marco);   // no cambia el marco a mitad de una sesión
+  if (document.getElementById('admin-marco-badge')) actualizarPrevisualizacionMarcoAdmin(marco);
+}
+
+async function seleccionarMarcoPorDefectoAdmin(marco) {
   if (!esAdmin()) return showToast('Solo el administrador puede cambiar el marco por defecto', 'error');
+  try {
+    await apiCall('guardarMarcoDefecto', marco);
+  } catch (e) {
+    return showToast(/no permitida/i.test(e.message || '') ? 'Falta actualizar el servidor (Nueva versión) para que el marco se aplique en todos los móviles' : e.message, 'error');
+  }
   localStorage.setItem('navidad_marco_defecto', marco);
   seleccionarMarcoFoto(marco);
   actualizarPrevisualizacionMarcoAdmin(marco);
-  showToast(`Marco por defecto fijado en: ${NOMBRES_MARCOS[marco] || marco}`, 'success');
+  showToast(`Marco por defecto: ${NOMBRES_MARCOS[marco] || marco} (en todos los móviles)`, 'success');
 }
 
 function actualizarPrevisualizacionMarcoAdmin(marco = obtenerMarcoDefecto()) {

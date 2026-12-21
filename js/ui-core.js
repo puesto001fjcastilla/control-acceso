@@ -430,6 +430,7 @@ async function sincronizarTodo(notificar = false) {
       ...(est || {})
     };
     if (!APP.estado.entradas) APP.estado.entradas = {};
+    if (est?.marco && typeof aplicarMarcoDelServidor === 'function') aplicarMarcoDelServidor(est.marco);
 
     // Las entradas guardadas sin conexión aún no están en el servidor: siguen contando como "dentro".
     if (typeof colaEntradas === 'function') {
