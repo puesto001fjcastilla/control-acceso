@@ -1,11 +1,11 @@
 <!-- PANTALLA DE LOGIN -->
   <div id="view-login" class="min-h-screen flex flex-col justify-center items-center p-4 sm:p-6 relative overflow-hidden">
-    <div class="pointer-events-none absolute -top-20 -left-20 w-80 h-80 rounded-full bg-white/70 blur-3xl"></div>
-    <div class="pointer-events-none absolute -bottom-24 -right-20 w-96 h-96 rounded-full bg-codegra-200/50 blur-3xl"></div>
+    <div class="hidden md:block pointer-events-none absolute -top-20 -left-20 w-80 h-80 rounded-full bg-white/70 blur-3xl"></div>
+    <div class="hidden md:block pointer-events-none absolute -bottom-24 -right-20 w-96 h-96 rounded-full bg-codegra-200/50 blur-3xl"></div>
 
     <div class="w-full max-w-md z-10">
       <div class="text-center mb-6">
-        <div class="inline-flex items-center justify-center gap-4 mb-4 bg-white/95 backdrop-blur-md px-5 py-3 rounded-2xl border-2 border-white shadow-soft">
+        <div class="inline-flex items-center justify-center gap-4 mb-4 bg-white/95 md:backdrop-blur-md px-5 py-3 rounded-2xl border-2 border-white shadow-soft">
           <img src="./assets/logo-codegra.png" alt="Codegra" class="h-11 sm:h-12 w-auto object-contain" />
           <span class="h-9 w-px bg-hielo-200"></span>
           <img src="./assets/logo-cajarural.webp" alt="Caja Rural Granada" class="h-10 sm:h-11 w-auto object-contain" />
@@ -23,7 +23,7 @@
         </div>
       </div>
 
-      <div class="bg-white/95 backdrop-blur-xl rounded-3xl shadow-card border-2 border-white p-6 sm:p-8">
+      <div class="bg-white md:bg-white/95 md:backdrop-blur-xl rounded-3xl shadow-card border-2 border-white p-6 sm:p-8">
         <div id="login-error-box" class="hidden mb-4 p-3.5 rounded-2xl bg-navidad-50 border border-navidad-200 text-navidad-700 text-xs flex items-start gap-2.5">
           <i data-lucide="alert-circle" class="w-4 h-4 shrink-0 mt-0.5 text-navidad-600"></i>
           <div id="login-error-text" class="leading-relaxed font-semibold"></div>
@@ -34,8 +34,8 @@
             <label for="login-user" class="block text-xs font-extrabold uppercase tracking-wider text-codegra-800 mb-1.5">Usuario</label>
             <div class="relative">
               <i data-lucide="user" class="w-4 h-4 text-codegra-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-              <input id="login-user" type="text" autocomplete="username" required placeholder="ej. puerta1 o fjcastilla.admin"
-                class="w-full pl-10 pr-4 py-3.5 rounded-2xl bg-hielo-50 border-2 border-hielo-200 text-sm font-semibold text-codegra-900 placeholder:text-slate-400 focus:outline-none focus:border-codegra-700 focus:bg-white transition-all" />
+              <input id="login-user" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="email" enterkeyhint="next" required placeholder="ej. puerta1 o fjcastilla.admin"
+                class="w-full pl-10 pr-4 py-3.5 rounded-2xl bg-hielo-50 border-2 border-hielo-200 text-base sm:text-sm font-semibold text-codegra-900 placeholder:text-slate-400 focus:outline-none focus:border-codegra-700 focus:bg-white transition-all" />
             </div>
           </div>
 
@@ -43,8 +43,8 @@
             <label for="login-pass" class="block text-xs font-extrabold uppercase tracking-wider text-codegra-800 mb-1.5">Contraseña</label>
             <div class="relative">
               <i data-lucide="lock" class="w-4 h-4 text-codegra-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-              <input id="login-pass" type="password" autocomplete="current-password" required placeholder="••••••••"
-                class="w-full pl-10 pr-11 py-3.5 rounded-2xl bg-hielo-50 border-2 border-hielo-200 text-sm font-semibold text-codegra-900 placeholder:text-slate-400 focus:outline-none focus:border-codegra-700 focus:bg-white transition-all" />
+              <input id="login-pass" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" required placeholder="••••••••"
+                class="w-full pl-10 pr-11 py-3.5 rounded-2xl bg-hielo-50 border-2 border-hielo-200 text-base sm:text-sm font-semibold text-codegra-900 placeholder:text-slate-400 focus:outline-none focus:border-codegra-700 focus:bg-white transition-all" />
               <button type="button" onclick="togglePassVisibility()" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-codegra-800 p-1" aria-label="Mostrar contraseña">
                 <i id="pass-eye-icon" data-lucide="eye" class="w-4 h-4"></i>
               </button>

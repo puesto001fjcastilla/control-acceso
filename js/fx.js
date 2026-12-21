@@ -14,9 +14,15 @@
     let W = (canvas.width = window.innerWidth);
     let H = (canvas.height = window.innerHeight);
 
+    // Al abrir el teclado del móvil cambia el alto de la ventana muchas veces seguidas:
+    // se espera a que termine para no rehacer el lienzo en cada cambio (atascaba Safari).
+    let esperaResize = null;
     window.addEventListener('resize', () => {
-      W = canvas.width = window.innerWidth;
-      H = canvas.height = window.innerHeight;
+      clearTimeout(esperaResize);
+      esperaResize = setTimeout(() => {
+        W = canvas.width = window.innerWidth;
+        H = canvas.height = window.innerHeight;
+      }, 250);
     });
 
     // Menos copos en móvil para ahorrar batería y mantener fluidez
@@ -116,6 +122,12 @@
     let comprobacion = 0;
     let camaraAbierta = false;
 
+    // En el móvil, mientras se escribe (teclado abierto) la nieve se queda quieta
+    function escribiendo() {
+      const a = document.activeElement;
+      return !!a && (a.tagName === 'TEXTAREA' || (a.tagName === 'INPUT' && !/^(checkbox|radio|button|submit|file|range|color)$/.test(a.type)));
+    }
+
     function hayCamaraAbierta() {
       const v = document.querySelectorAll('video');
       for (const el of v) if (!el.paused && el.offsetParent !== null) return true;
@@ -125,7 +137,7 @@
     function bucle(ahora) {
       if (document.hidden) { pausada = true; return; }
       if (++comprobacion % 15 === 0) camaraAbierta = hayCamaraAbierta();
-      if (!camaraAbierta && ahora - ultimo >= intervaloMin) {
+      if (!camaraAbierta && !(esMovil && escribiendo()) && ahora - ultimo >= intervaloMin) {
         // Con 30 imágenes por segundo, cada paso avanza el doble para mantener la velocidad
         const pasos = esMovil ? 2 : 1;
         for (let i = 1; i < pasos; i++) avanzar();
