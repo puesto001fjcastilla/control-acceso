@@ -485,11 +485,105 @@ function cerrarTurnoFoto() {
 /* ---------- FIN BLOQUE: Turno de Fotos (QR / Manual) ---------- */
 
 /* ---------- INICIO BLOQUE: Captura, Enmarcado y Subida a Drive ---------- */
+/* Cola de fotos en el propio móvil (IndexedDB).
+   Cada foto se guarda AQUÍ antes de subirla: si se cierra la app, se va la cobertura
+   o falla la subida, la foto no se pierde y se sube sola más tarde.
+   El servidor ignora los reintentos de una foto ya subida (mismo nombre de archivo). */
+const COLA_FOTOS = { db: null, subiendo: false, timer: null };
+
+function abrirColaFotos_() {
+  if (COLA_FOTOS.db) return Promise.resolve(COLA_FOTOS.db);
+  return new Promise((ok, mal) => {
+    const r = indexedDB.open('navidad_fotos', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('pendientes', { keyPath: 'ts' });
+    r.onsuccess = () => { COLA_FOTOS.db = r.result; ok(r.result); };
+    r.onerror = () => mal(r.error);
+  });
+}
+
+async function opColaFotos_(modo, fn) {
+  const db = await abrirColaFotos_();
+  return new Promise((ok, mal) => {
+    const tx = db.transaction('pendientes', modo);
+    const req = fn(tx.objectStore('pendientes'));
+    tx.oncomplete = () => ok(req && req.result);
+    tx.onerror = () => mal(tx.error);
+    tx.onabort = () => mal(tx.error || new Error('No se pudo guardar en el móvil'));
+  });
+}
+
+const colaFotosGuardar_ = it => opColaFotos_('readwrite', st => st.put(it));
+const colaFotosBorrar_ = ts => opColaFotos_('readwrite', st => st.delete(ts));
+const colaFotosTodas_ = () => opColaFotos_('readonly', st => st.getAll());
+
+async function pintarAvisoFotosPendientes() {
+  const box = document.getElementById('fm-pendientes');
+  if (!box) return;
+  let n = 0;
+  try { n = (await colaFotosTodas_()).length; } catch (e) {}
+  box.classList.toggle('hidden', !n);
+  const pend = document.getElementById('fm-barra-pend');
+  if (pend) { pend.classList.toggle('hidden', !n); pend.textContent = `📤 ${n} pendiente${n === 1 ? '' : 's'} de subir`; }
+  if (n) {
+    box.innerHTML = `<span class="flex-1">📤 <strong>${n} ${n === 1 ? 'foto guardada' : 'fotos guardadas'} en este móvil</strong> pendiente${n === 1 ? '' : 's'} de subir. Se ${n === 1 ? 'subirá' : 'subirán'} sola${n === 1 ? '' : 's'}; no borres los datos de la app.</span>
+      <button type="button" onclick="subirFotosPendientes(true)" class="shrink-0 px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold cursor-pointer">Subir ahora</button>`;
+  }
+}
+
+/** Sube, una a una, las fotos que quedaron guardadas en el móvil. */
+async function subirFotosPendientes(avisar = false) {
+  if (COLA_FOTOS.subiendo || (!APP.token && !APP.demoMode)) return;
+  let lista = [];
+  try { lista = await colaFotosTodas_(); } catch (e) { return; }
+  if (!lista.length) { pintarAvisoFotosPendientes(); return; }
+  COLA_FOTOS.subiendo = true;
+  let subidas = 0, error = '';
+  for (const it of lista.sort((x, y) => x.ts - y.ts)) {
+    try {
+      let b64 = it.b64;
+      if (!b64) {   // se cerró antes de enmarcarla: se enmarca ahora con el marco que se eligió
+        b64 = (await componerFotoConPlantilla(it.blob, it.marco)).base64;
+        await colaFotosGuardar_({ ...it, b64, blob: null });
+      }
+      const r = await apiCall('subirFoto', { id: it.id, b64, ts: it.ts });
+      await colaFotosBorrar_(it.ts);
+      subidas++;
+      if (r && r.n) APP.estado.nfotos[it.id] = r.n;
+      delete APP.galeriasVistas?.[it.id];
+    } catch (e) {
+      error = e.message || String(e);
+      if (/no encontrad|no válida/i.test(error)) { await colaFotosBorrar_(it.ts).catch(() => {}); continue; }
+      break;   // sin conexión o servidor ocupado: se reintenta luego
+    }
+  }
+  COLA_FOTOS.subiendo = false;
+  if (subidas) {
+    actualizarKPIs();
+    if (typeof renderTablaFamilias === 'function') renderTablaFamilias();
+    if (APP.familiaFotoActiva) activarPanelDisparoFoto();
+    showToast(`${subidas} foto(s) pendiente(s) subida(s) a Drive`, 'success');
+  } else if (avisar && error) {
+    showToast('Aún no se pueden subir: ' + error, 'error');
+  }
+  pintarAvisoFotosPendientes();
+  programarReintentoFotos_();
+}
+
+function programarReintentoFotos_() {
+  clearTimeout(COLA_FOTOS.timer);
+  colaFotosTodas_().then(l => {
+    if (l.length) COLA_FOTOS.timer = setTimeout(() => subirFotosPendientes(), 30000);
+  }).catch(() => {});
+}
+
 async function procesarFotoCapturada(event) {
   const file = event.target.files?.[0];
   event.target.value = '';
   if (!file || !APP.familiaFotoActiva) return;
 
+  const f = APP.familiaFotoActiva;
+  const marco = APP.marcoSeleccionado;
+  const ts = Date.now();
   const statusBox = document.getElementById('fm-upload-status');
   const statusTitle = document.getElementById('fm-status-title');
   const statusSub = document.getElementById('fm-status-sub');
@@ -498,50 +592,79 @@ async function procesarFotoCapturada(event) {
 
   statusBox?.classList.remove('hidden');
   dlLink?.classList.add('hidden');
-  if (statusTitle) statusTitle.textContent = 'Aplicando plantilla navideña y logos...';
-  if (statusSub) statusSub.textContent = 'Preparando envío seguro a Google Drive';
+  if (statusTitle) statusTitle.textContent = 'Guardando la foto en el móvil...';
+  if (statusSub) statusSub.textContent = `${f.id} · ${nombreCompletoFam(f)}`;
   estadoBarraFoto_(true);
 
+  // 1) Lo primero: la foto original queda a salvo en el móvil
+  let enCola = false;
   try {
-    const f = APP.familiaFotoActiva;
+    await colaFotosGuardar_({ ts, id: f.id, marco, blob: file, b64: null, nombre: nombreCompletoFam(f) });
+    enCola = true;
+  } catch (e) {
+    console.warn('No se pudo guardar la foto en el móvil', e);
+  }
+
+  try {
     const nomCompleto = nombreCompletoFam(f);
-    const { dataUrl, base64 } = await componerFotoConPlantilla(file, APP.marcoSeleccionado, f);
+    if (statusTitle) statusTitle.textContent = 'Aplicando plantilla navideña y logos...';
+    const { dataUrl, base64 } = await componerFotoConPlantilla(file, marco, f);
+    // 2) Ya enmarcada: se guarda así (ocupa menos y no hay que repetir el enmarcado)
+    if (enCola) await colaFotosGuardar_({ ts, id: f.id, marco, blob: null, b64: base64, nombre: nomCompleto }).catch(() => {});
     if (previewImg) previewImg.src = dataUrl;
     if (dlLink) {
       dlLink.href = dataUrl;
-      dlLink.download = `navidad2026_${f.id}_${Date.now()}.jpg`;
+      dlLink.download = `navidad2026_${f.id}_${ts}.jpg`;
       dlLink.classList.remove('hidden');
     }
 
     if (statusTitle) statusTitle.textContent = 'Subiendo retrato a carpeta del colegiado...';
-    const r = await apiCall('subirFoto', { id: f.id, b64: base64, ts: Date.now() });
+    try {
+      const r = await apiCall('subirFoto', { id: f.id, b64: base64, ts });
+      if (enCola) await colaFotosBorrar_(ts).catch(() => {});
+      if (!r.dup) APP.estado.nfotos[f.id] = r.n;
+      delete APP.galeriasVistas[f.id]; // la galería de Censo se recargará con la foto nueva
+      if (!APP.fotosPorFamiliaCache[f.id]) APP.fotosPorFamiliaCache[f.id] = [];
+      APP.fotosPorFamiliaCache[f.id].push({
+        id: 'local_' + ts,
+        nombre: `${f.num || f.id}_${r.n}.jpg`,
+        fecha: horaActual(),
+        dataUrl
+      });
 
-    APP.estado.nfotos[f.id] = r.n;
-    delete APP.galeriasVistas[f.id]; // la galería de Censo se recargará con la foto nueva
-    if (!APP.fotosPorFamiliaCache[f.id]) APP.fotosPorFamiliaCache[f.id] = [];
-    APP.fotosPorFamiliaCache[f.id].push({
-      id: 'local_' + Date.now(),
-      nombre: `${f.num || f.id}_${r.n}.jpg`,
-      fecha: horaActual(),
-      dataUrl
-    });
+      actualizarKPIs();
+      if (APP.familiaFotoActiva && APP.familiaFotoActiva.id === f.id) activarPanelDisparoFoto();
+      if (typeof renderTablaFamilias === 'function') renderTablaFamilias();
 
-    actualizarKPIs();
-    activarPanelDisparoFoto();
-    if (typeof renderTablaFamilias === 'function') renderTablaFamilias();
-
-    if (statusTitle) statusTitle.textContent = `✅ Guardada en Drive y en Perfil del Colegiado (Foto #${r.n})`;
-    if (statusSub) statusSub.textContent = `Carpeta: ${f.num || f.id} - ${nomCompleto}`;
-    showToast(`Foto #${r.n} enmarcada y subida correctamente`, 'success');
+      if (statusTitle) statusTitle.textContent = `✅ Guardada en Drive y en Perfil del Colegiado (Foto #${r.n})`;
+      if (statusSub) statusSub.textContent = `Carpeta: ${f.num || f.id} - ${nomCompleto}`;
+      showToast(`Foto #${r.n} enmarcada y subida correctamente`, 'success');
+    } catch (err) {
+      if (!enCola) throw err;
+      if (statusTitle) statusTitle.textContent = '📤 Foto guardada en el móvil · se subirá sola';
+      if (statusSub) statusSub.textContent = `No se pudo subir ahora (${err.message}). Puedes seguir haciendo fotos.`;
+      showToast('Sin conexión con Drive: la foto queda guardada en el móvil y se subirá sola', 'warning');
+      programarReintentoFotos_();
+    }
   } catch (err) {
-    if (statusTitle) statusTitle.textContent = '❌ Error al procesar o subir la foto';
+    if (statusTitle) statusTitle.textContent = enCola ? '📤 Foto guardada en el móvil · se enmarcará y subirá sola' : '❌ Error al procesar o subir la foto';
     if (statusSub) statusSub.textContent = err.message;
-    showToast(err.message, 'error');
+    showToast(err.message, enCola ? 'warning' : 'error');
+    if (enCola) programarReintentoFotos_();
   } finally {
     estadoBarraFoto_(false);
+    pintarAvisoFotosPendientes();
   }
   refreshIcons();
 }
+
+// Reintentos automáticos: al volver la conexión, al volver a la app y al entrar
+window.addEventListener('online', () => subirFotosPendientes());
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') subirFotosPendientes(); });
+// Aviso si se intenta cerrar mientras se está procesando una foto
+window.addEventListener('beforeunload', e => {
+  if (document.getElementById('fm-barra-txt')?.textContent.startsWith('Subiendo')) { e.preventDefault(); e.returnValue = ''; }
+});
 window.addEventListener('resize', () => { if (typeof actualizarBarraFotoMovil === 'function') actualizarBarraFotoMovil(); });
 /* ---------- FIN BLOQUE: Captura, Enmarcado y Subida a Drive ---------- */
 

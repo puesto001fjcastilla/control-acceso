@@ -396,6 +396,7 @@ function cambiarTab(id) {
     seleccionarMarcoFoto(APP.familiaFotoActiva && APP.marcoSeleccionado ? APP.marcoSeleccionado : obtenerMarcoDefecto());
   }
   if (typeof actualizarBarraFotoMovil === 'function') actualizarBarraFotoMovil();
+  if (id === 'fotos' && typeof pintarAvisoFotosPendientes === 'function') pintarAvisoFotosPendientes();
   if (id === 'correos' && typeof cargarEstadoCorreo === 'function') {
     cargarEstadoCorreo();
   }
@@ -446,6 +447,7 @@ async function sincronizarTodo(notificar = false) {
 
     if (notificar) showToast('Datos actualizados correctamente', 'success');
     if (typeof sincronizarColaPendiente === 'function') sincronizarColaPendiente();
+    if (typeof subirFotosPendientes === 'function') subirFotosPendientes();
     if (typeof precargarFirmas === 'function') precargarFirmas();
     if (typeof pintarAvisoBorradoFotos === 'function') pintarAvisoBorradoFotos();
     if (!APP.avisoBorradoMostrado && typeof avisoBorradoAlEntrar === 'function') {

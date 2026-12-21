@@ -1,5 +1,6 @@
 <!-- 2. SECCIÓN: FOTOS CON PAPÁ NOEL -->
         <section id="tab-fotos" class="tab-panel hidden space-y-5">
+          <div id="fm-pendientes" class="hidden flex flex-wrap items-center gap-2 p-3 rounded-2xl bg-amber-50 border-2 border-amber-200 text-amber-900 text-xs"></div>
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
             <div class="lg:col-span-5 bg-white/95 rounded-3xl border-2 border-white shadow-card p-5 space-y-4">
               <div class="flex items-center justify-between">
@@ -167,6 +168,7 @@
               <span class="text-left leading-tight">
                 <span id="fm-barra-txt" class="block font-festive text-lg font-bold">Hacer foto</span>
                 <span id="fm-barra-marco" class="block text-[11px] text-navidad-100 font-semibold">Marco: Bastones</span>
+                <span id="fm-barra-pend" class="hidden block text-[11px] text-estrella-400 font-extrabold"></span>
               </span>
               <input type="file" accept="image/*" capture="environment" class="hidden" onchange="procesarFotoCapturada(event)" />
             </label>
