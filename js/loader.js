@@ -19,7 +19,7 @@ const VISTAS_HTML = [
 // Número de versión de las vistas: SUBIRLO cada vez que se cambie un archivo de views/
 // (y subir también el ?v= de loader.js en index.html). Así el móvil guarda las
 // vistas y abre al instante, pero descarga las nuevas en cuanto se publican.
-const VERSION_VISTAS = 7;
+const VERSION_VISTAS = 8;
 
 async function cargarVistasHTML() {
   const cacheBuster = `?v=${VERSION_VISTAS}`;

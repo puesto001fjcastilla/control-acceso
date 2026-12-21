@@ -43,7 +43,7 @@ const ESTILO_ESTADO_ = {
   ok:    { icono: 'circle-check',   color: 'text-elfo-600',     fondo: 'bg-white border-hielo-200' },
   aviso: { icono: 'triangle-alert', color: 'text-amber-600',    fondo: 'bg-estrella-100 border-estrella-400/50' },
   mal:   { icono: 'circle-x',       color: 'text-navidad-600',  fondo: 'bg-navidad-50 border-navidad-200' },
-  info:  { icono: 'info',           color: 'text-codegra-600',  fondo: 'bg-white border-hielo-200' },
+  info:  { icono: 'info',           color: 'text-codegra-700',  fondo: 'bg-white border-hielo-200' },
   espera:{ icono: 'loader',         color: 'text-slate-400',    fondo: 'bg-white border-hielo-200' }
 };
 
@@ -372,7 +372,7 @@ function pintarTurnos() {
         </div>
         <div class="space-y-1.5">
           ${d.puestos.length ? d.puestos.map(p => `
-            <div class="flex items-center gap-3 p-2.5 rounded-xl border ${esMiPuesto_(p) ? 'bg-elfo-50 border-elfo-200' : 'bg-white border-hielo-200'}">
+            <div class="flex items-center gap-3 p-2.5 rounded-xl border ${esMiPuesto_(p) ? 'bg-elfo-50 border-elfo-100' : 'bg-white border-hielo-200'}">
               <div class="flex-1 min-w-0">
                 <p class="text-sm font-bold text-codegra-900 truncate">${escapeHtml(p.puesto)}</p>
                 <p class="text-xs text-slate-600 truncate">${escapeHtml(p.quien || p.u || 'Sin asignar')}</p>
@@ -536,7 +536,8 @@ async function abrirCierreEvento() {
       fotosPend ? `Faltan ${fotosPend} familia(s) por recibir sus fotos.` : 'Todas las familias con fotos las han recibido.',
       fotosPend ? botonOrg_('Enviar', "document.getElementById('modal-cierre').classList.add('hidden'); cambiarTab('correos'); enviarFotosMasivo();", true) : ''),
     filaEstado_(correo?.encuesta ? 'ok' : 'info', n(4) + 'Encuesta de satisfacción',
-      correo?.encuesta ? 'Va incluida en el correo de las fotos.' : 'No está activada (es opcional: «crearEncuesta» en Apps Script).'),
+      correo?.encuesta ? 'Va incluida en el correo de las fotos.' : 'No está activada (es opcional: «crearEncuesta» en Apps Script).',
+      botonOrg_('Ver respuestas', "document.getElementById('modal-cierre').classList.add('hidden'); abrirResultadosEncuesta();")),
     filaEstado_(h.copia || copias?.ultima ? 'ok' : 'aviso', n(5) + 'Hacer una copia de seguridad final',
       copias?.ultima ? `Última: ${escapeHtml(copias.ultima)}` : 'Guarda el censo y el estado en tu Google Drive.',
       botonOrg_('Copiar', "hacerCopiaSeguridad(this).then(r => { if (r) marcarPasoCierre('copia'); })")),
@@ -584,6 +585,131 @@ async function borrarCopiasSeguridad_() {
   }
 }
 /* ---------- FIN BLOQUE 5 ---------- */
+
+/* ---------- INICIO BLOQUE 6: Resultados de la encuesta (se actualizan solos) ---------- */
+const ENCUESTA = { timer: null };
+
+async function abrirResultadosEncuesta() {
+  if (!tienePermiso('exportar')) return showToast('No tienes permiso para ver la encuesta', 'error');
+  const cuerpo = abrirVentanaOrg_('modal-encuesta', 'Encuesta de satisfacción', 'Respuestas anónimas · se actualiza sola cada 30 segundos');
+  const modal = document.getElementById('modal-encuesta');
+  if (!modal.dataset.vigilado) {
+    modal.dataset.vigilado = '1';
+    // Al cerrar la ventana se deja de preguntar al servidor
+    new MutationObserver(() => {
+      if (modal.classList.contains('hidden')) clearTimeout(ENCUESTA.timer);
+    }).observe(modal, { attributes: true, attributeFilter: ['class'] });
+  }
+  if (!cuerpo.dataset.cargado) {
+    cuerpo.innerHTML = filaEstado_('espera', 'Cargando respuestas…', '');
+    refreshIcons();
+  }
+  await cargarResultadosEncuesta();
+}
+
+async function cargarResultadosEncuesta() {
+  clearTimeout(ENCUESTA.timer);
+  const modal = document.getElementById('modal-encuesta');
+  const cuerpo = modal?.querySelector('[data-cuerpo]');
+  if (!cuerpo || modal.classList.contains('hidden')) return;
+  try {
+    const r = await apiCall('resultadosEncuesta');
+    pintarResultadosEncuesta(cuerpo, r);
+    cuerpo.dataset.cargado = '1';
+  } catch (e) {
+    if (!cuerpo.dataset.cargado) {
+      cuerpo.innerHTML = filaEstado_('mal', 'No se pudieron cargar las respuestas',
+        escapeHtml(esFuncionAntigua_(e) ? 'Falta actualizar el servidor (Encuesta.gs, api.gs y Nueva versión).' : e.message || ''));
+      refreshIcons();
+    }
+  }
+  if (!modal.classList.contains('hidden')) ENCUESTA.timer = setTimeout(cargarResultadosEncuesta, 30000);
+}
+
+function fechaFinLegible_(iso) {
+  const [a, m, d] = String(iso || '').split('-').map(Number);
+  if (!a) return '';
+  return new Date(a, m - 1, d).toLocaleDateString('es-ES', { day: 'numeric', month: 'long' });
+}
+
+function pintarResultadosEncuesta(cuerpo, r) {
+  if (!r || !r.existe) {
+    cuerpo.innerHTML = filaEstado_('info', 'Todavía no hay encuesta',
+      'Se crea ejecutando «crearEncuesta» en Apps Script. Después irá sola en el correo de las fotos.');
+    refreshIcons();
+    return;
+  }
+  const abierta = r.aceptando && !r.caducada;
+  const estado = abierta
+    ? `Abierta hasta el ${escapeHtml(fechaFinLegible_(r.hasta))} (incluido)`
+    : 'Cerrada: ya no admite respuestas ni va en los correos';
+  const nota = (r.preguntas || []).find(q => q.tipo === 'escala' && q.media);
+
+  const barra = (txt, n, max, total) => {
+    const pct = total ? Math.round((n / total) * 100) : 0;
+    const ancho = max ? Math.round((n / max) * 100) : 0;
+    return `
+      <div class="space-y-0.5">
+        <div class="flex justify-between gap-2 text-xs"><span class="text-codegra-900 font-semibold break-words">${escapeHtml(txt)}</span>
+          <span class="text-slate-500 shrink-0 font-bold">${n} · ${pct}%</span></div>
+        <div class="h-2.5 rounded-full bg-hielo-100 overflow-hidden"><div class="h-full rounded-full bg-codegra-500" style="width:${ancho}%"></div></div>
+      </div>`;
+  };
+
+  const bloques = (r.preguntas || []).map(q => {
+    let contenido = '';
+    if (q.tipo === 'texto') {
+      contenido = q.textos.length
+        ? `<div class="space-y-1.5 max-h-72 overflow-y-auto pr-1">${q.textos.map(x => `
+            <div class="p-2.5 rounded-xl bg-hielo-50 border border-hielo-200">
+              <p class="text-sm text-codegra-900 whitespace-pre-wrap break-words">${escapeHtml(x.t)}</p>
+              <p class="text-[10px] text-slate-400 mt-0.5">${escapeHtml(x.f)}</p>
+            </div>`).join('')}</div>`
+        : '<p class="text-xs text-slate-500">Nadie ha escrito nada todavía.</p>';
+    } else {
+      const valores = q.opciones.map(o => q.conteo[o] || 0);
+      const max = Math.max(1, ...valores);
+      const total = q.tipo === 'varias' ? (q.respondidas || 0) : valores.reduce((a, b) => a + b, 0);
+      const filas = q.opciones.map(o => {
+        let txt = o;
+        if (q.tipo === 'escala') {
+          if (o === q.opciones[0] && q.etiquetas?.[0]) txt += ` (${q.etiquetas[0]})`;
+          if (o === q.opciones[q.opciones.length - 1] && q.etiquetas?.[1]) txt += ` (${q.etiquetas[1]})`;
+        }
+        return barra(txt, q.conteo[o] || 0, max, total);
+      });
+      if (q.tipo === 'escala') filas.reverse();
+      contenido = `<div class="space-y-2">${filas.join('')}</div>` +
+        (q.otros?.length ? `<p class="text-xs text-slate-600 mt-2"><strong>Otras respuestas:</strong> ${q.otros.map(escapeHtml).join(' · ')}</p>` : '');
+    }
+    return `
+      <div class="p-3.5 rounded-2xl bg-white border border-hielo-200 space-y-2.5">
+        <div class="flex items-start justify-between gap-2">
+          <p class="text-sm font-bold text-codegra-900">${escapeHtml(q.titulo)}</p>
+          ${q.tipo === 'escala' && q.media ? `<span class="shrink-0 px-2 py-0.5 rounded-full bg-estrella-100 text-amber-900 text-xs font-extrabold">Media ${String(q.media).replace('.', ',')}</span>` : ''}
+        </div>
+        ${q.tipo === 'varias' ? '<p class="text-[11px] text-slate-500 -mt-1.5">Se podían marcar varias: el % es sobre quien contestó.</p>' : ''}
+        ${contenido}
+      </div>`;
+  }).join('');
+
+  cuerpo.innerHTML = `
+    <div class="grid grid-cols-2 gap-2">
+      <div class="p-3 rounded-2xl bg-white border border-hielo-200 text-center">
+        <p class="text-2xl font-extrabold text-codegra-800">${r.total}</p>
+        <p class="text-[11px] text-slate-500 font-bold">respuesta${r.total === 1 ? '' : 's'}</p>
+      </div>
+      <div class="p-3 rounded-2xl bg-white border border-hielo-200 text-center">
+        <p class="text-2xl font-extrabold text-amber-600">${nota ? String(nota.media).replace('.', ',') + ' / ' + nota.opciones[nota.opciones.length - 1] : '—'}</p>
+        <p class="text-[11px] text-slate-500 font-bold">nota media</p>
+      </div>
+    </div>
+    <p class="text-[11px] px-1 ${abierta ? 'text-elfo-700' : 'text-navidad-700'} font-bold">${abierta ? '🟢' : '🔴'} ${estado}</p>
+    <p class="text-[11px] px-1 text-slate-500">${r.ultima ? `Última respuesta: ${escapeHtml(r.ultima)} · ` : ''}Actualizado a las ${escapeHtml(r.actualizado || horaActual())}</p>
+    ${r.total ? bloques : filaEstado_('info', 'Aún no ha llegado ninguna respuesta', 'La encuesta va en el correo de las fotos. Las respuestas aparecerán aquí solas.')}`;
+  refreshIcons();
+}
+/* ---------- FIN BLOQUE 6 ---------- */
 
 /* ---------- INICIO BLOQUE: Tarjeta de organización en Admin ---------- */
 function pintarTarjetaOrganizacion() {

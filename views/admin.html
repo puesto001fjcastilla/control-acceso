@@ -9,7 +9,7 @@
       <h4 class="font-festive text-sm font-bold text-codegra-800">Organización del evento</h4>
       <p id="org-copia-info" class="text-[11px] text-slate-500">Copias de seguridad: consultando…</p>
     </div>
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-2">
+    <div class="grid grid-cols-2 lg:grid-cols-5 gap-2">
       <button type="button" onclick="comprobarTodoListo()" class="px-3 py-2.5 rounded-xl bg-elfo-50 hover:bg-elfo-100 text-elfo-700 border border-elfo-100 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer">
         <i data-lucide="list-checks" class="w-4 h-4"></i> ¿Está todo listo?
       </button>
@@ -21,6 +21,9 @@
       </button>
       <button type="button" onclick="abrirCierreEvento()" class="px-3 py-2.5 rounded-xl bg-navidad-50 hover:bg-navidad-100 text-navidad-700 border border-navidad-200 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer">
         <i data-lucide="flag" class="w-4 h-4"></i> Cierre del evento
+      </button>
+      <button type="button" onclick="abrirResultadosEncuesta()" class="col-span-2 lg:col-span-1 px-3 py-2.5 rounded-xl bg-estrella-100 hover:bg-amber-200/70 text-amber-900 border border-estrella-400/50 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer">
+        <i data-lucide="message-square-heart" class="w-4 h-4"></i> Respuestas de la encuesta
       </button>
     </div>
   </div>

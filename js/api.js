@@ -278,6 +278,26 @@ async function mockApiCall(fn, ...args) {
       db.copiaUltima = fecha;
       return { url: 'https://docs.google.com/spreadsheets/', fecha, colegiados: db.familias.length };
     }
+    case 'resultadosEncuesta': {
+      const e = db.encuesta || (db.encuesta = { n: 0 });
+      e.n++;  // cada consulta "llega" una respuesta más, para ver que se actualiza
+      const total = 6 + e.n;
+      return {
+        existe: true, total, aceptando: true, hasta: '2026-12-31', caducada: false,
+        ultima: new Date().toLocaleString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
+        actualizado: horaActual(),
+        preguntas: [
+          { tipo: 'escala', titulo: '¿Qué nota le dais a la fiesta en general?', opciones: ['1', '2', '3', '4', '5'], etiquetas: ['Nada', 'Muchísimo'],
+            conteo: { 1: 0, 2: 0, 3: 1, 4: 2, 5: total - 3 }, otros: [], textos: [], respondidas: total, media: Math.round(((3 + 8 + 5 * (total - 3)) / total) * 10) / 10 },
+          { tipo: 'varias', titulo: '¿Qué es lo que más os gustó?', opciones: ['Papá Noel', 'Las fotos', 'Las actividades', 'La merienda', 'Los regalos'],
+            conteo: { 'Papá Noel': total - 1, 'Las fotos': 4, 'Las actividades': 3, 'La merienda': 2, 'Los regalos': 5 }, otros: ['El mago'], textos: [], respondidas: total },
+          { tipo: 'una', titulo: '¿Cómo fue la entrada con el código QR?', opciones: ['Muy fácil', 'Fácil', 'Tuvimos algún problema'],
+            conteo: { 'Muy fácil': total - 2, 'Fácil': 1, 'Tuvimos algún problema': 1 }, otros: [], textos: [], respondidas: total },
+          { tipo: 'texto', titulo: '¿Qué mejoraríais?', opciones: [], conteo: {}, otros: [], respondidas: 2,
+            textos: [{ t: 'Más sillas para los abuelos <b>prueba</b>', f: '22/12 19:05' }, { t: 'Todo genial, gracias', f: '22/12 18:40' }] }
+        ]
+      };
+    }
     case 'copiasInfo':
       return { ultima: db.copiaUltima || '', total: db.copias || 0 };
     case 'borrarCopiasSeguridad': {

@@ -340,6 +340,7 @@ function construirNavegacion() {
   if (esAdmin() || tienePermiso('exportar')) {
     document.getElementById('btn-exportar-asistencia')?.classList.remove('hidden');
     document.getElementById('btn-informe')?.classList.remove('hidden');
+    document.getElementById('btn-encuesta')?.classList.remove('hidden');
   }
   if (esAdmin()) {
     document.getElementById('btn-vaciar-censo')?.classList.remove('hidden');
