@@ -123,6 +123,13 @@ async function mockApiCall(fn, ...args) {
       db.log = [[new Date().toLocaleString('es-ES'), APP.user.u, 'log_borrado', '', '', '', 'Registro vaciado (Demo)']];
       return true;
     }
+    case 'familiaExtras': {
+      const [id, ea, en] = args;
+      const f = db.familias.find(x => x.id === id);
+      if (!f) throw new Error('Colegiado no encontrado');
+      f.extraAdultos = ea; f.extraNinos = en;
+      return { ok: true, id, extraAdultos: ea, extraNinos: en };
+    }
     case 'familiaGuardar': {
       const [f] = args;
       const idx = db.familias.findIndex(x => x.id === f.id);

@@ -123,25 +123,32 @@ async function guardarExtrasDesdePuerta(id) {
   const btn = document.getElementById(`btn-guardar-extras-${id}`);
   if (!f) return;
 
+  const ea = Number(f.extraAdultos || 0), en = Number(f.extraNinos || 0);
+  // Respuesta inmediata: el portero sigue con la cola; el guardado va por detrás
   if (btn) {
     btn.disabled = true;
-    btn.innerHTML = '<span>Guardando...</span>';
+    btn.className = 'w-full py-2.5 px-4 rounded-xl bg-elfo-600 text-white text-xs font-bold shadow-xs transition-all flex items-center justify-center gap-1.5';
+    btn.innerHTML = '<span>✓ Guardado en su ficha</span>';
   }
+  actualizarKPIs();
+  if (typeof renderTablaFamilias === 'function') renderTablaFamilias();
   try {
-    await apiCall('familiaGuardar', { ...f }, false);
-    actualizarKPIs();
-    renderListaPuerta();
-    if (typeof renderTablaFamilias === 'function') renderTablaFamilias();
-    if (btn) {
-      btn.className = 'w-full py-2.5 px-4 rounded-xl bg-elfo-600 text-white text-xs font-bold shadow-xs transition-all flex items-center justify-center gap-1.5';
-      btn.innerHTML = '<span>✓ Guardado en su ficha</span>';
+    try {
+      await apiCall('familiaExtras', id, ea, en);
+    } catch (e) {
+      if (!/no permitida/i.test(e.message || '')) throw e;
+      await apiCall('familiaGuardar', { ...f }, false);   // servidor sin actualizar: forma antigua
     }
-    showToast(`Extras guardados para ${nombreCompletoFam(f)}`, 'success');
   } catch (e) {
-    if (btn) btn.innerHTML = '<span>Reintentar guardado</span>';
-    showToast(e.message, 'error');
+    const b = document.getElementById(`btn-guardar-extras-${id}`);
+    if (b) {
+      b.className = 'w-full py-2.5 px-4 rounded-xl bg-navidad-600 hover:bg-navidad-700 active:scale-[0.98] text-white text-xs font-bold shadow-xs transition-all cursor-pointer flex items-center justify-center gap-1.5';
+      b.innerHTML = '<span>⚠️ No se guardó · Reintentar</span>';
+    }
+    showToast(`No se guardaron los extras de ${nombreCompletoFam(f)}: ${e.message}`, 'error');
   } finally {
-    if (btn) btn.disabled = false;
+    const b = document.getElementById(`btn-guardar-extras-${id}`);
+    if (b) b.disabled = false;
   }
 }
 
