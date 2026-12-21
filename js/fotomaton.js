@@ -21,7 +21,7 @@ const RUTAS_MARCOS = {
 };
 
 function obtenerMarcoDefecto() {
-  return localStorage.getItem('navidad_marco_defecto') || 'belen';
+  return localStorage.getItem('navidad_marco_defecto') || 'bastones';
 }
 /* ---------- FIN BLOQUE: Configuración de Marcos ---------- */
 
@@ -167,10 +167,36 @@ function seleccionarMarcoFoto(marco) {
   ['belen', 'bastones', 'acebo', 'postal', 'ninguno'].forEach(m => {
     const btn = document.getElementById(`marco-btn-${m}`);
     if (!btn) return;
-    btn.className = m === marco
+    btn.className = (m === marco
       ? 'p-2.5 rounded-2xl border-2 border-navidad-600 bg-navidad-50 text-left transition-all cursor-pointer shadow-xs'
-      : 'p-2.5 rounded-2xl border-2 border-hielo-200 bg-white hover:bg-hielo-50 text-left transition-all cursor-pointer';
+      : 'p-2.5 rounded-2xl border-2 border-hielo-200 bg-white hover:bg-hielo-50 text-left transition-all cursor-pointer') +
+      ' shrink-0 w-32 lg:w-auto snap-start';
   });
+  const nom = document.getElementById('fm-barra-marco');
+  if (nom) nom.textContent = 'Marco: ' + (NOMBRES_MARCOS[marco] || marco);
+}
+
+/* Barra fija «Hacer foto» al alcance del dedo (móvil y tablet) */
+function actualizarBarraFotoMovil() {
+  const barra = document.getElementById('fm-barra-movil');
+  const tab = document.getElementById('tab-fotos');
+  if (!barra || !tab) return;
+  const visible = !!APP.familiaFotoActiva && !tab.classList.contains('hidden');
+  barra.classList.toggle('hidden', !visible);
+  const nav = document.getElementById('mobile-tabbar');
+  const movil = window.innerWidth < 1024;
+  if (visible) barra.style.bottom = ((nav && nav.offsetHeight) || 0) + 'px';
+  tab.style.paddingBottom = visible && movil ? '7rem' : '';
+  // El reno (chat) sube para no tapar el botón de la foto
+  const reno = document.getElementById('mascot-widget');
+  if (reno) reno.style.bottom = visible && movil ? (((nav && nav.offsetHeight) || 0) + barra.offsetHeight + 8) + 'px' : '';
+}
+
+function estadoBarraFoto_(subiendo) {
+  const t = document.getElementById('fm-barra-txt');
+  const lbl = document.getElementById('fm-barra-disparo');
+  if (t) t.textContent = subiendo ? 'Subiendo foto…' : 'Hacer foto';
+  if (lbl) lbl.classList.toggle('opacity-60', !!subiendo);
 }
 /* ---------- FIN BLOQUE: Selección de Marco en Fotomatón ---------- */
 
@@ -206,6 +232,14 @@ async function procesarLecturaFoto(raw) {
         : `✓ Turno de fotos activado para ${nomCompleto}`;
 
       activarPanelDisparoFoto();
+      // En el móvil: sube el panel de la familia arriba y deja el botón de foto al dedo
+      if (window.innerWidth < 1024) {
+        const panel = document.getElementById('fotomaton-activo');
+        if (panel) {
+          const y = panel.getBoundingClientRect().top + window.scrollY - 80;
+          window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+        }
+      }
       avisoEscaneo('ok');
       showToast('Colegiado listo en el set de fotos', 'success');
     } else {
@@ -270,6 +304,8 @@ function activarPanelDisparoFoto() {
     badge.classList.remove('hidden');
     badge.textContent = `${n} ${n === 1 ? 'foto subida' : 'fotos subidas'}`;
   }
+  seleccionarMarcoFoto(APP.marcoSeleccionado || obtenerMarcoDefecto());
+  actualizarBarraFotoMovil();
 }
 
 function cerrarTurnoFoto() {
@@ -278,6 +314,7 @@ function cerrarTurnoFoto() {
   document.getElementById('fotomaton-empty')?.classList.remove('hidden');
   document.getElementById('badge-fotos-subidas')?.classList.add('hidden');
   document.getElementById('fm-upload-status')?.classList.add('hidden');
+  actualizarBarraFotoMovil();
 }
 /* ---------- FIN BLOQUE: Turno de Fotos (QR / Manual) ---------- */
 
@@ -297,6 +334,7 @@ async function procesarFotoCapturada(event) {
   dlLink?.classList.add('hidden');
   if (statusTitle) statusTitle.textContent = 'Aplicando plantilla navideña y logos...';
   if (statusSub) statusSub.textContent = 'Preparando envío seguro a Google Drive';
+  estadoBarraFoto_(true);
 
   try {
     const f = APP.familiaFotoActiva;
@@ -333,9 +371,12 @@ async function procesarFotoCapturada(event) {
     if (statusTitle) statusTitle.textContent = '❌ Error al procesar o subir la foto';
     if (statusSub) statusSub.textContent = err.message;
     showToast(err.message, 'error');
+  } finally {
+    estadoBarraFoto_(false);
   }
   refreshIcons();
 }
+window.addEventListener('resize', () => { if (typeof actualizarBarraFotoMovil === 'function') actualizarBarraFotoMovil(); });
 /* ---------- FIN BLOQUE: Captura, Enmarcado y Subida a Drive ---------- */
 
 /* =====================================================================

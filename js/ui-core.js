@@ -393,8 +393,9 @@ function cambiarTab(id) {
   });
 
   if (id === 'fotos' && typeof seleccionarMarcoFoto === 'function') {
-    seleccionarMarcoFoto(obtenerMarcoDefecto());
+    seleccionarMarcoFoto(APP.familiaFotoActiva && APP.marcoSeleccionado ? APP.marcoSeleccionado : obtenerMarcoDefecto());
   }
+  if (typeof actualizarBarraFotoMovil === 'function') actualizarBarraFotoMovil();
   if (id === 'correos' && typeof cargarEstadoCorreo === 'function') {
     cargarEstadoCorreo();
   }

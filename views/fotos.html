@@ -55,8 +55,8 @@
               </div>
 
               <div id="fotomaton-activo" class="hidden space-y-4">
-                <div class="p-4 rounded-2xl bg-gradient-to-r from-codegra-800 to-codegra-700 text-white flex items-center justify-between gap-3">
-                  <div>
+                <div class="p-4 rounded-2xl bg-gradient-to-r from-codegra-800 to-codegra-700 text-white flex flex-wrap items-center justify-between gap-3">
+                  <div class="flex-1 min-w-[12rem]">
                     <div class="flex items-center gap-2">
                       <span id="fm-fam-id" class="px-2 py-0.5 rounded-md bg-navidad-600 font-mono text-xs font-bold">F001</span>
                       <span id="fm-fam-num" class="text-xs text-codegra-200 font-semibold">Col. C03577</span>
@@ -76,27 +76,27 @@
 
                 <div class="space-y-2">
                   <label class="text-xs font-extrabold uppercase tracking-wider text-codegra-800">
-                    Elige el marco navideño (incluye logos oficiales Codegra y Caja Rural Granada)
+                    Elige el marco navideño <span class="lg:hidden normal-case font-semibold text-slate-500">(desliza para ver más)</span>
                   </label>
-                  <div class="grid grid-cols-2 sm:grid-cols-5 gap-2" id="marco-selector-grid">
-                    <button type="button" onclick="seleccionarMarcoFoto('belen')" id="marco-btn-belen"
-                      class="p-2.5 rounded-2xl border-2 border-navidad-600 bg-navidad-50 text-left transition-all cursor-pointer shadow-xs">
-                      <div class="flex items-center gap-1.5 font-festive text-xs font-bold text-navidad-700">
-                        <span>🌟</span> Belén
-                      </div>
-                      <p class="text-[10px] text-slate-600 mt-0.5 leading-tight">Portal y estrella</p>
-                    </button>
-
+                  <div class="flex lg:grid lg:grid-cols-5 gap-2 overflow-x-auto lg:overflow-visible snap-x pb-1 -mx-1 px-1" id="marco-selector-grid">
                     <button type="button" onclick="seleccionarMarcoFoto('bastones')" id="marco-btn-bastones"
-                      class="p-2.5 rounded-2xl border-2 border-hielo-200 bg-white hover:bg-hielo-50 text-left transition-all cursor-pointer">
+                      class="p-2.5 rounded-2xl border-2 border-navidad-600 bg-navidad-50 text-left transition-all cursor-pointer shadow-xs shrink-0 w-32 lg:w-auto snap-start">
                       <div class="flex items-center gap-1.5 font-festive text-xs font-bold text-navidad-700">
                         <span>🍬</span> Bastones
                       </div>
                       <p class="text-[10px] text-slate-600 mt-0.5 leading-tight">Elfos y bolardos</p>
                     </button>
 
+                    <button type="button" onclick="seleccionarMarcoFoto('belen')" id="marco-btn-belen"
+                      class="p-2.5 rounded-2xl border-2 border-hielo-200 bg-white hover:bg-hielo-50 text-left transition-all cursor-pointer shrink-0 w-32 lg:w-auto snap-start">
+                      <div class="flex items-center gap-1.5 font-festive text-xs font-bold text-navidad-700">
+                        <span>🌟</span> Belén
+                      </div>
+                      <p class="text-[10px] text-slate-600 mt-0.5 leading-tight">Portal y estrella</p>
+                    </button>
+
                     <button type="button" onclick="seleccionarMarcoFoto('acebo')" id="marco-btn-acebo"
-                      class="p-2.5 rounded-2xl border-2 border-hielo-200 bg-white hover:bg-hielo-50 text-left transition-all cursor-pointer">
+                      class="p-2.5 rounded-2xl border-2 border-hielo-200 bg-white hover:bg-hielo-50 text-left transition-all cursor-pointer shrink-0 w-32 lg:w-auto snap-start">
                       <div class="flex items-center gap-1.5 font-festive text-xs font-bold text-elfo-700">
                         <span>🎄</span> Acebo
                       </div>
@@ -104,7 +104,7 @@
                     </button>
 
                     <button type="button" onclick="seleccionarMarcoFoto('postal')" id="marco-btn-postal"
-                      class="p-2.5 rounded-2xl border-2 border-hielo-200 bg-white hover:bg-hielo-50 text-left transition-all cursor-pointer">
+                      class="p-2.5 rounded-2xl border-2 border-hielo-200 bg-white hover:bg-hielo-50 text-left transition-all cursor-pointer shrink-0 w-32 lg:w-auto snap-start">
                       <div class="flex items-center gap-1.5 font-festive text-xs font-bold text-codegra-800">
                         <span>📸</span> Postal
                       </div>
@@ -112,7 +112,7 @@
                     </button>
 
                     <button type="button" onclick="seleccionarMarcoFoto('ninguno')" id="marco-btn-ninguno"
-                      class="p-2.5 rounded-2xl border-2 border-hielo-200 bg-white hover:bg-hielo-50 text-left transition-all cursor-pointer">
+                      class="p-2.5 rounded-2xl border-2 border-hielo-200 bg-white hover:bg-hielo-50 text-left transition-all cursor-pointer shrink-0 w-32 lg:w-auto snap-start">
                       <div class="flex items-center gap-1.5 font-festive text-xs font-bold text-slate-700">
                         <span>🖼️</span> Sin Marco
                       </div>
@@ -121,7 +121,7 @@
                   </div>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="hidden lg:grid grid-cols-2 gap-3">
                   <label class="cursor-pointer flex flex-col items-center justify-center gap-2 p-5 rounded-2xl bg-navidad-600 hover:bg-navidad-700 active:scale-[0.99] text-white shadow-sticker transition-all text-center">
                     <i data-lucide="camera" class="w-7 h-7"></i>
                     <span class="font-festive text-base font-bold">Hacer Foto con Cámara</span>
@@ -151,3 +151,21 @@
             </div>
           </div>
         </section>
+        <!-- Barra fija «Hacer foto» al alcance del dedo (móvil y tablet) -->
+        <div id="fm-barra-movil" class="hidden lg:hidden fixed inset-x-0 z-30 px-3 pb-2 pt-2 bg-gradient-to-t from-white via-white/95 to-white/0">
+          <div class="flex items-stretch gap-2 max-w-xl mx-auto">
+            <label class="shrink-0 w-16 flex flex-col items-center justify-center gap-0.5 rounded-2xl bg-white border-2 border-hielo-200 text-codegra-800 shadow-soft cursor-pointer active:scale-95 transition-transform">
+              <i data-lucide="image-plus" class="w-5 h-5"></i>
+              <span class="text-[10px] font-bold">Galería</span>
+              <input type="file" accept="image/*" class="hidden" onchange="procesarFotoCapturada(event)" />
+            </label>
+            <label id="fm-barra-disparo" class="flex-1 flex items-center justify-center gap-3 py-3.5 rounded-2xl bg-navidad-600 active:bg-navidad-700 text-white shadow-sticker cursor-pointer active:scale-[0.98] transition-all">
+              <i data-lucide="camera" class="w-7 h-7"></i>
+              <span class="text-left leading-tight">
+                <span id="fm-barra-txt" class="block font-festive text-lg font-bold">Hacer foto</span>
+                <span id="fm-barra-marco" class="block text-[11px] text-navidad-100 font-semibold">Marco: Bastones</span>
+              </span>
+              <input type="file" accept="image/*" capture="environment" class="hidden" onchange="procesarFotoCapturada(event)" />
+            </label>
+          </div>
+        </div>
