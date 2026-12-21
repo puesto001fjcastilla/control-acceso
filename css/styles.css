@@ -145,3 +145,10 @@ header.glass-header {
 /* =====================================================================
  * FIN ARCHIVO: css/styles.css
  * ===================================================================== */
+
+/* Visor «Enseñar marcos»: con el móvil en horizontal, el marco aprovecha toda la altura */
+@media (orientation: landscape) and (max-height: 520px) {
+  #visor-marcos .visor-cab { position: absolute; top: 0; right: 0; z-index: 2; padding: 0.5rem; }
+  #visor-marcos .visor-cab p, #visor-desc { display: none; }
+  #visor-lienzo { width: min(calc(100vw - 7rem), calc((100dvh - 9.5rem) * 4 / 3)) !important; }
+}

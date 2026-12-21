@@ -75,9 +75,12 @@
                 </div>
 
                 <div class="space-y-2">
-                  <label class="text-xs font-extrabold uppercase tracking-wider text-codegra-800">
-                    Elige el marco navideño <span class="lg:hidden normal-case font-semibold text-slate-500">(desliza para ver más)</span>
-                  </label>
+                  <div class="flex items-center justify-between gap-2">
+                    <label class="text-xs font-extrabold uppercase tracking-wider text-codegra-800">Elige el marco navideño</label>
+                    <button type="button" onclick="abrirVisorMarcos()" class="shrink-0 px-3 py-2 rounded-xl bg-estrella-100 hover:bg-estrella-400 text-amber-900 text-xs font-extrabold flex items-center gap-1.5 cursor-pointer active:scale-95 transition-transform">
+                      <i data-lucide="eye" class="w-4 h-4"></i> Enseñar marcos
+                    </button>
+                  </div>
                   <div class="flex lg:grid lg:grid-cols-5 gap-2 overflow-x-auto lg:overflow-visible snap-x pb-1 -mx-1 px-1" id="marco-selector-grid">
                     <button type="button" onclick="seleccionarMarcoFoto('bastones')" id="marco-btn-bastones"
                       class="p-2.5 rounded-2xl border-2 border-navidad-600 bg-navidad-50 text-left transition-all cursor-pointer shadow-xs shrink-0 w-32 lg:w-auto snap-start">

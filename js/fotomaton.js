@@ -215,6 +215,156 @@ function estadoBarraFoto_(subiendo) {
 }
 /* ---------- FIN BLOQUE: Selección de Marco en Fotomatón ---------- */
 
+/* ---------- INICIO BLOQUE: Enseñar marcos a la familia (pantalla completa) ----------
+   El fotógrafo pulsa «Enseñar marcos»: la familia pasa los marcos con el dedo,
+   puede verse en directo dentro de cada uno (cámara) y pulsa «Elegir este». */
+const ORDEN_MARCOS_ = ['bastones', 'belen', 'acebo', 'postal', 'ninguno'];
+const DESC_MARCOS_ = { belen: 'Portal y estrella', bastones: 'Elfos y bolardos', acebo: 'Renos y bolas', postal: 'Recuerdo vintage', ninguno: 'Foto limpia, sin adornos' };
+const VISOR = { i: 0, stream: null, cara: 'environment', x0: null };
+
+function crearVisorMarcos_() {
+  if (document.getElementById('visor-marcos')) return;
+  const d = document.createElement('div');
+  d.id = 'visor-marcos';
+  d.className = 'hidden fixed inset-0 z-[60] bg-codegra-900 flex flex-col select-none';
+  d.innerHTML = `
+    <div class="visor-cab flex items-center justify-between px-4 pt-3 pb-2" style="padding-top:calc(0.75rem + var(--safe-top))">
+      <p class="font-festive text-xl font-bold text-white">Elige tu marco</p>
+      <button type="button" onclick="cerrarVisorMarcos()" aria-label="Cerrar" class="w-11 h-11 rounded-full bg-white/15 text-white flex items-center justify-center cursor-pointer"><i data-lucide="x" class="w-6 h-6"></i></button>
+    </div>
+    <div id="visor-escena" class="flex-1 min-h-0 flex items-center justify-center px-2">
+      <div id="visor-lienzo" class="relative rounded-2xl overflow-hidden bg-white shadow-2xl" style="aspect-ratio:4/3;width:min(calc(100vw - 1rem), calc((100dvh - 15rem) * 4 / 3))">
+        <div id="visor-hueco" class="absolute overflow-hidden bg-gradient-to-br from-hielo-100 to-hielo-200 flex items-center justify-center">
+          <video id="visor-video" class="hidden absolute inset-0 w-full h-full object-cover" playsinline muted autoplay></video>
+          <span id="visor-hueco-txt" class="text-codegra-700 text-sm font-bold text-center px-2">Aquí va vuestra foto</span>
+        </div>
+        <img id="visor-img" alt="" class="absolute inset-0 w-full h-full object-contain pointer-events-none" />
+        <button type="button" onclick="moverVisorMarcos(-1)" aria-label="Anterior" class="absolute left-1.5 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/35 text-white flex items-center justify-center cursor-pointer"><i data-lucide="chevron-left" class="w-6 h-6"></i></button>
+        <button type="button" onclick="moverVisorMarcos(1)" aria-label="Siguiente" class="absolute right-1.5 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/35 text-white flex items-center justify-center cursor-pointer"><i data-lucide="chevron-right" class="w-6 h-6"></i></button>
+      </div>
+    </div>
+    <div class="px-4 pt-3 space-y-3" style="padding-bottom:calc(1rem + var(--safe-bottom))">
+      <div class="text-center">
+        <p id="visor-nombre" class="font-festive text-2xl font-bold text-white">Bastones</p>
+        <p id="visor-desc" class="text-sm text-codegra-200"></p>
+        <div id="visor-puntos" class="flex justify-center gap-1.5 mt-2"></div>
+      </div>
+      <div class="flex gap-2 max-w-xl mx-auto">
+        <button type="button" id="visor-btn-cam" onclick="alternarCamaraVisor()" class="shrink-0 px-3 rounded-2xl bg-white/15 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"><i data-lucide="camera" class="w-5 h-5"></i><span id="visor-btn-cam-txt">Verse</span></button>
+        <button type="button" id="visor-btn-girar" onclick="girarCamaraVisor()" aria-label="Cambiar cámara" class="hidden shrink-0 px-3 rounded-2xl bg-white/15 text-white flex items-center cursor-pointer"><i data-lucide="refresh-cw" class="w-5 h-5"></i></button>
+        <button type="button" onclick="elegirMarcoVisor()" class="flex-1 py-3.5 rounded-2xl bg-navidad-600 active:bg-navidad-700 text-white font-festive text-lg font-bold shadow-sticker cursor-pointer">✔ <span id="visor-btn-elegir">Elegir este</span></button>
+      </div>
+    </div>`;
+  document.body.appendChild(d);
+  const esc = d.querySelector('#visor-escena');
+  esc.addEventListener('touchstart', e => { VISOR.x0 = e.touches[0].clientX; }, { passive: true });
+  esc.addEventListener('touchend', e => {
+    if (VISOR.x0 === null) return;
+    const dx = e.changedTouches[0].clientX - VISOR.x0;
+    VISOR.x0 = null;
+    if (Math.abs(dx) > 40) moverVisorMarcos(dx < 0 ? 1 : -1);
+  });
+  document.addEventListener('keydown', e => {
+    if (d.classList.contains('hidden')) return;
+    if (e.key === 'ArrowRight') moverVisorMarcos(1);
+    else if (e.key === 'ArrowLeft') moverVisorMarcos(-1);
+    else if (e.key === 'Escape') cerrarVisorMarcos();
+  });
+  // Precarga de los marcos para que el cambio sea instantáneo
+  ORDEN_MARCOS_.forEach(m => { if (RUTAS_MARCOS[m]) { const im = new Image(); im.src = RUTAS_MARCOS[m]; } });
+}
+
+function abrirVisorMarcos() {
+  crearVisorMarcos_();
+  const actual = APP.marcoSeleccionado || obtenerMarcoDefecto();
+  VISOR.i = Math.max(0, ORDEN_MARCOS_.indexOf(actual));
+  document.getElementById('visor-marcos').classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+  pintarVisorMarcos_();
+  refreshIcons();
+}
+
+function pintarVisorMarcos_() {
+  const m = ORDEN_MARCOS_[VISOR.i];
+  const img = document.getElementById('visor-img');
+  const hueco = document.getElementById('visor-hueco');
+  const cfg = PLANTILLAS_FOTO[m];
+  if (cfg && RUTAS_MARCOS[m]) {
+    img.src = RUTAS_MARCOS[m];
+    img.classList.remove('hidden');
+    Object.assign(hueco.style, { left: cfg.x * 100 + '%', top: cfg.y * 100 + '%', width: cfg.w * 100 + '%', height: cfg.h * 100 + '%', transform: cfg.rot ? `rotate(${cfg.rot}rad)` : '' });
+  } else {
+    img.classList.add('hidden');
+    Object.assign(hueco.style, { left: '0', top: '0', width: '100%', height: '100%', transform: '' });
+  }
+  document.getElementById('visor-nombre').textContent = NOMBRES_MARCOS[m] || m;
+  document.getElementById('visor-desc').textContent = DESC_MARCOS_[m] || '';
+  document.getElementById('visor-btn-elegir').textContent = 'Elegir ' + (NOMBRES_MARCOS[m] || m);
+  document.getElementById('visor-puntos').innerHTML = ORDEN_MARCOS_.map((x, i) =>
+    `<button type="button" onclick="irVisorMarcos(${i})" aria-label="${escapeHtml(NOMBRES_MARCOS[x] || x)}" class="h-2.5 rounded-full cursor-pointer transition-all ${i === VISOR.i ? 'w-6 bg-estrella-400' : 'w-2.5 bg-white/35'}"></button>`).join('');
+}
+
+function moverVisorMarcos(paso) {
+  VISOR.i = (VISOR.i + paso + ORDEN_MARCOS_.length) % ORDEN_MARCOS_.length;
+  pintarVisorMarcos_();
+}
+
+function irVisorMarcos(i) { VISOR.i = i; pintarVisorMarcos_(); }
+
+async function alternarCamaraVisor() {
+  if (VISOR.stream) return pararCamaraVisor_();
+  await encenderCamaraVisor_();
+}
+
+async function encenderCamaraVisor_() {
+  pararCamaraVisor_();
+  try {
+    if (typeof detenerCamaras === 'function') await detenerCamaras();   // libera la del lector QR
+    VISOR.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: VISOR.cara }, audio: false });
+    const v = document.getElementById('visor-video');
+    v.srcObject = VISOR.stream;
+    v.style.transform = VISOR.cara === 'user' ? 'scaleX(-1)' : '';
+    v.classList.remove('hidden');
+    try { await v.play(); } catch (e) {}
+    document.getElementById('visor-hueco-txt').classList.add('hidden');
+    document.getElementById('visor-btn-girar').classList.remove('hidden');
+    document.getElementById('visor-btn-cam-txt').textContent = 'Quitar';
+  } catch (e) {
+    VISOR.stream = null;
+    showToast('No se pudo abrir la cámara. Revisa los permisos del navegador.', 'error');
+  }
+}
+
+function pararCamaraVisor_() {
+  if (VISOR.stream) VISOR.stream.getTracks().forEach(t => t.stop());
+  VISOR.stream = null;
+  const v = document.getElementById('visor-video');
+  if (v) { v.srcObject = null; v.classList.add('hidden'); }
+  document.getElementById('visor-hueco-txt')?.classList.remove('hidden');
+  document.getElementById('visor-btn-girar')?.classList.add('hidden');
+  const t = document.getElementById('visor-btn-cam-txt');
+  if (t) t.textContent = 'Verse';
+}
+
+async function girarCamaraVisor() {
+  VISOR.cara = VISOR.cara === 'environment' ? 'user' : 'environment';
+  await encenderCamaraVisor_();
+}
+
+function elegirMarcoVisor() {
+  const m = ORDEN_MARCOS_[VISOR.i];
+  seleccionarMarcoFoto(m);
+  cerrarVisorMarcos();
+  showToast(`Marco elegido: ${NOMBRES_MARCOS[m] || m}`, 'success');
+}
+
+function cerrarVisorMarcos() {
+  pararCamaraVisor_();
+  document.getElementById('visor-marcos')?.classList.add('hidden');
+  document.body.style.overflow = '';
+}
+/* ---------- FIN BLOQUE: Enseñar marcos a la familia ---------- */
+
 /* ---------- INICIO BLOQUE: Turno de Fotos (QR / Manual) ---------- */
 function validarManualFoto(e) {
   e.preventDefault();
@@ -324,6 +474,7 @@ function activarPanelDisparoFoto() {
 }
 
 function cerrarTurnoFoto() {
+  if (typeof cerrarVisorMarcos === 'function' && document.getElementById('visor-marcos')) cerrarVisorMarcos();
   APP.familiaFotoActiva = null;
   document.getElementById('fotomaton-activo')?.classList.add('hidden');
   document.getElementById('fotomaton-empty')?.classList.remove('hidden');
