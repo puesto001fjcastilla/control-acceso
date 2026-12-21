@@ -587,7 +587,9 @@ async function borrarCopiasSeguridad_() {
 /* ---------- FIN BLOQUE 5 ---------- */
 
 /* ---------- INICIO BLOQUE 6: Resultados de la encuesta (se actualizan solos) ---------- */
-const ENCUESTA = { timer: null };
+const ENCUESTA = { timer: null, ultimo: null };
+const LIB_PDF = './js/libs/pdf-mini.js?v=1';
+const LIB_PDF_ENCUESTA = './js/encuesta-pdf.js?v=2';
 
 async function abrirResultadosEncuesta() {
   if (!tienePermiso('exportar')) return showToast('No tienes permiso para ver la encuesta', 'error');
@@ -614,6 +616,7 @@ async function cargarResultadosEncuesta() {
   if (!cuerpo || modal.classList.contains('hidden')) return;
   try {
     const r = await apiCall('resultadosEncuesta');
+    ENCUESTA.ultimo = r;
     pintarResultadosEncuesta(cuerpo, r);
     cuerpo.dataset.cargado = '1';
   } catch (e) {
@@ -694,6 +697,14 @@ function pintarResultadosEncuesta(cuerpo, r) {
   }).join('');
 
   cuerpo.innerHTML = `
+    ${r.total ? `<div class="grid grid-cols-2 gap-2">
+      <button type="button" onclick="descargarEncuestaExcel()" class="px-3 py-2.5 rounded-xl bg-elfo-50 hover:bg-elfo-100 text-elfo-700 border border-elfo-100 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer">
+        <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> Descargar Excel
+      </button>
+      <button type="button" onclick="descargarEncuestaPDF(this)" class="px-3 py-2.5 rounded-xl bg-navidad-600 hover:bg-navidad-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60">
+        <i data-lucide="file-text" class="w-4 h-4"></i> <span>Descargar PDF</span>
+      </button>
+    </div>` : ''}
     <div class="grid grid-cols-2 gap-2">
       <div class="p-3 rounded-2xl bg-white border border-hielo-200 text-center">
         <p class="text-2xl font-extrabold text-codegra-800">${r.total}</p>
@@ -708,6 +719,79 @@ function pintarResultadosEncuesta(cuerpo, r) {
     <p class="text-[11px] px-1 text-slate-500">${r.ultima ? `Última respuesta: ${escapeHtml(r.ultima)} · ` : ''}Actualizado a las ${escapeHtml(r.actualizado || horaActual())}</p>
     ${r.total ? bloques : filaEstado_('info', 'Aún no ha llegado ninguna respuesta', 'La encuesta va en el correo de las fotos. Las respuestas aparecerán aquí solas.')}`;
   refreshIcons();
+}
+
+function descargarArchivo_(blob, nombre) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = nombre;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+}
+
+function nombreArchivoEncuesta_(ext) {
+  return `encuesta_fiesta_navidad_${ANIO_EVENTO}_${new Date().toISOString().slice(0, 10)}.${ext}`;
+}
+
+async function descargarEncuestaExcel() {
+  const r = ENCUESTA.ultimo;
+  if (!r || !r.total) return showToast('Todavía no hay respuestas que descargar', 'info');
+  try { await cargarLibreria(LIB_XLSX, 'crearLibroXLSX'); }
+  catch (e) { return showToast('No se pudo preparar el Excel. Revisa la conexión.', 'error'); }
+
+  const resumen = [
+    [`Encuesta de satisfacción · Fiesta Infantil Navideña ${ANIO_EVENTO} · Codegra`],
+    [`Generado el ${new Date().toLocaleString('es-ES')} · Respuestas anónimas`],
+    [],
+    ['Respuestas recibidas', r.total],
+    ['Última respuesta', r.ultima || ''],
+    ['Estado', (r.aceptando && !r.caducada) ? `Abierta hasta el ${fechaFinLegible_(r.hasta)} (incluido)` : 'Cerrada'],
+    []
+  ];
+  const negrita = [0, 3, 4, 5];
+  (r.preguntas || []).filter(q => q.tipo !== 'texto').forEach(q => {
+    const total = q.tipo === 'varias' ? (q.respondidas || 0) : q.opciones.reduce((a, o) => a + (q.conteo[o] || 0), 0);
+    negrita.push(resumen.length);
+    resumen.push([q.titulo + (q.tipo === 'escala' && q.media ? `  (media: ${String(q.media).replace('.', ',')})` : ''), 'Respuestas', '%']);
+    const ops = q.tipo === 'escala' ? q.opciones.slice().reverse() : q.opciones;
+    ops.forEach(o => {
+      const n = q.conteo[o] || 0;
+      resumen.push([o, n, total ? Math.round((n / total) * 100) + '%' : '0%']);
+    });
+    if (q.otros?.length) resumen.push(['Otras respuestas: ' + q.otros.join(' · ')]);
+    resumen.push([]);
+  });
+
+  const hojas = [{ nombre: 'Resumen', filas: resumen, negrita, anchos: [60, 13, 9] }];
+  (r.preguntas || []).filter(q => q.tipo === 'texto').forEach((q, i) => {
+    const filas = [['Fecha', q.titulo]];
+    q.textos.forEach(x => filas.push([x.f, x.t]));
+    hojas.push({ nombre: i ? `Comentarios ${i + 1}` : 'Comentarios', filas, negrita: [0], anchos: [14, 100] });
+  });
+
+  descargarArchivo_(window.crearLibroXLSX(hojas), nombreArchivoEncuesta_('xlsx'));
+  showToast('Encuesta descargada en Excel', 'success');
+}
+
+async function descargarEncuestaPDF(btn) {
+  const r = ENCUESTA.ultimo;
+  if (!r || !r.total) return showToast('Todavía no hay respuestas que descargar', 'info');
+  const span = btn?.querySelector('span');
+  if (btn) btn.disabled = true;
+  if (span) span.textContent = 'Preparando PDF…';
+  try {
+    await cargarLibreria(LIB_PDF, 'crearPDFDesdeJPEG');
+    await cargarLibreria(LIB_PDF_ENCUESTA, 'generarPDFEncuesta');
+    const blob = await window.generarPDFEncuesta(r, { anio: ANIO_EVENTO });
+    descargarArchivo_(blob, nombreArchivoEncuesta_('pdf'));
+    showToast('PDF de la encuesta descargado', 'success');
+  } catch (e) {
+    showToast('No se pudo crear el PDF: ' + (e.message || 'error'), 'error');
+  } finally {
+    if (btn) btn.disabled = false;
+    if (span) span.textContent = 'Descargar PDF';
+  }
 }
 /* ---------- FIN BLOQUE 6 ---------- */
 
