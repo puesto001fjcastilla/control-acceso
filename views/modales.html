@@ -258,7 +258,7 @@
       <div class="px-6 py-4 border-b border-hielo-200 flex items-center justify-between bg-hielo-50 shrink-0">
         <div>
           <h3 class="font-festive text-lg font-bold text-codegra-800">Importar Censo de Colegiados (CSV / JSON)</h3>
-          <p class="text-[11px] text-slate-500">1 fila por colegiado/a · Mapea las columnas antes de confirmar</p>
+          <p class="text-[11px] text-slate-500">Solo se añaden los nuevos · los que ya están en el censo no se tocan</p>
         </div>
         <button onclick="cerrarModal('modal-importar')" class="p-1.5 rounded-xl text-slate-400 hover:bg-hielo-200 cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
@@ -298,11 +298,12 @@
 
         <div id="import-preview-box" class="hidden space-y-2">
           <h4 class="text-xs font-extrabold uppercase tracking-wider text-elfo-700">
-            3. Vista previa (1 fila = 1 colegiado/a · Total niños calculado)
+            3. Nuevos que se añadirán (<span id="import-nuevos-count">0</span>)
           </h4>
-          <div class="overflow-x-auto rounded-2xl border border-hielo-200">
+          <p id="import-resumen" class="text-[11px] text-slate-600"></p>
+          <div id="import-tabla-nuevos" class="overflow-auto max-h-72 rounded-2xl border border-hielo-200">
             <table class="w-full text-left border-collapse text-xs">
-              <thead class="bg-hielo-100 text-[10px] font-extrabold uppercase text-codegra-800">
+              <thead class="sticky top-0 bg-hielo-100 text-[10px] font-extrabold uppercase text-codegra-800">
                 <tr>
                   <th class="py-2 px-3">ID</th>
                   <th class="py-2 px-3">Nº Col.</th>

@@ -39,6 +39,8 @@ function abrirModalImportar() {
   if (jt) jt.value = '';
   document.getElementById('import-mapper-box')?.classList.add('hidden');
   document.getElementById('import-preview-box')?.classList.add('hidden');
+  const btnImp = document.getElementById('btn-ejecutar-import');
+  if (btnImp) btnImp.textContent = textoBotonImportar_(0);
   document.getElementById('modal-importar')?.classList.remove('hidden');
   refreshIcons();
 }
@@ -107,7 +109,8 @@ function adivinarCampoPorCabecera(header) {
   if (/menor\s*3/.test(h)) return 'menor3';
   if (/menor\s*4/.test(h)) return 'menor4';
   if (/(nino|niña|hijo|hija|menor|peque|infantil|kid)/.test(h)) return 'kids';
-  if (/^(nº|no|num|numero|colegiado|colegiada)$/.test(h)) return 'num';
+  if (/^(nº|n°|no|num|numero|colegiado|colegiada)$/.test(h) ||
+      /^(nº|n°|n\.?\s*º|no\.|num\.?|numero)\s*(de\s*)?colegiad[oa]s?$/.test(h)) return 'num';
   if (/(movil|telefono|tfno|tel)/.test(h)) return 'movil';
   if (/(apellido)/.test(h)) return 'apellidos';
   if (/(email|correo|mail)/.test(h)) return 'email';
@@ -263,18 +266,69 @@ function construirRegistrosMapeados() {
   if (jt) jt.value = JSON.stringify(IMPORT_STATE.mappedRecords, null, 2);
 }
 
+/* Separa los registros del archivo: los NUEVOS (con el ID que tendrán) y los que
+ * ya están en el censo (mismo nº de colegiado o, sin nº, mismo nombre), que no se tocan. */
+function separarNuevosImportacion() {
+  const normNom = f => `${f.nombre || ''} ${f.apellidos || ''}`.toLowerCase().replace(/\s+/g, ' ').trim();
+  const numsExistentes = new Set(APP.familias.map(f => String(f.num || '').trim().toUpperCase()).filter(Boolean));
+  const nombresExistentes = new Set(APP.familias.map(normNom));
+  let maxF = 0;
+  APP.familias.forEach(f => {
+    if (String(f.id || '').startsWith('F')) maxF = Math.max(maxF, parseInt(f.id.slice(1), 10) || 0);
+  });
+
+  const nuevos = [];
+  let omitidos = 0;
+  (IMPORT_STATE.mappedRecords || []).forEach(reg => {
+    const numClean = String(reg.num || '').trim().toUpperCase();
+    const nomClean = normNom(reg);
+    if ((numClean && numsExistentes.has(numClean)) || (!numClean && nomClean && nombresExistentes.has(nomClean))) {
+      omitidos++;
+      return;
+    }
+    maxF++;
+    nuevos.push({
+      ...reg,
+      id: 'F' + String(maxF).padStart(3, '0'),
+      num: numClean,
+      extraAdultos: Number(reg.extraAdultos || 0),
+      extraNinos: Number(reg.extraNinos || 0)
+    });
+    if (numClean) numsExistentes.add(numClean);
+    if (nomClean) nombresExistentes.add(nomClean);
+  });
+  return { nuevos, omitidos };
+}
+
+function textoBotonImportar_(n) {
+  return n ? `Añadir ${n} nuevo${n === 1 ? '' : 's'}` : 'Importar Colegiados';
+}
+
 function renderPreviewImportacion() {
   const box = document.getElementById('import-preview-box');
   const tbody = document.getElementById('import-preview-body');
-  const sample = IMPORT_STATE.mappedRecords.slice(0, 5);
   if (!box || !tbody) return;
 
-  if (sample.length === 0) {
+  const total = (IMPORT_STATE.mappedRecords || []).length;
+  const btn = document.getElementById('btn-ejecutar-import');
+  if (total === 0) {
     box.classList.add('hidden');
+    if (btn) btn.textContent = textoBotonImportar_(0);
     return;
   }
 
-  tbody.innerHTML = sample.map(f => `
+  const { nuevos, omitidos } = separarNuevosImportacion();
+  const cont = document.getElementById('import-nuevos-count');
+  if (cont) cont.textContent = nuevos.length;
+  const resumen = document.getElementById('import-resumen');
+  if (resumen) {
+    resumen.textContent = `El archivo tiene ${total} colegiado(s): ${nuevos.length} nuevo(s)` +
+      (omitidos ? ` y ${omitidos} que ya están en el censo (no se tocan y no aparecen aquí).` : '.');
+  }
+  document.getElementById('import-tabla-nuevos')?.classList.toggle('hidden', !nuevos.length);
+  if (btn) btn.textContent = textoBotonImportar_(nuevos.length);
+
+  tbody.innerHTML = nuevos.map(f => `
     <tr>
       <td class="py-2 px-3 font-mono font-bold text-codegra-800">${escapeHtml(f.id)}</td>
       <td class="py-2 px-3 font-mono text-slate-600">${escapeHtml(f.num || '—')}</td>
@@ -290,8 +344,7 @@ function renderPreviewImportacion() {
 }
 
 async function ejecutarImportacion() {
-  const registrosNuevos = IMPORT_STATE.mappedRecords;
-  if (!Array.isArray(registrosNuevos) || registrosNuevos.length === 0) {
+  if (!Array.isArray(IMPORT_STATE.mappedRecords) || IMPORT_STATE.mappedRecords.length === 0) {
     return showToast('Carga primero un archivo CSV o JSON válido', 'warning');
   }
 
@@ -299,39 +352,9 @@ async function ejecutarImportacion() {
   if (btn) { btn.disabled = true; btn.textContent = 'Añadiendo nuevos...'; }
 
   try {
-    const fusionados = [...APP.familias];
-    const numsExistentes = new Set(fusionados.map(f => String(f.num || '').trim().toUpperCase()).filter(Boolean));
-    const nombresExistentes = new Set(fusionados.map(f => `${f.nombre || ''} ${f.apellidos || ''}`.toLowerCase().replace(/\s+/g, ' ').trim()));
-
-    let maxF = 0;
-    fusionados.forEach(f => {
-      if (String(f.id || '').startsWith('F')) maxF = Math.max(maxF, parseInt(f.id.slice(1), 10) || 0);
-    });
-
-    let anadidos = 0;
-    let omitidos = 0;
-
-    registrosNuevos.forEach(nuevo => {
-      const numClean = String(nuevo.num || '').trim().toUpperCase();
-      const nomClean = `${nuevo.nombre || ''} ${nuevo.apellidos || ''}`.toLowerCase().replace(/\s+/g, ' ').trim();
-
-      if ((numClean && numsExistentes.has(numClean)) || (!numClean && nomClean && nombresExistentes.has(nomClean))) {
-        omitidos++;
-        return;
-      }
-
-      maxF++;
-      fusionados.push({
-        ...nuevo,
-        id: 'F' + String(maxF).padStart(3, '0'),
-        num: numClean,
-        extraAdultos: Number(nuevo.extraAdultos || 0),
-        extraNinos: Number(nuevo.extraNinos || 0)
-      });
-      if (numClean) numsExistentes.add(numClean);
-      if (nomClean) nombresExistentes.add(nomClean);
-      anadidos++;
-    });
+    const { nuevos, omitidos } = separarNuevosImportacion();
+    const anadidos = nuevos.length;
+    const fusionados = [...APP.familias, ...nuevos];
 
     if (anadidos === 0) {
       cerrarModal('modal-importar');
@@ -346,6 +369,6 @@ async function ejecutarImportacion() {
   } catch (e) {
     showToast('Error al importar: ' + e.message, 'error');
   } finally {
-    if (btn) { btn.disabled = false; btn.textContent = 'Importar Colegiados'; }
+    if (btn) { btn.disabled = false; btn.textContent = textoBotonImportar_(0); }
   }
 }
