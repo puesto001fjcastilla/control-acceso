@@ -49,6 +49,7 @@ async function cargarEstadoCorreo() {
     setVal('cfg-remitente', c.remitente || '');
     setVal('cfg-nombre', c.nombre || '');
     setVal('cfg-responder', c.responder || '');
+    pintarInterruptorConfirmar();
     const badge = document.getElementById('correo-cuota-badge');
     if (badge) badge.textContent = `Cuota: ${c.cuota} hoy`;
     if (c.sent) Object.assign(APP.estado.sent, c.sent);
@@ -65,13 +66,50 @@ async function guardarConfigCorreo() {
     const payload = {
       remitente: (document.getElementById('cfg-remitente')?.value || '').trim(),
       nombre: (document.getElementById('cfg-nombre')?.value || '').trim(),
-      responder: (document.getElementById('cfg-responder')?.value || '').trim()
+      responder: (document.getElementById('cfg-responder')?.value || '').trim(),
+      confirmar: APP.correoCfg?.confirmar !== false
     };
     const c = await apiCall('guardarRemitente', payload);
     APP.correoCfg = c;
     showToast('Remitente @codegra.es guardado', 'success');
   } catch (e) {
     showToast(e.message, 'error');
+  }
+}
+
+/* Interruptor: botón «He recibido mi invitación» en el correo (se guarda al momento) */
+function pintarInterruptorConfirmar() {
+  const chk = document.getElementById('cfg-confirmar');
+  if (!chk) return;
+  const activo = APP.correoCfg?.confirmar !== false;
+  chk.checked = activo;
+  const txt = document.getElementById('cfg-confirmar-estado');
+  if (txt) {
+    txt.textContent = activo ? 'Activado: el correo lleva el botón' : 'Desactivado: el correo sale sin el botón';
+    txt.className = 'block text-[11px] font-bold ' + (activo ? 'text-elfo-700' : 'text-slate-500');
+  }
+}
+
+async function cambiarConfirmacion(chk) {
+  const antes = APP.correoCfg?.confirmar !== false;
+  chk.disabled = true;
+  try {
+    const c = await apiCall('guardarRemitente', {
+      remitente: APP.correoCfg?.remitente || (document.getElementById('cfg-remitente')?.value || '').trim(),
+      nombre: APP.correoCfg?.nombre ?? (document.getElementById('cfg-nombre')?.value || '').trim(),
+      responder: APP.correoCfg?.responder ?? (document.getElementById('cfg-responder')?.value || '').trim(),
+      confirmar: chk.checked
+    });
+    if (c.confirmar === undefined) throw new Error('Falta actualizar Correo.gs en el servidor (Nueva versión)');
+    APP.correoCfg = Object.assign(APP.correoCfg || {}, c);
+    showToast(chk.checked ? 'Los próximos correos llevarán el botón «He recibido mi invitación»' : 'Los próximos correos saldrán sin el botón de confirmación', 'success');
+  } catch (e) {
+    if (APP.correoCfg) APP.correoCfg.confirmar = antes;
+    showToast(e.message, 'error');
+  } finally {
+    chk.disabled = false;
+    pintarInterruptorConfirmar();
+    renderListaCorreos();
   }
 }
 /* ---------- FIN BLOQUE: Configuración de Remitente y Cuota ---------- */
@@ -164,14 +202,45 @@ function pintarResumenSeguimiento() {
   box.innerHTML = `
     <div class="flex flex-wrap items-center gap-2">
       ${chip('rebotes', `❌ No les ha llegado: ${nReb}`, nReb ? 'bg-navidad-50 text-navidad-700 border-navidad-200' : 'bg-white text-slate-500 border-hielo-200')}
+      ${APP.correoCfg?.confirmar === false && !nConf ? '' : `
       ${chip('confirmados', `✔ Confirmadas: ${nConf} de ${nEnv}`, 'bg-elfo-50 text-elfo-700 border-elfo-100')}
-      ${chip('sin_confirmar', `⏳ Enviadas sin confirmar: ${nSin}`, 'bg-white text-codegra-800 border-hielo-200')}
-      <button type="button" onclick="comprobarRebotesAhora(this)" class="ml-auto px-3 py-1.5 rounded-xl bg-hielo-100 hover:bg-hielo-200 text-codegra-800 text-[11px] font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50">
+      ${chip('sin_confirmar', `⏳ Enviadas sin confirmar: ${nSin}`, 'bg-white text-codegra-800 border-hielo-200')}`}
+      ${esAdmin() ? `<button type="button" onclick="seguimientoACero(this)" title="Solo administrador: borra las marcas de enviado, confirmado y rebote (para limpiar pruebas)" class="ml-auto px-3 py-1.5 rounded-xl bg-white hover:bg-navidad-50 border border-navidad-200 text-navidad-700 text-[11px] font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50">
+        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Poner a 0
+      </button>` : ''}
+      <button type="button" onclick="comprobarRebotesAhora(this)" class="${esAdmin() ? '' : 'ml-auto '} px-3 py-1.5 rounded-xl bg-hielo-100 hover:bg-hielo-200 text-codegra-800 text-[11px] font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50">
         <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Comprobar rebotes
       </button>
     </div>
     ${FILTRO_SEGUIMIENTO !== 'todos' ? `<p class="text-[11px] text-slate-500 mt-1.5">Mostrando solo un grupo. <button type="button" onclick="filtrarSeguimiento('${FILTRO_SEGUIMIENTO}')" class="font-bold text-codegra-700 underline cursor-pointer">Ver todos</button></p>` : ''}
     ${APP.correoCfg?.errorRebotes ? `<p class="text-[11px] text-amber-700 mt-1.5">No se pudieron revisar los rebotes: ${escapeHtml(APP.correoCfg.errorRebotes)}</p>` : ''}`;
+}
+
+async function seguimientoACero(btn) {
+  if (!esAdmin()) return showToast('Solo el administrador puede hacerlo', 'error');
+  const nEnv = Object.keys(APP.estado.sent || {}).length;
+  const r = prompt(
+    `Vas a poner a 0 el seguimiento de TODAS las familias:\n\n` +
+    `• Se quitan las marcas «invitación enviada» (${nEnv}), «confirmada» y «no le ha llegado».\n` +
+    `• No se borra el censo, ni los QR, ni las entradas, ni las fotos.\n` +
+    `• Después, el envío masivo volverá a contar a todas como pendientes.\n\n` +
+    `Úsalo solo para limpiar pruebas. Para confirmar, escribe CERO:`);
+  if (r === null) return;
+  if (r.trim().toUpperCase() !== 'CERO') return showToast('No se ha borrado nada (no escribiste CERO)', 'info');
+  if (btn) btn.disabled = true;
+  try {
+    const res = await apiCall('seguimientoACero');
+    APP.estado.sent = {};
+    if (APP.correoCfg) { APP.correoCfg.sent = {}; APP.correoCfg.rebotes = {}; APP.correoCfg.confirmados = {}; }
+    FILTRO_SEGUIMIENTO = 'todos';
+    renderListaCorreos();
+    if (typeof actualizarBotonesMasivos === 'function') actualizarBotonesMasivos();
+    showToast(`Seguimiento a 0 (${res.borradas} marca(s) borradas)`, 'success');
+  } catch (e) {
+    showToast(/no permitida|desconocida/i.test(e.message || '') ? 'Falta actualizar el servidor (Nueva versión)' : e.message, 'error');
+  } finally {
+    if (btn) btn.disabled = false;
+  }
 }
 
 async function comprobarRebotesAhora(btn) {

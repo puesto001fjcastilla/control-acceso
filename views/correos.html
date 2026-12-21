@@ -28,6 +28,14 @@
                   <input id="cfg-responder" type="email" placeholder="secretaria@codegra.es"
                     class="w-full px-3.5 py-2.5 rounded-xl bg-hielo-50 border-2 border-hielo-200 text-sm focus:outline-none focus:border-codegra-700" />
                 </div>
+                <label class="flex items-center justify-between gap-3 p-3 rounded-xl bg-hielo-50 border-2 border-hielo-200 cursor-pointer">
+                  <span>
+                    <span class="block text-xs font-bold text-codegra-800">Botón «He recibido mi invitación»</span>
+                    <span id="cfg-confirmar-estado" class="block text-[11px] font-bold text-elfo-700">Activado: el correo lleva el botón</span>
+                  </span>
+                  <input id="cfg-confirmar" type="checkbox" checked onchange="cambiarConfirmacion(this)" class="sr-only peer" />
+                  <span class="relative shrink-0 w-11 h-6 rounded-full bg-slate-300 peer-checked:bg-elfo-600 transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-5 after:h-5 after:rounded-full after:bg-white after:shadow after:transition-transform peer-checked:after:translate-x-5 peer-disabled:opacity-50"></span>
+                </label>
                 <button onclick="guardarConfigCorreo()" class="w-full py-2.5 px-4 rounded-xl bg-codegra-800 hover:bg-codegra-900 text-white text-xs font-bold transition-colors cursor-pointer">
                   Guardar Configuración de Correo
                 </button>

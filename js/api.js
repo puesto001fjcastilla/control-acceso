@@ -153,6 +153,11 @@ async function mockApiCall(fn, ...args) {
     case 'estadoCorreo':
       return { remitente: 'no-responder@codegra.es', nombre: 'Colegio de Enfermería de Granada', responder: 'secretaria@codegra.es', sent: db.sent, cuota: 1480, cuenta: 'secretaria@codegra.es', autorizado: true,
         rebotes: db.rebotes || {}, confirmados: db.confirmados || {} };
+    case 'seguimientoACero': {
+      const n = Object.keys(db.sent).length + Object.keys(db.rebotes || {}).length + Object.keys(db.confirmados || {}).length;
+      db.sent = {}; db.rebotes = {}; db.confirmados = {};
+      return { borradas: n };
+    }
     case 'comprobarRebotes': {
       // En la demo: la primera invitación enviada «rebota» y la segunda se da por confirmada
       const enviadas = Object.keys(db.sent);
