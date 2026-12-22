@@ -208,6 +208,9 @@ function pintarResumenSeguimiento() {
       ${esAdmin() ? `<button type="button" onclick="seguimientoACero(this)" title="Solo administrador: borra las marcas de enviado, confirmado y rebote (para limpiar pruebas)" class="ml-auto px-3 py-1.5 rounded-xl bg-white hover:bg-navidad-50 border border-navidad-200 text-navidad-700 text-[11px] font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50">
         <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Poner a 0
       </button>` : ''}
+      <button type="button" onclick="revisarQrEnviados(this)" title="Comprueba que cada QR ya enviado sigue abriendo la ficha de quien lo recibió" class="px-3 py-1.5 rounded-xl bg-hielo-100 hover:bg-hielo-200 text-codegra-800 text-[11px] font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50">
+        <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Revisar QR enviados
+      </button>
       <button type="button" onclick="comprobarRebotesAhora(this)" class="${esAdmin() ? '' : 'ml-auto '} px-3 py-1.5 rounded-xl bg-hielo-100 hover:bg-hielo-200 text-codegra-800 text-[11px] font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50">
         <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Comprobar rebotes
       </button>
@@ -256,6 +259,51 @@ async function comprobarRebotesAhora(btn) {
   } finally {
     if (btn) btn.disabled = false;
   }
+}
+/** Revisa las invitaciones ya enviadas: si el código de un QR enviado es HOY de otra persona,
+ *  ese QR abriría la ficha equivocada en la puerta. Muestra a quién hay que reenviar. */
+async function revisarQrEnviados(btn) {
+  if (btn) btn.disabled = true;
+  const cuerpo = abrirVentanaOrg_('modal-revisar-qr', 'Revisar QR enviados', 'Que cada QR abra la ficha de quien lo recibió');
+  cuerpo.innerHTML = filaEstado_('espera', 'Revisando…', 'Comparo cada invitación enviada con el censo de hoy.');
+  refreshIcons();
+  try {
+    const r = await apiCall('revisarQrEnviados');
+    const p = r.problemas || [];
+    // También códigos repetidos en el censo
+    const porId = {};
+    APP.familias.forEach(f => { (porId[f.id] = porId[f.id] || []).push(f); });
+    const repetidos = Object.entries(porId).filter(([, l]) => l.length > 1);
+    if (!p.length && !repetidos.length) {
+      cuerpo.innerHTML = filaEstado_('ok', '¡Todo correcto!', `He revisado ${r.revisados} invitación(es) enviada(s): cada QR abre la ficha de la persona que lo recibió.`);
+    } else {
+      cuerpo.innerHTML =
+        `<p class="text-xs text-slate-600 px-1 pb-1">${p.length} QR enviado(s) abren hoy la ficha de otra persona. Reenvía el QR correcto a quien lo recibió.</p>` +
+        p.map(x => {
+          const ok = x.codigoCorrecto && APP.familias.some(f => f.id === x.codigoCorrecto && f.email);
+          return filaEstado_('mal',
+            `${escapeHtml(x.enviadoA || 'Sin nombre')} recibió el QR ${escapeHtml(x.codigo)}`,
+            `Enviado el ${escapeHtml(x.fecha)}${x.email ? ' a ' + escapeHtml(x.email) : ''}. ` +
+            (x.ahoraEs ? `Hoy ese código es de <b>${escapeHtml(x.ahoraEs)}</b>: en la puerta saldría su ficha.` : 'Ese código ya no existe en el censo.') +
+            (x.codigoCorrecto ? ` Su código correcto es <b>${escapeHtml(x.codigoCorrecto)}</b>.` : ' No la encuentro en el censo actual.'),
+            ok && tienePermiso('correos') ? botonOrg_('Reenviar QR correcto', `reenviarQrCorrecto_('${escapeHtml(x.codigoCorrecto)}', this)`, true) : '');
+        }).join('') +
+        repetidos.map(([id, l]) => filaEstado_('mal', `Código ${escapeHtml(id)} repetido`,
+          `Lo tienen: ${l.map(f => escapeHtml(nombreCompletoFam(f))).join(', ')}. Vuelve a guardar el censo (el servidor les dará códigos distintos) y reenvía sus QR.`)).join('');
+    }
+  } catch (e) {
+    cuerpo.innerHTML = filaEstado_('mal', 'No se pudo revisar',
+      /no permitida/i.test(e.message || '') ? 'Falta actualizar el servidor: pega el Código.gs y el api.gs nuevos y haz «Nueva versión».' : escapeHtml(e.message));
+  } finally {
+    refreshIcons();
+    if (btn) btn.disabled = false;
+  }
+}
+
+async function reenviarQrCorrecto_(id, btn) {
+  if (btn) { btn.disabled = true; btn.textContent = 'Enviando…'; }
+  await enviarInvitacionFamilia(id);
+  if (btn) btn.textContent = '✓ Reenviado';
 }
 /* ---------- FIN BLOQUE: Listado y Filtrado de Familias ---------- */
 

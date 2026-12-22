@@ -128,7 +128,9 @@ async function procesarLecturaPuerta(raw) {
   // 1) Lo que ya sabe el móvil → respuesta inmediata
   const firmaLocal = APP.firmasCache && APP.firmasCache[id];
   let prevision = null;
-  if (fam && firma && !(firmaLocal && firmaLocal !== firma)) {
+  const repetido = APP.familias.filter(f => f.id === id).length > 1;
+  if (repetido) showToast(`⚠️ El código ${id} está repetido en el censo: comprueba el nombre con la persona`, 'warning');
+  if (fam && firma && !repetido && !(firmaLocal && firmaLocal !== firma)) {
     if (APP.estado.entradas[id]) prevision = { tipo: 'repetido', when: APP.estado.entradas[id] };
     else prevision = { tipo: 'ok', when: horaActual() };
   }

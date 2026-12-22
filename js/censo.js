@@ -434,8 +434,7 @@ function abrirModalFamilia(id) {
   if (elTitle) elTitle.textContent = isNew ? 'Alta Manual de Colegiado/a' : `Editar Colegiado/a ${id}`;
 
   if (isNew) {
-    let maxM = 0;
-    APP.familias.forEach(x => { if (x.id.startsWith('M')) maxM = Math.max(maxM, parseInt(x.id.slice(1), 10) || 0); });
+    const maxM = maxCodigoUsado('M');   // nunca un código que ya tuvo otra persona
     const elId = document.getElementById('fam-id');
     if (elId) { elId.value = 'M' + String(maxM + 1).padStart(3, '0'); elId.readOnly = false; }
     ['fam-num', 'fam-nombre', 'fam-apellidos', 'fam-email', 'fam-movil', 'fam-menor1', 'fam-menor2', 'fam-menor3', 'fam-menor4', 'fam-obs']
@@ -493,6 +492,7 @@ async function guardarFamiliaForm(e) {
     cerrarModal('modal-familia');
     await sincronizarTodo(false);
     showToast(`Colegiado/a ${res.id} guardado (${kids.length + payload.extraNinos} niños)`, 'success');
+    avisarCodigosReasignados(res);
   } catch (err) {
     showToast(err.message, 'error');
   }

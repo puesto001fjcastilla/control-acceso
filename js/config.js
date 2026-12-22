@@ -44,6 +44,28 @@ function nombreCompletoFam(f) {
    - Signos como guiones, puntos o apóstrofos no estorban: «sanchez-mora» = «Sánchez Mora».
    - Códigos sin ceros: «f1» encuentra F001 y «c3577» encuentra C03577.
    - Teléfonos con o sin espacios: «600 12 34 56» = «600123456». */
+/** El servidor nunca deja que un código pase a otra persona: si tuvo que dar otro, lo avisamos. */
+function avisarCodigosReasignados(res) {
+  const c = (res && res.cambios) || [];
+  if (!c.length) return;
+  const lista = c.slice(0, 3).map(x => `${x.nombre || 'Colegiado'}: ${x.antes} → ${x.despues}`).join(' · ');
+  showToast(`🔒 ${c.length === 1 ? 'Un código ya era' : c.length + ' códigos ya eran'} de otra persona y se han cambiado para que ningún QR se mezcle. ${lista}${c.length > 3 ? '…' : ''}`, 'warning');
+}
+
+/** Último número de código usado alguna vez (aunque esa ficha ya no esté), para no repetirlo. */
+function maxCodigoUsado(prefijo) {
+  let max = Number(APP.estado?.idMax?.[prefijo] || 0);
+  (APP.familias || []).forEach(f => {
+    const m = new RegExp('^' + prefijo + '(\\d+)$').exec(String(f.id || ''));
+    if (m) max = Math.max(max, parseInt(m[1], 10));
+  });
+  Object.keys(APP.estado?.sent || {}).concat(Object.keys(APP.estado?.entradas || {})).forEach(id => {
+    const m = new RegExp('^' + prefijo + '(\\d+)$').exec(id);
+    if (m) max = Math.max(max, parseInt(m[1], 10));
+  });
+  return max;
+}
+
 function normalizarBusqueda(s) {
   return String(s == null ? '' : s)
     .normalize('NFD').replace(/[\u0300-\u036f]/g, '')

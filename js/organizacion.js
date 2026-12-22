@@ -104,6 +104,12 @@ function problemasCenso() {
     const num = String(f.num || '').trim().toUpperCase();
     if (num) (porNum[num] = porNum[num] || []).push(f);
   });
+  const porId = {};
+  (APP.familias || []).forEach(f => { (porId[f.id] = porId[f.id] || []).push(f); });
+  Object.entries(porId).forEach(([id, fams]) => {
+    if (fams.length > 1) fams.forEach(f => problemas.push({ tipo: 'codigo', grave: true, fam: f,
+      texto: `El código ${id} lo tienen ${fams.length} personas: su QR abriría la ficha de otra. Vuelve a guardar el censo o avisa al administrador.` }));
+  });
   const rebotes = APP.correoCfg?.rebotes || {};
   (APP.familias || []).forEach(f => {
     if (rebotes[f.id]) problemas.push({ tipo: 'rebote', grave: true, fam: f,

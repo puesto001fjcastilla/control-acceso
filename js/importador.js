@@ -272,10 +272,7 @@ function separarNuevosImportacion() {
   const normNom = f => `${f.nombre || ''} ${f.apellidos || ''}`.toLowerCase().replace(/\s+/g, ' ').trim();
   const numsExistentes = new Set(APP.familias.map(f => String(f.num || '').trim().toUpperCase()).filter(Boolean));
   const nombresExistentes = new Set(APP.familias.map(normNom));
-  let maxF = 0;
-  APP.familias.forEach(f => {
-    if (String(f.id || '').startsWith('F')) maxF = Math.max(maxF, parseInt(f.id.slice(1), 10) || 0);
-  });
+  let maxF = maxCodigoUsado('F');   // nunca un código que ya tuvo otra persona
 
   const nuevos = [];
   let omitidos = 0;
@@ -362,10 +359,11 @@ async function ejecutarImportacion() {
       return;
     }
 
-    await apiCall('guardar', JSON.stringify(fusionados));
+    const res = await apiCall('guardar', JSON.stringify(fusionados));
     cerrarModal('modal-importar');
     await sincronizarTodo(false);
     showToast(`✓ ${anadidos} nuevos añadidos (${omitidos} ya existentes conservados sin cambios)`, 'success');
+    avisarCodigosReasignados(res);
   } catch (e) {
     showToast('Error al importar: ' + e.message, 'error');
   } finally {
