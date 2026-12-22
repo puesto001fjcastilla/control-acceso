@@ -53,7 +53,7 @@ function parsearCodigoQR(raw) {
    Si el móvil se bloquea o se cambia de pestaña, se vuelve a abrir sola al volver. */
 const CLAVE_CAM_PUERTA = 'navidad2026_cam_puerta_fija';
 const LECTOR_PUERTA = { ocupado: false, ultimo: '', ultimoTs: 0, wakeLock: null };
-const PAUSA_ENTRE_LECTURAS_MS = 1500;   // tiempo para apartar el móvil del QR leído
+const PAUSA_ENTRE_LECTURAS_MS = 1000;   // tiempo para apartar el móvil del QR leído
 const IGNORAR_MISMO_QR_MS = 6000;       // el mismo QR delante de la cámara no se repite
 
 function camaraPuertaFija() { return localStorage.getItem(CLAVE_CAM_PUERTA) === '1'; }
@@ -96,19 +96,10 @@ async function lecturaPuerta_(texto) {
   LECTOR_PUERTA.ultimo = texto;
   LECTOR_PUERTA.ultimoTs = ahora;
   const { id } = parsearCodigoQR(texto);
-  const fam = APP.familias.find(f => f.id === id);
-  avisoCamaraPuerta_('offline', `Comprobando ${fam ? nombreCompletoFam(fam) : id}…`);
-  APP.ultimoAviso = '';
-  try {
-    await procesarLecturaPuerta(texto);
-  } finally {
-    const tipo = APP.ultimoAviso || 'error';
-    const nombre = fam ? nombreCompletoFam(fam) : id;
-    const textos = { ok: `${nombre} · Entrada OK`, repetido: `${nombre} · Ya había entrado`, error: `${id} · QR no válido`, offline: `${nombre} · Guardado sin conexión` };
-    avisoCamaraPuerta_(tipo, textos[tipo] || nombre);
-    LECTOR_PUERTA.ultimoTs = Date.now();
-    setTimeout(() => { LECTOR_PUERTA.ocupado = false; }, PAUSA_ENTRE_LECTURAS_MS);
-  }
+  avisoCamaraPuerta_('offline', `Comprobando ${id}…`);   // solo se ve si el móvil no lo puede decidir solo
+  // No esperamos al servidor: el resultado sale al instante y el servidor confirma por detrás
+  procesarLecturaPuerta(texto).catch(() => {});
+  setTimeout(() => { LECTOR_PUERTA.ocupado = false; LECTOR_PUERTA.ultimoTs = Date.now(); }, PAUSA_ENTRE_LECTURAS_MS);
 }
 
 async function toggleCamara(modo) {
@@ -138,11 +129,20 @@ async function abrirCamara_(modo) {
   try {
     await cargarLibreria(LIB_LECTOR_QR, 'Html5Qrcode');
     if (!APP.scanners || box.classList.contains('hidden')) return; // se cerró mientras cargaba
-    const html5QrCode = new Html5Qrcode(containerId);
+    // Lector nativo del móvil (mucho más rápido en Android) y solo códigos QR
+    const html5QrCode = new Html5Qrcode(containerId, {
+      verbose: false,
+      formatsToSupport: [0],   // Html5QrcodeSupportedFormats.QR_CODE
+      experimentalFeatures: { useBarCodeDetectorIfSupported: true }
+    });
     APP.scanners[modo] = html5QrCode;
     await html5QrCode.start(
       { facingMode: 'environment' },
-      { fps: 10, qrbox: { width: 220, height: 220 } },
+      {
+        fps: 15,
+        // Zona de lectura amplia: no hace falta centrar el QR
+        qrbox: (w, h) => { const l = Math.floor(Math.min(w, h) * 0.8); return { width: l, height: l }; }
+      },
       async (decodedText) => {
         if (modo === 'puerta') return lecturaPuerta_(decodedText);   // sigue abierta
         await detenerCamaras();

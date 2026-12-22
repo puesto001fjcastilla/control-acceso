@@ -13,25 +13,177 @@ function validarManualPuerta(e) {
 /* Tras cada lectura salen dos botones:
    «Siguiente» guarda los extras (si se tocaron) y deja la puerta lista para el siguiente QR.
    «Terminar» guarda igual y cierra la cámara. */
+/* Respuesta AL INSTANTE: con el censo que ya tiene el móvil se decide en el momento
+   (entrada OK o «ya había entrado») y el servidor lo confirma por detrás.
+   Si el servidor dice otra cosa (QR falso, o ya entró por otra puerta), se corrige y avisa. */
+let SEQ_PUERTA = 0;
+
+function pintarResultadoPuerta_(tipo, d) {
+  const resBox = document.getElementById('res-puerta');
+  if (!resBox) return;
+  const { id, fam, nomCompleto, when } = d;
+  resBox.classList.remove('hidden');
+  if (tipo === 'ok') {
+    resBox.className = 'mt-4 rounded-2xl p-4 border-2 bg-elfo-50 border-elfo-600/30 text-elfo-700 space-y-3';
+    resBox.innerHTML = `
+        <div class="flex items-start gap-3">
+          <div class="w-10 h-10 rounded-xl bg-elfo-600 text-white flex items-center justify-center shrink-0">
+            <i data-lucide="check" class="w-6 h-6"></i>
+          </div>
+          <div class="flex-1 min-w-0">
+            <p class="font-festive text-sm font-bold">¡ACCESO AUTORIZADO! (<span id="hora-puerta-${id}">${escapeHtml(when)}</span>)</p>
+            <p class="text-sm font-bold text-codegra-800 mt-0.5 leading-snug">${escapeHtml(nomCompleto)} ${fam?.num ? `(Col. ${escapeHtml(fam.num)})` : ''}</p>
+            <p class="text-xs text-slate-600 mt-1">
+              ${fam && fam.kids?.length ? `Menores (${fam.kids.length}): <strong>${escapeHtml(fam.kids.join(', '))}</strong>` : 'Sin menores inscritos'}
+            </p>
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-elfo-200/80 space-y-2.5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div class="bg-white rounded-xl border border-elfo-200 px-3 py-2 flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-codegra-800 whitespace-nowrap">Adultos extra</span>
+              <div class="flex items-center gap-2 shrink-0">
+                <button type="button" onclick="ajustarExtraRapido('${id}', 'adultos', -1)" class="w-9 h-9 rounded-lg bg-hielo-100 hover:bg-hielo-200 active:scale-95 text-codegra-900 font-extrabold text-base flex items-center justify-center cursor-pointer shrink-0">−</button>
+                <span id="extra-adultos-${id}" class="w-6 text-center font-mono text-base font-bold text-codegra-900">${Number(fam?.extraAdultos || 0)}</span>
+                <button type="button" onclick="ajustarExtraRapido('${id}', 'adultos', 1)" class="w-9 h-9 rounded-lg bg-codegra-800 hover:bg-codegra-900 active:scale-95 text-white font-extrabold text-base flex items-center justify-center cursor-pointer shrink-0">+</button>
+              </div>
+            </div>
+            <div class="bg-white rounded-xl border border-elfo-200 px-3 py-2 flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-codegra-800 whitespace-nowrap">Niños extra</span>
+              <div class="flex items-center gap-2 shrink-0">
+                <button type="button" onclick="ajustarExtraRapido('${id}', 'ninos', -1)" class="w-9 h-9 rounded-lg bg-hielo-100 hover:bg-hielo-200 active:scale-95 text-codegra-900 font-extrabold text-base flex items-center justify-center cursor-pointer shrink-0">−</button>
+                <span id="extra-ninos-${id}" class="w-6 text-center font-mono text-base font-bold text-codegra-900">${Number(fam?.extraNinos || 0)}</span>
+                <button type="button" onclick="ajustarExtraRapido('${id}', 'ninos', 1)" class="w-9 h-9 rounded-lg bg-navidad-600 hover:bg-navidad-700 active:scale-95 text-white font-extrabold text-base flex items-center justify-center cursor-pointer shrink-0">+</button>
+              </div>
+            </div>
+          </div>
+          <button type="button" id="btn-guardar-extras-${id}" onclick="guardarExtrasDesdePuerta('${id}')"
+            class="w-full py-2.5 px-4 rounded-xl bg-elfo-600 hover:bg-elfo-700 active:scale-[0.98] text-white text-xs font-bold shadow-xs transition-all cursor-pointer flex items-center justify-center gap-1.5">
+            <span>Guardar extras en su ficha</span>
+          </button>
+        </div>`;
+  } else if (tipo === 'error') {
+    resBox.className = 'mt-4 rounded-2xl p-4 border-2 bg-navidad-50 border-navidad-200 text-navidad-700';
+    resBox.innerHTML = `<p class="font-bold text-sm">⛔ QR NO VÁLIDO O MANIPULADO</p><p class="text-xs mt-1">${fam ? escapeHtml(nomCompleto) + ' · ' : ''}La firma del código ${escapeHtml(id)} no es correcta. No le dejes pasar sin comprobarlo.</p>`;
+  } else {
+    resBox.className = 'mt-4 rounded-2xl p-4 border-2 bg-estrella-100/70 border-estrella-400 text-amber-900';
+    resBox.innerHTML = `
+        <p class="font-festive text-sm font-bold">⚠️ ESTE COLEGIADO YA ENTRÓ (${escapeHtml(when || '')})</p>
+        <p class="text-xs font-semibold mt-0.5">${escapeHtml(nomCompleto)}</p>`;
+  }
+  trasPintarPuerta_(id);
+}
+
+/** Añade «Terminar» / «Siguiente» y deja los botones a la vista en el móvil. */
+function trasPintarPuerta_(id) {
+  const resBox = document.getElementById('res-puerta');
+  if (!resBox || resBox.classList.contains('hidden')) return;
+  if (!APP.puertaPendiente || APP.puertaPendiente.id !== id) APP.puertaPendiente = { id, cambiado: false };
+  resBox.insertAdjacentHTML('beforeend', botonesSiguientePuerta_());
+  refreshIcons();
+  if (window.matchMedia('(max-width: 1023px)').matches) {
+    const reno = document.getElementById('mascot-widget');
+    if (reno) reno.style.visibility = 'hidden';   // que no tape «Siguiente»
+    requestAnimationFrame(() => document.getElementById('btn-puerta-siguiente')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }));
+  }
+}
+
+function avisarPuerta_(tipo, d) {
+  avisoEscaneo(tipo);
+  if (typeof avisoCamaraPuerta_ === 'function' && APP.scanners?.puerta) {
+    const n = d.fam ? d.nomCompleto : d.id;
+    const textos = { ok: `${n} · Entrada OK`, repetido: `${n} · Ya había entrado`, error: `${d.id} · QR no válido`, offline: `${n} · Guardado sin conexión` };
+    avisoCamaraPuerta_(tipo, textos[tipo] || n);
+  }
+}
+
+function refrescarListasPuerta_() {
+  actualizarKPIs();
+  renderListaPuerta();
+  if (typeof renderTablaFamilias === 'function') renderTablaFamilias();
+}
+
 async function procesarLecturaPuerta(raw) {
-  const { id } = parsearCodigoQR(raw);
+  const { id, firma } = parsearCodigoQR(raw);
   // Si el anterior tenía extras sin guardar, se guardan antes de pasar al nuevo
   const prev = APP.puertaPendiente;
   if (prev && prev.cambiado && prev.id !== id) guardarExtrasDesdePuerta(prev.id);
   APP.puertaPendiente = null;
-  await procesarLecturaPuertaInterno_(raw);
+
+  const seq = ++SEQ_PUERTA;
+  const esActual = () => seq === SEQ_PUERTA;
   const resBox = document.getElementById('res-puerta');
-  if (resBox && !resBox.classList.contains('hidden')) {
-    if (!APP.puertaPendiente || APP.puertaPendiente.id !== id) APP.puertaPendiente = { id, cambiado: false };
-    resBox.insertAdjacentHTML('beforeend', botonesSiguientePuerta_());
-    refreshIcons();
-    // En el móvil, que se vean los botones sin tener que bajar
-    if (window.matchMedia('(max-width: 1023px)').matches) {
-      const reno = document.getElementById('mascot-widget');
-      if (reno) reno.style.visibility = 'hidden';   // que no tape «Siguiente»
-      requestAnimationFrame(() => document.getElementById('btn-puerta-siguiente')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }));
-    }
+  const fam = APP.familias.find(f => f.id === id);
+  const d = { id, fam, nomCompleto: fam ? nombreCompletoFam(fam) : id, when: '' };
+
+  // Sin conexión (el móvil lo sabe): no esperamos, guardamos la entrada en el móvil.
+  if (!APP.demoMode && navigator.onLine === false && typeof registrarEntradaSinConexion === 'function') {
+    registrarEntradaSinConexion(id, firma, fam, d.nomCompleto, resBox);
+    avisarPuerta_(APP.ultimoAviso || 'offline', d);
+    trasPintarPuerta_(id);
+    return;
   }
+
+  // 1) Lo que ya sabe el móvil → respuesta inmediata
+  const firmaLocal = APP.firmasCache && APP.firmasCache[id];
+  let prevision = null;
+  if (fam && firma && !(firmaLocal && firmaLocal !== firma)) {
+    if (APP.estado.entradas[id]) prevision = { tipo: 'repetido', when: APP.estado.entradas[id] };
+    else prevision = { tipo: 'ok', when: horaActual() };
+  }
+  if (prevision) {
+    d.when = prevision.when;
+    if (prevision.tipo === 'ok') { APP.estado.entradas[id] = prevision.when; refrescarListasPuerta_(); }
+    pintarResultadoPuerta_(prevision.tipo, d);
+    avisarPuerta_(prevision.tipo, d);
+    if (prevision.tipo === 'ok') showToast(`Entrada registrada: ${d.nomCompleto}`, 'success');
+  }
+
+  // 2) El servidor lo confirma (o lo corrige)
+  let r;
+  try {
+    r = await apiCall('pasar', id, horaActual(), firma);
+  } catch (err) {
+    if (prevision && prevision.tipo === 'ok') delete APP.estado.entradas[id];
+    // Fallo de conexión: la entrada se guarda en el móvil y se envía sola al volver la red.
+    if (err.esRed && !APP.demoMode && typeof registrarEntradaSinConexion === 'function') {
+      if (esActual()) {
+        registrarEntradaSinConexion(id, firma, fam, d.nomCompleto, resBox);
+        avisarPuerta_(APP.ultimoAviso || 'offline', d);
+        trasPintarPuerta_(id);
+      } else {
+        registrarEntradaSinConexion(id, firma, fam, d.nomCompleto, null);
+      }
+      return;
+    }
+    refrescarListasPuerta_();
+    avisarPuerta_('error', d);
+    showToast(`${d.nomCompleto}: ${err.message}`, 'error');
+    return;
+  }
+
+  const real = r.ok ? 'ok' : (r.motivo === 'qr_invalido' ? 'error' : 'repetido');
+  d.when = r.when || d.when;
+  if (real === 'error') delete APP.estado.entradas[id];
+  else if (r.when) APP.estado.entradas[id] = r.when;
+  refrescarListasPuerta_();
+
+  if (prevision && prevision.tipo === real) {
+    // Confirmado: solo ajustamos la hora oficial
+    const h = document.getElementById(`hora-puerta-${id}`);
+    if (h && r.when) h.textContent = r.when;
+    return;
+  }
+  if (esActual()) {
+    pintarResultadoPuerta_(real, d);
+    avisarPuerta_(real, d);
+  } else if (real === 'error') {
+    avisoEscaneo('error');
+  }
+  if (real === 'ok') showToast(`Entrada registrada: ${d.nomCompleto}`, 'success');
+  else if (real === 'error') showToast(`⛔ ${d.nomCompleto}: QR NO VÁLIDO. No le dejes pasar sin comprobarlo.`, 'error');
+  else showToast(`⚠️ ${d.nomCompleto} ya había entrado a las ${r.when}`, 'warning');
 }
 
 function botonesSiguientePuerta_() {
@@ -77,94 +229,6 @@ async function terminarPuerta() {
     await detenerCamaras();
   }
   showToast('Lectura terminada. Pulsa «Activar Cámara» para seguir.', 'info');
-}
-
-async function procesarLecturaPuertaInterno_(raw) {
-  const { id, firma } = parsearCodigoQR(raw);
-  const resBox = document.getElementById('res-puerta');
-  const fam = APP.familias.find(f => f.id === id);
-  const nomCompleto = fam ? nombreCompletoFam(fam) : id;
-
-  // Sin conexión (el móvil lo sabe): no esperamos, guardamos la entrada en el móvil.
-  if (!APP.demoMode && navigator.onLine === false && typeof registrarEntradaSinConexion === 'function') {
-    registrarEntradaSinConexion(id, firma, fam, nomCompleto, resBox);
-    return;
-  }
-
-  try {
-    const r = await apiCall('pasar', id, horaActual(), firma);
-    if (!resBox) return;
-    resBox.classList.remove('hidden');
-
-    if (r.ok) {
-      APP.estado.entradas[id] = r.when;
-      actualizarKPIs();
-      renderListaPuerta();
-      if (typeof renderTablaFamilias === 'function') renderTablaFamilias();
-      resBox.className = 'mt-4 rounded-2xl p-4 border-2 bg-elfo-50 border-elfo-600/30 text-elfo-700 space-y-3';
-      resBox.innerHTML = `
-        <div class="flex items-start gap-3">
-          <div class="w-10 h-10 rounded-xl bg-elfo-600 text-white flex items-center justify-center shrink-0">
-            <i data-lucide="check" class="w-6 h-6"></i>
-          </div>
-          <div class="flex-1 min-w-0">
-            <p class="font-festive text-sm font-bold">¡ACCESO AUTORIZADO! (${escapeHtml(r.when)})</p>
-            <p class="text-sm font-bold text-codegra-800 mt-0.5 leading-snug">${escapeHtml(nomCompleto)} ${fam?.num ? `(Col. ${escapeHtml(fam.num)})` : ''}</p>
-            <p class="text-xs text-slate-600 mt-1">
-              ${fam && fam.kids?.length ? `Menores (${fam.kids.length}): <strong>${escapeHtml(fam.kids.join(', '))}</strong>` : 'Sin menores inscritos'}
-            </p>
-          </div>
-        </div>
-
-        <div class="pt-3 border-t border-elfo-200/80 space-y-2.5">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <div class="bg-white rounded-xl border border-elfo-200 px-3 py-2 flex items-center justify-between gap-2">
-              <span class="text-xs font-bold text-codegra-800 whitespace-nowrap">Adultos extra</span>
-              <div class="flex items-center gap-2 shrink-0">
-                <button type="button" onclick="ajustarExtraRapido('${id}', 'adultos', -1)" class="w-9 h-9 rounded-lg bg-hielo-100 hover:bg-hielo-200 active:scale-95 text-codegra-900 font-extrabold text-base flex items-center justify-center cursor-pointer shrink-0">−</button>
-                <span id="extra-adultos-${id}" class="w-6 text-center font-mono text-base font-bold text-codegra-900">${Number(fam?.extraAdultos || 0)}</span>
-                <button type="button" onclick="ajustarExtraRapido('${id}', 'adultos', 1)" class="w-9 h-9 rounded-lg bg-codegra-800 hover:bg-codegra-900 active:scale-95 text-white font-extrabold text-base flex items-center justify-center cursor-pointer shrink-0">+</button>
-              </div>
-            </div>
-            <div class="bg-white rounded-xl border border-elfo-200 px-3 py-2 flex items-center justify-between gap-2">
-              <span class="text-xs font-bold text-codegra-800 whitespace-nowrap">Niños extra</span>
-              <div class="flex items-center gap-2 shrink-0">
-                <button type="button" onclick="ajustarExtraRapido('${id}', 'ninos', -1)" class="w-9 h-9 rounded-lg bg-hielo-100 hover:bg-hielo-200 active:scale-95 text-codegra-900 font-extrabold text-base flex items-center justify-center cursor-pointer shrink-0">−</button>
-                <span id="extra-ninos-${id}" class="w-6 text-center font-mono text-base font-bold text-codegra-900">${Number(fam?.extraNinos || 0)}</span>
-                <button type="button" onclick="ajustarExtraRapido('${id}', 'ninos', 1)" class="w-9 h-9 rounded-lg bg-navidad-600 hover:bg-navidad-700 active:scale-95 text-white font-extrabold text-base flex items-center justify-center cursor-pointer shrink-0">+</button>
-              </div>
-            </div>
-          </div>
-          <button type="button" id="btn-guardar-extras-${id}" onclick="guardarExtrasDesdePuerta('${id}')"
-            class="w-full py-2.5 px-4 rounded-xl bg-elfo-600 hover:bg-elfo-700 active:scale-[0.98] text-white text-xs font-bold shadow-xs transition-all cursor-pointer flex items-center justify-center gap-1.5">
-            <span>Guardar extras en su ficha</span>
-          </button>
-        </div>`;
-      avisoEscaneo('ok');
-      showToast(`Entrada registrada: ${nomCompleto}`, 'success');
-    } else if (r.motivo === 'qr_invalido') {
-      resBox.className = 'mt-4 rounded-2xl p-4 border-2 bg-navidad-50 border-navidad-200 text-navidad-700';
-      resBox.innerHTML = `<p class="font-bold text-sm">⛔ QR NO VÁLIDO O MANIPULADO</p><p class="text-xs mt-1">La firma criptográfica no coincide con el código ${escapeHtml(id)}.</p>`;
-      avisoEscaneo('error');
-      showToast('QR inválido detectado', 'error');
-    } else {
-      resBox.className = 'mt-4 rounded-2xl p-4 border-2 bg-estrella-100/70 border-estrella-400 text-amber-900';
-      resBox.innerHTML = `
-        <p class="font-festive text-sm font-bold">⚠️ ESTE COLEGIADO YA ENTRÓ (${escapeHtml(r.when)})</p>
-        <p class="text-xs font-semibold mt-0.5">${escapeHtml(nomCompleto)}</p>`;
-      avisoEscaneo('repetido');
-      showToast(`Ya había entrado a las ${r.when}`, 'warning');
-    }
-    refreshIcons();
-  } catch (err) {
-    // Fallo de conexión: la entrada se guarda en el móvil y se envía sola al volver la red.
-    if (err.esRed && !APP.demoMode && typeof registrarEntradaSinConexion === 'function') {
-      registrarEntradaSinConexion(id, firma, fam, nomCompleto, resBox);
-      return;
-    }
-    avisoEscaneo('error');
-    showToast(err.message, 'error');
-  }
 }
 
 function ajustarExtraRapido(id, tipo, delta) {
