@@ -165,7 +165,7 @@ function setFiltroPuerta(f) {
 }
 
 function renderListaPuerta() {
-  const q = (document.getElementById('search-puerta')?.value || '').toLowerCase().trim();
+  const q = (document.getElementById('search-puerta')?.value || '').trim();
   const cont = document.getElementById('lista-puerta');
   if (!cont) return;
 
@@ -174,7 +174,7 @@ function renderListaPuerta() {
     if (APP.filtroPuerta === 'pendientes' && dentro) return false;
     if (APP.filtroPuerta === 'dentro' && !dentro) return false;
     if (!q) return true;
-    return `${f.id} ${f.num} ${nombreCompletoFam(f)} ${(f.kids || []).join(' ')}`.toLowerCase().includes(q);
+    return familiaCoincide(f, q, [f.movil]);
   });
 
   if (filtradas.length === 0) {

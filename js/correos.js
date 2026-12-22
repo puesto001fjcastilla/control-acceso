@@ -116,7 +116,7 @@ async function cambiarConfirmacion(chk) {
 
 /* ---------- INICIO BLOQUE: Listado y Filtrado de Familias ---------- */
 function renderListaCorreos() {
-  const q = (document.getElementById('search-correos')?.value || '').toLowerCase().trim();
+  const q = (document.getElementById('search-correos')?.value || '').trim();
   const cont = document.getElementById('lista-correos');
   if (!cont) return;
 
@@ -128,7 +128,7 @@ function renderListaCorreos() {
     if (FILTRO_SEGUIMIENTO === 'confirmados' && !confirmados[f.id]) return false;
     if (FILTRO_SEGUIMIENTO === 'sin_confirmar' && (confirmados[f.id] || !APP.estado.sent?.[f.id] || rebotes[f.id])) return false;
     if (!q) return true;
-    return `${f.id} ${f.num} ${nombreCompletoFam(f)} ${f.email || ''} ${(f.kids || []).join(' ')}`.toLowerCase().includes(q);
+    return familiaCoincide(f, q, [f.email, f.movil]);
   });
 
   cont.innerHTML = filtradas.map(f => {

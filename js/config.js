@@ -38,6 +38,58 @@ function nombreCompletoFam(f) {
   return [f.nombre, f.apellidos].filter(Boolean).join(' ').trim();
 }
 
+/* ---------- Buscador tolerante (Puerta, Censo y Tarjetas QR) ----------
+   - Sin tildes ni diéresis y sin mayúsculas: «garcia» = «García», «nunez» = «Núñez», «guell» = «Güell».
+   - Palabras en cualquier orden: «garcia maria» encuentra «María García».
+   - Signos como guiones, puntos o apóstrofos no estorban: «sanchez-mora» = «Sánchez Mora».
+   - Códigos sin ceros: «f1» encuentra F001 y «c3577» encuentra C03577.
+   - Teléfonos con o sin espacios: «600 12 34 56» = «600123456». */
+function normalizarBusqueda(s) {
+  return String(s == null ? '' : s)
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[·'’‘`´"“”.,;:()\[\]\/\\_+\-]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+const CACHE_BUSQUEDA_ = new WeakMap();
+const quitaCeros_ = c => String(c || '').toLowerCase().replace(/^([a-z]*)0+(\d)/, '$1$2');
+const esCodigo_ = p => /^[a-z]*\d+$/.test(p);
+
+/** Datos de búsqueda ya preparados de una familia (se recalculan solo si cambian sus datos). */
+function datosBusquedaFam_(f, extra) {
+  const campos = [f.id, f.num, f.nombre, f.apellidos, (f.kids || []).join(' '), ...(extra || [])];
+  const firma = campos.join('|');
+  const c = CACHE_BUSQUEDA_.get(f);
+  if (c && c.firma === firma) return c;
+  const soloDigitos = campos.map(x => String(x || '').replace(/\D/g, '')).filter(d => d.length >= 3);
+  const d = {
+    firma,
+    texto: ' ' + normalizarBusqueda(campos.join(' ')) + ' ' + soloDigitos.join(' ') + ' ',
+    codigos: new Set([f.id, f.num].filter(Boolean).map(quitaCeros_))
+  };
+  CACHE_BUSQUEDA_.set(f, d);
+  return d;
+}
+
+/** ¿La familia coincide con lo escrito? extra = otros campos (email, móvil, observaciones…). */
+function familiaCoincide(f, consulta, extra) {
+  const q = normalizarBusqueda(consulta);
+  if (!q) return true;
+  const { texto, codigos } = datosBusquedaFam_(f, extra);
+  const vale = p => {
+    if (!esCodigo_(p)) return texto.includes(p);
+    if (texto.includes(' ' + p)) return true;                 // F00 → F001…F009; J9 → J90004
+    if (codigos.has(quitaCeros_(p))) return true;             // F1 = F001; C3577 = C03577
+    return /^\d{3,}$/.test(p) && texto.includes(p);           // 3577 dentro de C03577, trozos de móvil
+  };
+  if (q.split(' ').every(vale)) return true;
+  // Números escritos con espacios (teléfonos, nº de colegiado): se prueban juntos
+  const junto = q.replace(/ /g, '');
+  return /\d/.test(junto) && junto.length >= 3 && (texto.includes(junto) || codigos.has(quitaCeros_(junto)));
+}
+
 function crearDatosDemoIniciales() {
   return {
     familias: [

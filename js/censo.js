@@ -14,7 +14,7 @@ function limpiarFiltrosCenso() {
 }
 
 function renderTablaFamilias() {
-  const q = (document.getElementById('search-familias')?.value || '').toLowerCase().trim();
+  const q = (document.getElementById('search-familias')?.value || '').trim();
   const fEntrada = document.getElementById('filtro-censo-entrada')?.value || 'todos';
   const fFotos = document.getElementById('filtro-censo-fotos')?.value || 'todos';
   const fObs = document.getElementById('filtro-censo-obs')?.value || 'todos';
@@ -38,7 +38,7 @@ function renderTablaFamilias() {
     if (fObs === 'no' && tieneObs) return false;
 
     if (!q) return true;
-    return `${f.id} ${f.num} ${nombreCompletoFam(f)} ${f.email || ''} ${f.movil || ''} ${f.obs || ''} ${(f.kids || []).join(' ')}`.toLowerCase().includes(q);
+    return familiaCoincide(f, q, [f.email, f.movil, f.obs]);
   });
 
   const badgeCount = document.getElementById('censo-count-badge');
