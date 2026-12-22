@@ -519,11 +519,39 @@ const colaFotosGuardar_ = it => opColaFotos_('readwrite', st => st.put(it));
 const colaFotosBorrar_ = ts => opColaFotos_('readwrite', st => st.delete(ts));
 const colaFotosTodas_ = () => opColaFotos_('readonly', st => st.getAll());
 
+/* Cada móvil del puesto de fotos avisa al servidor de cuántas fotos tiene sin subir,
+   para que quien envía los correos sepa si falta alguna por llegar. */
+const REPORTE_PEND = { n: -1, ts: 0, sinServidor: false, enCurso: false };
+async function reportarPendientesFotos_(n) {
+  if (!APP.user || REPORTE_PEND.sinServidor || REPORTE_PEND.enCurso || !tienePermiso('foto')) return;
+  if (!APP.demoMode && (!APP.token || navigator.onLine === false)) return;
+  const ahora = Date.now();
+  const cambia = n !== REPORTE_PEND.n;
+  const latido = ahora - REPORTE_PEND.ts > (n > 0 ? 60000 : 300000);
+  if (!cambia && !latido) return;
+  REPORTE_PEND.enCurso = true;
+  try {
+    await apiCall('reportarPendientes', n);
+    REPORTE_PEND.n = n; REPORTE_PEND.ts = ahora;
+  } catch (e) {
+    if (/no permitida/i.test(e.message || '')) REPORTE_PEND.sinServidor = true;   // servidor sin actualizar
+  } finally {
+    REPORTE_PEND.enCurso = false;
+  }
+}
+setInterval(async () => {
+  if (!APP.user || document.hidden || !tienePermiso('foto')) return;
+  let n = 0;
+  try { n = (await colaFotosTodas_()).length; } catch (e) { return; }
+  reportarPendientesFotos_(n);
+}, 30000);
+
 async function pintarAvisoFotosPendientes() {
-  const box = document.getElementById('fm-pendientes');
-  if (!box) return;
   let n = 0;
   try { n = (await colaFotosTodas_()).length; } catch (e) {}
+  reportarPendientesFotos_(n);
+  const box = document.getElementById('fm-pendientes');
+  if (!box) return;
   box.classList.toggle('hidden', !n);
   const pend = document.getElementById('fm-barra-pend');
   if (pend) { pend.classList.toggle('hidden', !n); pend.textContent = `📤 ${n} pendiente${n === 1 ? '' : 's'} de subir`; }

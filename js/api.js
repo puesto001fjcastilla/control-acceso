@@ -58,7 +58,7 @@ async function mockApiCall(fn, ...args) {
   switch (fn) {
     case 'yo': return APP.user;
     case 'cargar': return JSON.stringify(db.familias);
-    case 'estado': return { sent: db.sent, cuota: 1480, entradas: db.entradas, fotos: db.fotos, nfotos: db.nfotos, marco: db.marco || 'bastones' };
+    case 'estado': return { sent: db.sent, cuota: 1480, entradas: db.entradas, fotos: db.fotos, nfotos: db.nfotos, marco: db.marco || 'bastones', pendientesFotos: JSON.parse(JSON.stringify(db.pendientesFotos || {})) };
     case 'guardarMarcoDefecto': db.marco = args[0]; return { marco: args[0] };
     case 'pasar': {
       const [id, hora] = args;
@@ -161,6 +161,7 @@ async function mockApiCall(fn, ...args) {
     case 'estadoCorreo':
       return { remitente: 'no-responder@codegra.es', nombre: 'Colegio de Enfermería de Granada', responder: 'secretaria@codegra.es', sent: db.sent, cuota: 1480, cuenta: 'secretaria@codegra.es', autorizado: true,
         rebotes: db.rebotes || {}, confirmados: db.confirmados || {} };
+    case 'reportarPendientes': db.pendientesFotos = db.pendientesFotos || {}; db.pendientesFotos[APP.user.u] = { n: args[0], ts: Date.now(), nombre: APP.user.nombre }; return { ok: true };
     case 'revisarQrEnviados': return { ok: true, revisados: Object.keys(db.sent || {}).length, problemas: db.qrMal || [] };
     case 'seguimientoACero': {
       const n = Object.keys(db.sent).length + Object.keys(db.rebotes || {}).length + Object.keys(db.confirmados || {}).length;

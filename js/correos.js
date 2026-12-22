@@ -217,8 +217,21 @@ function pintarResumenSeguimiento() {
         <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Comprobar rebotes
       </button>
     </div>
+    ${pintarMovilesPendientes_()}
     ${FILTRO_SEGUIMIENTO !== 'todos' ? `<p class="text-[11px] text-slate-500 mt-1.5">Mostrando solo un grupo. <button type="button" onclick="filtrarSeguimiento('${FILTRO_SEGUIMIENTO}')" class="font-bold text-codegra-700 underline cursor-pointer">Ver todos</button></p>` : ''}
     ${APP.correoCfg?.errorRebotes ? `<p class="text-[11px] text-amber-700 mt-1.5">No se pudieron revisar los rebotes: ${escapeHtml(APP.correoCfg.errorRebotes)}</p>` : ''}`;
+}
+
+/** Línea con los móviles del puesto de fotos que aún tienen fotos sin subir. */
+function pintarMovilesPendientes_() {
+  const info = APP.estado?.pendientesFotos;
+  if (!info || typeof movilesConFotosPendientes !== 'function') return '';
+  const l = movilesConFotosPendientes();
+  if (!Object.keys(info).length) return '';
+  if (!l.length) return `<p class="text-[11px] font-bold text-elfo-700 mt-1.5">✓ Todos los móviles de fotos han subido sus fotos.</p>`;
+  return `<div class="mt-1.5 rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 text-[11px] text-amber-900 font-semibold">
+    ⏳ <b>Fotos aún sin subir:</b> ${l.map(x => `${escapeHtml(x.nombre)} · ${x.n} foto(s) <span class="text-amber-700">(hace ${x.min < 1 ? '<1' : x.min} min${x.min > 10 ? ', ¿apagado?' : ''})</span>`).join(' · ')}
+    <br>Espera a que lleguen a 0 antes de enviar las fotos por correo.</div>`;
 }
 
 async function seguimientoACero(btn) {

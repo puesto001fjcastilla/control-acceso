@@ -73,6 +73,17 @@ function fotosPendientes(incluirEnviadas) {
     (incluirEnviadas || !APP.estado.sentFotos?.[f.id] || tieneFotosNuevas(f.id)));
 }
 
+/** Móviles con fotos sin subir, según lo que cada uno ha avisado al servidor. */
+function movilesConFotosPendientes() {
+  const p = APP.estado?.pendientesFotos || {};
+  return Object.entries(p).filter(([, v]) => Number(v.n) > 0).map(([u, v]) => ({
+    u, nombre: v.nombre || u, n: Number(v.n), min: Math.max(0, Math.round((Date.now() - Number(v.ts || 0)) / 60000))
+  }));
+}
+function textoMovilesPendientes_(l) {
+  return l.map(x => `• ${x.nombre} (${x.u}): ${x.n} foto(s) sin subir · último aviso hace ${x.min < 1 ? 'menos de 1' : x.min} min${x.min > 10 ? ' (¿móvil apagado o sin cobertura?)' : ''}`).join('\n');
+}
+
 /* Antes de mandar fotos: códigos cuyo QR se envió a OTRA persona o repetidos en el censo.
    Sus fotos pueden ser de otra familia, así que no se envían solas: hay que revisarlas a mano. */
 async function codigosDudososParaFotos() {
@@ -249,6 +260,9 @@ async function enviarFotosMasivo() {
   const totalFotos = lista.reduce((a, f) => a + Number(APP.estado.nfotos?.[f.id] || 0), 0);
   const cuota = cuotaCorreoRestante();
   const pendMovil = typeof colaFotosTodas_ === 'function' ? (await colaFotosTodas_().catch(() => [])).length : 0;
+  const otros = movilesConFotosPendientes().filter(x => x.u !== APP.user?.u);
+  if (otros.length && !confirm(`⏳ Hay móviles con fotos que aún NO se han subido:\n\n${textoMovilesPendientes_(otros)}\n\n` +
+    `Si envías ahora, esas familias recibirán sus fotos incompletas.\nLo mejor: abre la app en esos móviles con conexión y espera a que lleguen a 0.\n\nAceptar = enviar igualmente · Cancelar = esperar`)) return;
   if (!confirm(`Vas a enviar las fotos a ${lista.length} familia(s): ${totalFotos} foto(s) en total, cada familia solo las suyas.\n` +
     (apartadas.length ? `\n⛔ Se APARTAN ${apartadas.length} familia(s) con el código en duda (podrían tener fotos de otra familia):\n` +
       apartadas.slice(0, 8).map(f => `  • ${f.id} ${nombreCompletoFam(f)}: ${dudosos[f.id]}`).join('\n') + (apartadas.length > 8 ? '\n  …' : '') +

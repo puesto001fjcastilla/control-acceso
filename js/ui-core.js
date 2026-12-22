@@ -323,7 +323,8 @@ let SINC_ESTADO_EN_CURSO = false;
 let ULTIMA_SINC_CENSO = Date.now();
 
 function huellaEstado_(e) {
-  return JSON.stringify([e?.entradas || {}, e?.nfotos || {}, e?.sent || {}, e?.sentFotos || {}]);
+  const pend = Object.fromEntries(Object.entries(e?.pendientesFotos || {}).map(([u, v]) => [u, v.n]));
+  return JSON.stringify([e?.entradas || {}, e?.nfotos || {}, e?.sent || {}, e?.sentFotos || {}, pend]);
 }
 
 async function sincronizarEstadoEnVivo() {
