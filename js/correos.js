@@ -139,7 +139,7 @@ function renderListaCorreos() {
     const puedeFotos = !!f.email && numFotos > 0;
 
     return `
-      <div class="p-3.5 rounded-2xl border ${rebotes[f.id] ? 'border-navidad-200 bg-navidad-50' : 'border-hielo-200 bg-white'} flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div onclick="abrirPerfilFamilia('${f.id}')" title="Ver datos completos" class="p-3.5 rounded-2xl border ${rebotes[f.id] ? 'border-navidad-200 bg-navidad-50 hover:border-navidad-500' : 'border-hielo-200 bg-white hover:border-codegra-400 hover:bg-hielo-50'} flex flex-col sm:flex-row sm:items-center justify-between gap-3 cursor-pointer active:scale-[0.995] transition-all">
         <div class="min-w-0 flex-1">
           <div class="flex items-center gap-2 flex-wrap">
             <span class="px-2 py-0.5 rounded-md bg-codegra-800 text-white font-mono text-[11px] font-bold">${escapeHtml(f.id)}</span>
@@ -158,7 +158,7 @@ function renderListaCorreos() {
             ${enviadoFotos ? `<p class="text-[11px] text-codegra-700 font-bold">✓ Fotos: ${escapeHtml(enviadoFotos)}</p>` : ''}
           </div>
         </div>
-        <div class="flex items-center gap-1.5 shrink-0">
+        <div class="flex items-center gap-1.5 shrink-0" onclick="event.stopPropagation()">
           <button onclick="verTarjetaQR('${f.id}')" class="p-2.5 rounded-xl bg-hielo-100 hover:bg-codegra-100 text-codegra-800 cursor-pointer" title="Ver Tarjeta QR">
             <i data-lucide="eye" class="w-4 h-4"></i>
           </button>

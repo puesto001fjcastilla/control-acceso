@@ -16,7 +16,7 @@
       </div>
 
       <div class="p-6 space-y-5 overflow-y-auto">
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="hidden">
           <div class="p-3 rounded-2xl bg-hielo-50 border border-hielo-200">
             <p class="text-[11px] font-bold text-slate-500 uppercase">Menores inscritos</p>
             <p id="pf-kids" class="text-xs font-bold text-codegra-900 mt-1">—</p>
@@ -29,6 +29,18 @@
             <p class="text-[11px] font-bold text-slate-500 uppercase">Contacto</p>
             <p id="pf-contacto" class="text-xs font-semibold text-codegra-900 truncate mt-1">—</p>
           </div>
+        </div>
+
+        <div class="rounded-2xl border border-hielo-200 overflow-hidden !mt-0">
+          <div class="px-4 py-2.5 bg-hielo-50 border-b border-hielo-200 flex items-center justify-between gap-2">
+            <h4 class="font-festive text-base font-bold text-codegra-800 flex items-center gap-2">
+              <i data-lucide="user" class="w-4 h-4 text-navidad-600"></i> Datos completos
+            </h4>
+            <button id="pf-btn-editar" onclick="editarDesdePerfil()" class="hidden px-3 py-1.5 rounded-xl bg-white hover:bg-codegra-100 text-codegra-800 border border-hielo-200 text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+              <i data-lucide="pencil" class="w-3.5 h-3.5"></i> Editar
+            </button>
+          </div>
+          <dl id="pf-datos" class="divide-y divide-hielo-100 text-sm"></dl>
         </div>
 
         <div class="space-y-3">

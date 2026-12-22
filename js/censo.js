@@ -168,6 +168,8 @@ async function abrirPerfilFamilia(id) {
   const pfContacto = document.getElementById('pf-contacto');
   if (pfContacto) pfContacto.textContent = [f.movil, f.email].filter(Boolean).join(' · ') || 'No visible';
 
+  pintarDatosPerfil_(f);
+
   const btnFoto = document.getElementById('pf-btn-ir-fotomaton');
   if (btnFoto) {
     if (tienePermiso('foto') && horaEnt) btnFoto.classList.remove('hidden');
@@ -209,6 +211,52 @@ async function abrirPerfilFamilia(id) {
     if (APP.perfilFamiliaId === id && !vista) renderGaleriaPerfil(APP.fotosPorFamiliaCache[id] || [], e.message);
     else if (vista) showToast('No se pudo actualizar la galería: ' + e.message, 'warning');
   }
+}
+
+/** Ficha con todos los datos del inscrito (se abre desde Censo y desde Tarjetas QR). */
+function pintarDatosPerfil_(f) {
+  const dl = document.getElementById('pf-datos');
+  if (!dl) return;
+  const kids = f.kids || [];
+  const en = Number(f.extraNinos || 0), ea = Number(f.extraAdultos || 0);
+  const cfg = APP.correoCfg || {};
+  const sent = APP.estado.sent?.[f.id], sentF = APP.estado.sentFotos?.[f.id];
+  const conf = cfg.confirmados?.[f.id], reb = cfg.rebotes?.[f.id];
+  const nada = '<span class="text-slate-400">—</span>';
+  const esc = v => (v === undefined || v === null || String(v).trim() === '') ? nada : escapeHtml(String(v));
+  const enlace = (v, tipo) => v ? `<a href="${tipo}:${escapeHtml(String(v).replace(/\s+/g, ''))}" onclick="event.stopPropagation()" class="text-codegra-700 underline decoration-codegra-200 underline-offset-2 break-all">${escapeHtml(v)}</a>` : nada;
+  const correo = [
+    sent ? `<span class="text-elfo-700 font-bold">✓ Invitación enviada: ${escapeHtml(sent)}</span>` : '<span class="text-slate-500">Invitación sin enviar</span>',
+    conf ? `<span class="text-elfo-700 font-extrabold">✔ Recepción confirmada: ${escapeHtml(conf)}</span>` : '',
+    reb ? `<span class="text-navidad-700 font-extrabold">❌ No le ha llegado: ${escapeHtml(reb.motivo || '')}</span>` : '',
+    sentF ? `<span class="text-codegra-700 font-bold">✓ Fotos enviadas: ${escapeHtml(sentF)}</span>` : ''
+  ].filter(Boolean).join('<br>');
+  const filas = [
+    ['Código', `<span class="font-mono font-bold">${escapeHtml(f.id)}</span>`],
+    ['Nº colegiado/a', esc(f.num)],
+    ['Nombre', esc(f.nombre)],
+    ['Apellidos', esc(f.apellidos)],
+    ['Email', enlace(f.email, 'mailto')],
+    ['Móvil', enlace(f.movil, 'tel')],
+    ['Menores', kids.length ? kids.map((k, i) => `${i + 1}. ${escapeHtml(k)}`).join('<br>') : nada],
+    ['Extras', (en || ea) ? `${en ? `${en} niño/a${en > 1 ? 's' : ''} extra` : ''}${en && ea ? ' · ' : ''}${ea ? `${ea} adulto${ea > 1 ? 's' : ''} extra` : ''}` : nada],
+    ['Total niños/as', String(kids.length + en)],
+    ['Entrada', APP.estado.entradas[f.id] ? `<span class="text-elfo-700 font-bold">✓ Dentro desde las ${escapeHtml(APP.estado.entradas[f.id])}</span>` : '<span class="text-slate-500">Aún no ha entrado</span>'],
+    ['Observaciones', f.obs ? `<span class="whitespace-pre-line">${escapeHtml(f.obs)}</span>` : nada],
+    ['Correo', correo]
+  ];
+  dl.innerHTML = filas.map(([k, v]) => `<div class="px-4 py-2 grid grid-cols-[7.5rem_1fr] gap-3 items-start">
+      <dt class="text-[11px] font-bold text-slate-500 uppercase pt-0.5">${k}</dt>
+      <dd class="text-codegra-900 font-semibold min-w-0 break-words">${v}</dd>
+    </div>`).join('');
+  document.getElementById('pf-btn-editar')?.classList.toggle('hidden', !tienePermiso('familias_editar'));
+}
+
+function editarDesdePerfil() {
+  const id = APP.perfilFamiliaId;
+  if (!id) return;
+  cerrarModal('modal-perfil-familia');
+  abrirModalFamilia(id);
 }
 
 /** Devuelve la foto a tamaño completo. El servidor nuevo manda miniaturas en la galería
