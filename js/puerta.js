@@ -142,9 +142,12 @@ async function procesarLecturaPuerta(raw) {
 
   // 2) El servidor lo confirma (o lo corrige)
   let r;
+  APP.entradasEnCurso = APP.entradasEnCurso || new Set();
+  APP.entradasEnCurso.add(id);
   try {
     r = await apiCall('pasar', id, horaActual(), firma);
   } catch (err) {
+    APP.entradasEnCurso.delete(id);
     if (prevision && prevision.tipo === 'ok') delete APP.estado.entradas[id];
     // Fallo de conexión: la entrada se guarda en el móvil y se envía sola al volver la red.
     if (err.esRed && !APP.demoMode && typeof registrarEntradaSinConexion === 'function') {
@@ -163,6 +166,7 @@ async function procesarLecturaPuerta(raw) {
     return;
   }
 
+  APP.entradasEnCurso.delete(id);
   const real = r.ok ? 'ok' : (r.motivo === 'qr_invalido' ? 'error' : 'repetido');
   d.when = r.when || d.when;
   if (real === 'error') delete APP.estado.entradas[id];

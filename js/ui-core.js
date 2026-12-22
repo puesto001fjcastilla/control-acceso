@@ -312,6 +312,61 @@ function aplicarCambioPermisos_(antes) {
 }
 
 setInterval(refrescarMisPermisos, CADA_CUANTO_PERMISOS_MS);
+
+/* ---------- Datos en vivo entre móviles ----------
+   Cada pocos segundos el móvil pregunta al servidor quién ha entrado, fotos y envíos.
+   Así, cuando un colegiado pasa por una puerta, los demás móviles lo ven sin tocar nada.
+   Solo se repinta si algo ha cambiado, y se para con la app en segundo plano. */
+const CADA_CUANTO_ESTADO_MS = 12000;
+const CADA_CUANTO_CENSO_MS = 120000;
+let SINC_ESTADO_EN_CURSO = false;
+let ULTIMA_SINC_CENSO = Date.now();
+
+function huellaEstado_(e) {
+  return JSON.stringify([e?.entradas || {}, e?.nfotos || {}, e?.sent || {}, e?.sentFotos || {}]);
+}
+
+async function sincronizarEstadoEnVivo() {
+  if (!APP.user || SINC_ESTADO_EN_CURSO || document.hidden) return;
+  if (!APP.demoMode && (!APP.token || navigator.onLine === false)) return;
+  if (document.getElementById('view-app')?.classList.contains('hidden')) return;
+  SINC_ESTADO_EN_CURSO = true;
+  try {
+    // De vez en cuando, también el censo completo (altas o cambios de datos)
+    if (Date.now() - ULTIMA_SINC_CENSO > CADA_CUANTO_CENSO_MS) {
+      ULTIMA_SINC_CENSO = Date.now();
+      await sincronizarTodo(false);
+      return;
+    }
+    const est = await apiCall('estado');
+    if (!est) return;
+    const entradas = { ...(est.entradas || {}) };
+    // Lo que este móvil acaba de registrar y el servidor aún no tiene, se mantiene
+    (APP.entradasEnCurso ? [...APP.entradasEnCurso] : []).forEach(id => {
+      if (!entradas[id] && APP.estado.entradas?.[id]) entradas[id] = APP.estado.entradas[id];
+    });
+    if (typeof colaEntradas === 'function') {
+      colaEntradas().forEach(it => { if (!entradas[it.id]) entradas[it.id] = it.hora; });
+    }
+    const nuevo = { ...APP.estado, ...est, entradas };
+    if (est.marco && typeof aplicarMarcoDelServidor === 'function') aplicarMarcoDelServidor(est.marco);
+    if (huellaEstado_(nuevo) === huellaEstado_(APP.estado)) { APP.estado.cuota = est.cuota ?? APP.estado.cuota; return; }
+    APP.estado = nuevo;
+    if (typeof guardarCopiaLocalDatos === 'function') guardarCopiaLocalDatos();
+    actualizarKPIs();
+    if (typeof renderListaPuerta === 'function') renderListaPuerta();
+    if (typeof renderTablaFamilias === 'function') renderTablaFamilias();
+    if (APP.tabActual === 'correos' && typeof renderListaCorreos === 'function') renderListaCorreos();
+    if (typeof pintarRecuento === 'function') pintarRecuento();
+  } catch (e) {
+    /* sin conexión o servidor ocupado: se reintenta en el siguiente turno */
+  } finally {
+    SINC_ESTADO_EN_CURSO = false;
+  }
+}
+
+setInterval(sincronizarEstadoEnVivo, CADA_CUANTO_ESTADO_MS);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) sincronizarEstadoEnVivo(); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refrescarMisPermisos(); });
 window.addEventListener('online', () => refrescarMisPermisos());
 
@@ -499,6 +554,7 @@ async function sincronizarTodo(notificar = false) {
     };
     if (!APP.estado.entradas) APP.estado.entradas = {};
     if (est?.marco && typeof aplicarMarcoDelServidor === 'function') aplicarMarcoDelServidor(est.marco);
+    ULTIMA_SINC_CENSO = Date.now();
 
     // Las entradas guardadas sin conexión aún no están en el servidor: siguen contando como "dentro".
     if (typeof colaEntradas === 'function') {
