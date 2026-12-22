@@ -76,12 +76,12 @@ function renderTablaFamilias() {
           ${f.movil ? `<div class="font-semibold text-codegra-800">📱 ${escapeHtml(f.movil)}</div>` : ''}
           ${f.email ? `<div class="truncate max-w-[200px]">${escapeHtml(f.email)}</div>` : (!f.movil ? '<span class="text-slate-300">Oculto</span>' : '')}
         </td>
-        <td class="py-3.5 px-4">
+        <td class="py-3.5 px-4 whitespace-nowrap">
           <div class="flex flex-col gap-1 items-start">
             ${entro
-              ? `<span class="px-2 py-0.5 rounded-full bg-elfo-100 text-elfo-700 text-[11px] font-bold">Entró ${escapeHtml(entro)}</span>`
-              : `<span class="px-2 py-0.5 rounded-full bg-hielo-100 text-slate-500 text-[11px] font-semibold">Pendiente</span>`}
-            <span class="px-2 py-0.5 rounded-full ${nf > 0 ? 'bg-navidad-100 text-navidad-700 font-bold' : 'bg-slate-100 text-slate-400'} text-[11px]">
+              ? `<span class="inline-flex items-center px-2.5 py-1 rounded-full bg-elfo-100 text-elfo-700 text-[11px] leading-none font-bold whitespace-nowrap">Entró ${escapeHtml(entro)}</span>`
+              : `<span class="inline-flex items-center px-2.5 py-1 rounded-full bg-hielo-100 text-slate-500 text-[11px] leading-none font-semibold whitespace-nowrap">Pendiente</span>`}
+            <span class="inline-flex items-center gap-1 px-2.5 py-1 leading-none whitespace-nowrap rounded-full ${nf > 0 ? 'bg-navidad-100 text-navidad-700 font-bold' : 'bg-slate-100 text-slate-400'} text-[11px]">
               📸 ${nf} ${nf === 1 ? 'foto' : 'fotos'}
             </span>
           </div>
@@ -120,7 +120,7 @@ function renderTablaFamilias() {
               <span class="px-2 py-0.5 rounded-full bg-estrella-100 text-amber-900 text-[10px] font-extrabold">${kids.length + extN} ${kids.length + extN === 1 ? 'niño' : 'niños'}</span>
               ${extA > 0 ? `<span class="px-2 py-0.5 rounded-full bg-codegra-100 text-codegra-800 text-[10px] font-extrabold">+${extA} ad.</span>` : ''}
               ${entro ? `<span class="px-2 py-0.5 rounded-full bg-elfo-100 text-elfo-700 text-[11px] font-bold">✓ ${escapeHtml(entro)}</span>` : ''}
-              <span class="px-2 py-0.5 rounded-full ${nf > 0 ? 'bg-navidad-100 text-navidad-700 font-bold' : 'bg-slate-100 text-slate-400'} text-[11px]">📸 ${nf}</span>
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 leading-none whitespace-nowrap rounded-full ${nf > 0 ? 'bg-navidad-100 text-navidad-700 font-bold' : 'bg-slate-100 text-slate-400'} text-[11px]">📸 ${nf}</span>
             </div>
             <p class="font-bold text-codegra-900 mt-1">${escapeHtml(nombreCompletoFam(f))}</p>
             ${f.obs ? `<p class="text-[11px] text-estrella-600 font-semibold mt-0.5">📝 ${escapeHtml(f.obs)}</p>` : ''}
