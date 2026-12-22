@@ -411,6 +411,8 @@ function construirNavegacion(mantenerTab = false) {
 
 function cambiarTab(id) {
   detenerCamaras();
+  const reno = document.getElementById('mascot-widget');
+  if (reno) reno.style.visibility = '';
   APP.tabActual = id;
   if (id === 'puerta' && typeof reabrirCamaraPuertaSiToca === 'function') reabrirCamaraPuertaSiToca();
 

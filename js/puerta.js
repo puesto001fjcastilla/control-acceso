@@ -10,7 +10,76 @@ function validarManualPuerta(e) {
   procesarLecturaPuerta(val);
 }
 
+/* Tras cada lectura salen dos botones:
+   «Siguiente» guarda los extras (si se tocaron) y deja la puerta lista para el siguiente QR.
+   «Terminar» guarda igual y cierra la cámara. */
 async function procesarLecturaPuerta(raw) {
+  const { id } = parsearCodigoQR(raw);
+  // Si el anterior tenía extras sin guardar, se guardan antes de pasar al nuevo
+  const prev = APP.puertaPendiente;
+  if (prev && prev.cambiado && prev.id !== id) guardarExtrasDesdePuerta(prev.id);
+  APP.puertaPendiente = null;
+  await procesarLecturaPuertaInterno_(raw);
+  const resBox = document.getElementById('res-puerta');
+  if (resBox && !resBox.classList.contains('hidden')) {
+    if (!APP.puertaPendiente || APP.puertaPendiente.id !== id) APP.puertaPendiente = { id, cambiado: false };
+    resBox.insertAdjacentHTML('beforeend', botonesSiguientePuerta_());
+    refreshIcons();
+    // En el móvil, que se vean los botones sin tener que bajar
+    if (window.matchMedia('(max-width: 1023px)').matches) {
+      const reno = document.getElementById('mascot-widget');
+      if (reno) reno.style.visibility = 'hidden';   // que no tape «Siguiente»
+      requestAnimationFrame(() => document.getElementById('btn-puerta-siguiente')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }));
+    }
+  }
+}
+
+function botonesSiguientePuerta_() {
+  const camAbierta = !!APP.scanners?.puerta;
+  return `<div class="pt-3 mt-3 border-t border-black/10 grid grid-cols-[1fr_2fr] gap-2">
+    <button type="button" id="btn-puerta-terminar" onclick="terminarPuerta()" class="py-3 rounded-xl bg-white hover:bg-hielo-100 border-2 border-hielo-200 text-codegra-800 text-sm font-extrabold active:scale-[0.98] transition-all cursor-pointer flex items-center justify-center gap-1.5">
+      <i data-lucide="x" class="w-4 h-4"></i> Terminar
+    </button>
+    <button type="button" id="btn-puerta-siguiente" onclick="siguientePuerta()" class="scroll-mb-28 py-3 rounded-xl bg-codegra-800 hover:bg-codegra-900 text-white text-sm font-extrabold active:scale-[0.98] transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow-sm">
+      Siguiente <i data-lucide="${camAbierta ? 'chevron-right' : 'scan-line'}" class="w-4 h-4"></i>
+    </button>
+  </div>`;
+}
+
+function guardarPendientePuerta_() {
+  const p = APP.puertaPendiente;
+  if (p && p.cambiado) guardarExtrasDesdePuerta(p.id);
+  APP.puertaPendiente = null;
+}
+
+function limpiarResultadoPuerta_() {
+  const resBox = document.getElementById('res-puerta');
+  if (resBox) { resBox.classList.add('hidden'); resBox.innerHTML = ''; }
+  const reno = document.getElementById('mascot-widget');
+  if (reno) reno.style.visibility = '';
+}
+
+/** Guarda lo pendiente y deja la puerta lista para el siguiente (abre la cámara si estaba cerrada). */
+function siguientePuerta() {
+  guardarPendientePuerta_();
+  limpiarResultadoPuerta_();
+  if (typeof LECTOR_PUERTA !== 'undefined') { LECTOR_PUERTA.ocupado = false; LECTOR_PUERTA.ultimo = ''; }
+  if (!APP.scanners?.puerta && typeof abrirCamara_ === 'function') abrirCamara_('puerta');
+  else document.getElementById('box-cam-puerta')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+/** Guarda lo pendiente y cierra la cámara. */
+async function terminarPuerta() {
+  guardarPendientePuerta_();
+  limpiarResultadoPuerta_();
+  if (APP.scanners?.puerta) {
+    localStorage.removeItem('navidad2026_cam_puerta_fija');
+    await detenerCamaras();
+  }
+  showToast('Lectura terminada. Pulsa «Activar Cámara» para seguir.', 'info');
+}
+
+async function procesarLecturaPuertaInterno_(raw) {
   const { id, firma } = parsearCodigoQR(raw);
   const resBox = document.getElementById('res-puerta');
   const fam = APP.familias.find(f => f.id === id);
@@ -107,6 +176,7 @@ function ajustarExtraRapido(id, tipo, delta) {
 
   if (tipo === 'adultos') f.extraAdultos = nuevo;
   else f.extraNinos = nuevo;
+  if (APP.puertaPendiente && APP.puertaPendiente.id === id) APP.puertaPendiente.cambiado = true;
 
   const span = document.getElementById(`extra-${tipo}-${id}`);
   if (span) span.textContent = nuevo;
@@ -124,6 +194,7 @@ async function guardarExtrasDesdePuerta(id) {
   if (!f) return;
 
   const ea = Number(f.extraAdultos || 0), en = Number(f.extraNinos || 0);
+  if (APP.puertaPendiente && APP.puertaPendiente.id === id) APP.puertaPendiente.cambiado = false;
   // Respuesta inmediata: el portero sigue con la cola; el guardado va por detrás
   if (btn) {
     btn.disabled = true;
@@ -145,6 +216,7 @@ async function guardarExtrasDesdePuerta(id) {
       b.className = 'w-full py-2.5 px-4 rounded-xl bg-navidad-600 hover:bg-navidad-700 active:scale-[0.98] text-white text-xs font-bold shadow-xs transition-all cursor-pointer flex items-center justify-center gap-1.5';
       b.innerHTML = '<span>⚠️ No se guardó · Reintentar</span>';
     }
+    if (APP.puertaPendiente && APP.puertaPendiente.id === id) APP.puertaPendiente.cambiado = true;
     showToast(`No se guardaron los extras de ${nombreCompletoFam(f)}: ${e.message}`, 'error');
   } finally {
     const b = document.getElementById(`btn-guardar-extras-${id}`);

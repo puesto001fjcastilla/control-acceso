@@ -89,6 +89,8 @@ function avisoCamaraPuerta_(tipo, texto) {
 async function lecturaPuerta_(texto) {
   const ahora = Date.now();
   if (LECTOR_PUERTA.ocupado) return;
+  // El QR de la familia que está en pantalla (sumando extras) no se vuelve a procesar
+  if (APP.puertaPendiente && parsearCodigoQR(texto).id === APP.puertaPendiente.id) return;
   if (texto === LECTOR_PUERTA.ultimo && ahora - LECTOR_PUERTA.ultimoTs < IGNORAR_MISMO_QR_MS) return;
   LECTOR_PUERTA.ocupado = true;
   LECTOR_PUERTA.ultimo = texto;
