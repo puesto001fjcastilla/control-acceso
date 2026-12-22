@@ -197,6 +197,15 @@ async function mockApiCall(fn, ...args) {
       db.log.unshift([new Date().toLocaleString('es-ES'), APP.user.u, 'correo_fotos', o.id || '', '', '', o.to]);
       return { fecha, totalFotos: n, correos: Math.max(1, Math.ceil(n / 12)) };
     }
+    case 'graciasEnviados': return { ...(db.sentGracias || {}) };
+    case 'enviarGraciasColegiado': {
+      const [o] = args;
+      if (!o.prueba && (!db.entradas[o.id] || db.nfotos[o.id])) throw new Error('No le corresponde el agradecimiento');
+      const fecha = new Date().toLocaleString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+      db.sentGracias = db.sentGracias || {};
+      if (!o.prueba) db.sentGracias[o.id] = fecha;
+      return { fecha, correos: 1 };
+    }
     case 'verLog':
       return { url: 'https://docs.google.com/spreadsheets', filas: db.log };
     case 'usuarios':

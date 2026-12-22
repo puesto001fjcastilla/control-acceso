@@ -88,6 +88,14 @@ Adjuntamos vuestra invitación oficial con código QR único para acceder a la F
                 <button id="btn-masivo-fotos" type="button" onclick="enviarFotosMasivo()" class="px-3.5 py-2.5 rounded-xl bg-codegra-800 hover:bg-codegra-900 text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer">
                   <i data-lucide="images" class="w-3.5 h-3.5"></i> <span>Enviar fotos pendientes</span>
                 </button>
+                <div class="sm:col-span-2 flex gap-2">
+                  <button id="btn-masivo-gracias" type="button" onclick="enviarGraciasMasivo()" title="Para quien vino a la fiesta y no se hizo la foto: mismo correo de agradecimiento, sin fotos y con la encuesta"
+                    class="flex-1 px-3.5 py-2.5 rounded-xl bg-elfo-600 hover:bg-elfo-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer">
+                    <i data-lucide="message-square-heart" class="w-3.5 h-3.5"></i> <span>Enviar agradecimiento a quien vino sin foto</span>
+                  </button>
+                  <button type="button" onclick="enviarGraciasPrueba()" title="Recibir una prueba del agradecimiento en tu correo"
+                    class="shrink-0 px-3 py-2.5 rounded-xl bg-hielo-100 hover:bg-hielo-200 text-codegra-800 text-xs font-bold cursor-pointer">Prueba</button>
+                </div>
               </div>
               <!-- FIN SUBBLOQUE: Envíos masivos -->
 

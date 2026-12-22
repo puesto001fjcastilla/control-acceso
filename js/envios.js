@@ -110,6 +110,8 @@ function actualizarBotonesMasivos() {
   const bFot = document.getElementById('btn-masivo-fotos');
   if (bInv) bInv.querySelector('span').textContent = `Enviar invitaciones pendientes (${invitacionesPendientes(false).length})`;
   if (bFot) bFot.querySelector('span').textContent = `Enviar fotos pendientes (${fotosPendientes(false).length})`;
+  const bGr = document.getElementById('btn-masivo-gracias');
+  if (bGr) bGr.querySelector('span').textContent = `Enviar agradecimiento a quien vino sin foto (${graciasPendientes(false).length})`;
 }
 /* ---------- FIN BLOQUE 1 ---------- */
 
@@ -286,6 +288,99 @@ async function enviarFotosMasivo() {
   });
 }
 /* ---------- FIN BLOQUE 5 ---------- */
+
+/* ---------- INICIO BLOQUE 5b: Agradecimiento a quien vino sin foto ----------
+   Mismo correo que el de las fotos, sin la parte de las fotos y con la encuesta.
+   Solo para quien pasó por la puerta (entró) y no tiene ninguna foto. */
+function graciasPendientes(incluirEnviadas) {
+  return APP.familias.filter(f =>
+    f.email && APP.estado.entradas?.[f.id] && !Number(APP.estado.nfotos?.[f.id] || 0) &&
+    (incluirEnviadas || !APP.sentGracias?.[f.id]));
+}
+
+/** Carga a quién se le envió ya el agradecimiento. Devuelve false si el servidor aún no lo tiene. */
+async function cargarGraciasEnviados(forzar) {
+  if (APP.sentGracias && !forzar) return true;
+  try {
+    APP.sentGracias = await apiCall('graciasEnviados') || {};
+    return true;
+  } catch (e) {
+    if (/no permitida/i.test(e.message || '')) { APP.sentGracias = APP.sentGracias || {}; return false; }
+    throw e;
+  }
+}
+const AVISO_FALTA_GRACIAS = 'Falta actualizar el servidor: pega el archivo nuevo Gracias.gs y el api.gs nuevo en Apps Script y haz «Nueva versión».';
+
+async function enviarGraciasMasivo() {
+  if (ENVIO_MASIVO.activo) return showToast('Ya hay un envío en marcha', 'warning');
+  if (!tienePermiso('correos')) return showToast('No tienes permiso para enviar correos', 'error');
+  try { await sincronizarTodo(false); } catch (e) {}
+  let listo;
+  try { listo = await cargarGraciasEnviados(true); } catch (e) { return showToast(e.message, 'error'); }
+  if (!listo) return alert(AVISO_FALTA_GRACIAS);
+
+  const yaEnviadas = graciasPendientes(true).length - graciasPendientes(false).length;
+  let incluir = false;
+  if (yaEnviadas > 0) {
+    incluir = confirm(`${yaEnviadas} familia(s) ya recibieron el agradecimiento.\n\n` +
+      `Aceptar = enviar TAMBIÉN a esos (reenvío).\nCancelar = enviar SOLO a los pendientes.`);
+  }
+  const lista = graciasPendientes(incluir);
+  if (!lista.length) return showToast('No hay nadie pendiente: todos los que vinieron sin foto ya lo recibieron', 'info');
+
+  const otros = typeof movilesConFotosPendientes === 'function' ? movilesConFotosPendientes() : [];
+  const cuota = cuotaCorreoRestante();
+  if (!confirm(`Vas a enviar el correo de AGRADECIMIENTO (sin fotos) a ${lista.length} familia(s) que vinieron a la fiesta y no tienen ninguna foto.\n` +
+    (APP.correoCfg?.encuesta ? 'Incluye el enlace a la encuesta de satisfacción anónima.\n' : '⚠️ Sin encuesta (no está creada o ya ha caducado).\n') +
+    (otros.length ? `\n⏳ OJO: hay móviles con fotos sin subir (${otros.map(x => x.nombre + ': ' + x.n).join(', ')}). Si alguna es de estas familias, recibirían este correo en vez del de las fotos. Mejor espera a que lleguen a 0.\n` : '') +
+    '\nQuien no pasó por la puerta no recibe nada.\n' +
+    (cuota !== null ? `Cuota de Gmail disponible hoy: ${cuota}\n` : '') +
+    '\nConsejo: antes pulsa «Prueba» para verlo en tu correo.\n\n¿Enviar ahora?')) return;
+
+  await ejecutarEnvioMasivo({
+    titulo: 'Enviando agradecimientos',
+    lista,
+    enviarUno: async (fam) => {
+      const r = await apiCall('enviarGraciasColegiado', { id: fam.id, to: fam.email, prueba: false });
+      if (!APP.sentGracias) APP.sentGracias = {};
+      APP.sentGracias[fam.id] = r.fecha;
+      return r;
+    }
+  });
+}
+
+async function enviarGraciasFamilia(id) {
+  const fam = APP.familias.find(f => f.id === id);
+  if (!fam?.email) return showToast('Este colegiado no tiene email', 'warning');
+  if (!tienePermiso('correos')) return showToast('No tienes permiso para enviar correos', 'error');
+  try { if (!(await cargarGraciasEnviados())) return alert(AVISO_FALTA_GRACIAS); } catch (e) { return showToast(e.message, 'error'); }
+  const ya = APP.sentGracias?.[id];
+  if (!confirm(`${ya ? `Ya se le envió el ${ya}.\n\n` : ''}¿Enviar el correo de agradecimiento (sin fotos, con encuesta) a ${nombreCompletoFam(fam)} (${fam.email})?`)) return;
+  try {
+    const r = await apiCall('enviarGraciasColegiado', { id, to: fam.email, prueba: false });
+    if (!APP.sentGracias) APP.sentGracias = {};
+    APP.sentGracias[id] = r.fecha;
+    if (APP.correoCfg && typeof APP.correoCfg.cuota === 'number') APP.correoCfg.cuota -= 1;
+    renderListaCorreos();
+    showToast(`Agradecimiento enviado a ${fam.email}`, 'success');
+  } catch (e) {
+    showToast(e.message, 'error');
+  }
+}
+
+async function enviarGraciasPrueba() {
+  const destino = prompt('Email donde quieres recibir la PRUEBA del agradecimiento (sin fotos):');
+  if (!destino || !destino.includes('@')) return;
+  const fam = graciasPendientes(true)[0] || APP.familias[0];
+  if (!fam) return showToast('No hay colegiados en el censo', 'warning');
+  try {
+    await apiCall('enviarGraciasColegiado', { id: fam.id, to: destino.trim(), prueba: true });
+    showToast(`Prueba enviada a ${destino}`, 'success');
+  } catch (e) {
+    showToast(/no permitida/i.test(e.message || '') ? AVISO_FALTA_GRACIAS : e.message, 'error');
+  }
+}
+/* ---------- FIN BLOQUE 5b ---------- */
 
 /* ---------- INICIO BLOQUE 6: Fecha de conservación y borrado de fotos ---------- */
 const CLAVE_FECHA_BORRADO = 'navidad2026_fecha_borrado_fotos';

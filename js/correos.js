@@ -132,12 +132,18 @@ function renderListaCorreos() {
   });
 
   APP.listaCorreosIds = filtradas.map(f => f.id);
+  if (!APP.sentGracias && !APP._cargandoGracias && tienePermiso('correos') && typeof cargarGraciasEnviados === 'function') {
+    APP._cargandoGracias = true;
+    cargarGraciasEnviados().then(() => renderListaCorreos()).catch(() => {}).finally(() => { APP._cargandoGracias = false; });
+  }
   cont.innerHTML = filtradas.map(f => {
     const enviado = APP.estado.sent?.[f.id];
     const enviadoFotos = APP.estado.sentFotos?.[f.id];
     const numFotos = Number(APP.estado.nfotos?.[f.id] || 0);
     const kids = f.kids || [];
     const puedeFotos = !!f.email && numFotos > 0;
+    const vinoSinFoto = !!APP.estado.entradas?.[f.id] && numFotos === 0;
+    const enviadoGracias = APP.sentGracias?.[f.id];
 
     return `
       <div onclick="abrirPerfilFamilia('${f.id}')" title="Ver datos completos" class="p-3.5 rounded-2xl border ${rebotes[f.id] ? 'border-navidad-200 bg-navidad-50 hover:border-navidad-500' : 'border-hielo-200 bg-white hover:border-codegra-400 hover:bg-hielo-50'} flex flex-col sm:flex-row sm:items-center justify-between gap-3 cursor-pointer active:scale-[0.995] transition-all">
@@ -158,6 +164,7 @@ function renderListaCorreos() {
             ${rebotes[f.id] ? `<p class="text-[11px] text-navidad-700 font-extrabold">❌ No le ha llegado: ${escapeHtml(rebotes[f.id].motivo)}</p>` : ''}
             ${enviadoFotos ? `<p class="text-[11px] text-codegra-700 font-bold">✓ Fotos: ${escapeHtml(enviadoFotos)}</p>` : ''}
             ${enviadoFotos && typeof tieneFotosNuevas === 'function' && tieneFotosNuevas(f.id) ? `<p class="text-[11px] text-amber-700 font-extrabold">📸 Tiene fotos nuevas sin enviar</p>` : ''}
+            ${enviadoGracias ? `<p class="text-[11px] text-elfo-700 font-bold">✓ Agradecimiento: ${escapeHtml(enviadoGracias)}</p>` : ''}
             ${APP.codigosDudosos?.[f.id] ? `<p class="text-[11px] text-navidad-700 font-extrabold">⚠️ Revisa sus fotos: ${escapeHtml(APP.codigosDudosos[f.id])}</p>` : ''}
           </div>
         </div>
@@ -170,11 +177,17 @@ function renderListaCorreos() {
             title="Enviar 1er correo (Invitación con QR)">
             <i data-lucide="send" class="w-3.5 h-3.5"></i> ${enviado ? 'Reenviar QR' : 'Enviar QR'}
           </button>
+          ${vinoSinFoto && f.email ? `
+          <button onclick="enviarGraciasFamilia('${f.id}')"
+            class="px-3 py-2.5 rounded-xl bg-elfo-600 hover:bg-elfo-700 text-white cursor-pointer text-xs font-bold flex items-center gap-1.5 transition-all"
+            title="Vino sin foto: enviar el correo de agradecimiento con la encuesta">
+            <i data-lucide="message-square-heart" class="w-3.5 h-3.5"></i> ${enviadoGracias ? 'Reenviar gracias' : 'Enviar gracias'}
+          </button>` : `
           <button ${!puedeFotos ? 'disabled' : ''} onclick="enviarFotosFamilia('${f.id}')"
             class="px-3 py-2.5 rounded-xl ${puedeFotos ? 'bg-codegra-800 hover:bg-codegra-900 text-white cursor-pointer' : 'bg-hielo-100 text-slate-400 cursor-not-allowed'} text-xs font-bold flex items-center gap-1.5 transition-all"
             title="${numFotos > 0 ? 'Enviar 2º correo con sus fotos' : 'Aún no tiene fotos guardadas'}">
             <i data-lucide="image" class="w-3.5 h-3.5"></i> ${enviadoFotos ? 'Reenviar fotos' : 'Enviar fotos'}
-          </button>
+          </button>`}
         </div>
       </div>`;
   }).join('');
