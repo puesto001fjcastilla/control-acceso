@@ -131,6 +131,7 @@ function renderListaCorreos() {
     return familiaCoincide(f, q, [f.email, f.movil]);
   });
 
+  APP.listaCorreosIds = filtradas.map(f => f.id);
   cont.innerHTML = filtradas.map(f => {
     const enviado = APP.estado.sent?.[f.id];
     const enviadoFotos = APP.estado.sentFotos?.[f.id];

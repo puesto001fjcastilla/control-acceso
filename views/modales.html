@@ -10,9 +10,20 @@
             <p id="pf-sub" class="text-xs text-codegra-200 truncate">Col. C03577</p>
           </div>
         </div>
-        <button onclick="cerrarModal('modal-perfil-familia')" class="p-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white cursor-pointer">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="pf-anterior" type="button" onclick="navegarPerfil(-1)" aria-label="Anterior" title="Anterior (←)"
+            class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer disabled:opacity-30 disabled:cursor-default">
+            <i data-lucide="chevron-left" class="w-5 h-5"></i>
+          </button>
+          <span id="pf-posicion" class="hidden sm:inline text-[11px] font-bold text-codegra-200 min-w-[3.5rem] text-center"></span>
+          <button id="pf-siguiente" type="button" onclick="navegarPerfil(1)" aria-label="Siguiente" title="Siguiente (→)"
+            class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer disabled:opacity-30 disabled:cursor-default">
+            <i data-lucide="chevron-right" class="w-5 h-5"></i>
+          </button>
+          <button onclick="cerrarModal('modal-perfil-familia')" aria-label="Cerrar" class="ml-1 w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
       </div>
 
       <div class="p-6 space-y-5 overflow-y-auto">

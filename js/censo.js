@@ -105,6 +105,7 @@ function renderTablaFamilias() {
     return t ? ` · ${escapeHtml(horaCortaFoto_(t))}` : '';
   };
 
+  APP.listaCensoIds = lista.map(f => f.id);
   const badgeCount = document.getElementById('censo-count-badge');
   if (badgeCount) badgeCount.textContent = `Mostrando ${lista.length} de ${APP.familias.length}`;
 
@@ -202,10 +203,45 @@ function renderTablaFamilias() {
   refreshIcons();
 }
 
+/* Flechas «anterior / siguiente» de la ficha: siguen el orden y los filtros
+   de la lista desde la que se abrió (Censo o Tarjetas QR). */
+function listaNavPerfil_() {
+  const l = APP.tabActual === 'correos' ? APP.listaCorreosIds : APP.listaCensoIds;
+  return Array.isArray(l) && l.length ? l : APP.familias.map(f => f.id);
+}
+function pintarNavPerfil_(id) {
+  const l = listaNavPerfil_();
+  const i = l.indexOf(id);
+  const ant = document.getElementById('pf-anterior');
+  const sig = document.getElementById('pf-siguiente');
+  const pos = document.getElementById('pf-posicion');
+  if (ant) ant.disabled = i <= 0;
+  if (sig) sig.disabled = i < 0 || i >= l.length - 1;
+  if (pos) pos.textContent = i >= 0 ? `${i + 1} de ${l.length}` : '';
+}
+function navegarPerfil(paso) {
+  const l = listaNavPerfil_();
+  const i = l.indexOf(APP.perfilFamiliaId);
+  const j = i + paso;
+  if (i < 0 || j < 0 || j >= l.length) return;
+  abrirPerfilFamilia(l[j]);
+  const cuerpo = document.querySelector('#modal-perfil-familia .overflow-y-auto');
+  if (cuerpo) cuerpo.scrollTop = 0;
+}
+document.addEventListener('keydown', e => {
+  const m = document.getElementById('modal-perfil-familia');
+  if (!m || m.classList.contains('hidden')) return;
+  if (/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || '')) return;
+  if (document.querySelector('#modal-foto-zoom:not(.hidden)')) return;
+  if (e.key === 'ArrowRight') { e.preventDefault(); navegarPerfil(1); }
+  if (e.key === 'ArrowLeft') { e.preventDefault(); navegarPerfil(-1); }
+});
+
 async function abrirPerfilFamilia(id) {
   const f = APP.familias.find(x => x.id === id);
   if (!f) return;
   APP.perfilFamiliaId = id;
+  pintarNavPerfil_(id);
   const kids = f.kids || [];
 
   const pfId = document.getElementById('pf-id');
