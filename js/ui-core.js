@@ -236,6 +236,17 @@ function iniciarApp() {
   document.getElementById('view-login')?.classList.add('hidden');
   document.getElementById('view-app')?.classList.remove('hidden');
 
+  pintarCabeceraUsuario_();
+  actualizarUIEntorno();
+  construirNavegacion();
+  sincronizarTodo(false);
+  if (typeof esSuperAdmin === 'function' && esSuperAdmin()) {
+    cargarUsuariosActivosSidebar();
+  }
+}
+
+/** Nombre, inicial y rol del usuario en la cabecera y el menú. */
+function pintarCabeceraUsuario_() {
   const inicial = (APP.user?.nombre || APP.user?.u || 'U').charAt(0).toUpperCase();
   ['desk-user-avatar', 'mob-user-avatar', 'sheet-user-avatar'].forEach(id => {
     const el = document.getElementById(id);
@@ -255,14 +266,54 @@ function iniciarApp() {
     const el = document.getElementById(id);
     if (el) el.textContent = rolText;
   });
+}
 
-  actualizarUIEntorno();
-  construirNavegacion();
-  sincronizarTodo(false);
-  if (typeof esSuperAdmin === 'function' && esSuperAdmin()) {
-    cargarUsuariosActivosSidebar();
+/* ---------- Permisos sobre la marcha ----------
+   El servidor ya comprueba los permisos al momento en cada acción. Aquí el móvil pregunta cada
+   poco «¿qué permisos tengo?» y, si el admin los ha cambiado, rehace menús y botones sin cerrar sesión. */
+const CADA_CUANTO_PERMISOS_MS = 30000;
+let COMPROBANDO_PERMISOS = false;
+
+function huellaUsuario_(u) {
+  return JSON.stringify([u?.rol || '', (u?.perm || []).slice().sort(), u?.nombre || '']);
+}
+
+async function refrescarMisPermisos() {
+  if (!APP.user || APP.demoMode || !APP.token || COMPROBANDO_PERMISOS || document.hidden) return;
+  if (navigator.onLine === false) return;
+  COMPROBANDO_PERMISOS = true;
+  try {
+    const yo = await apiCall('yo');
+    if (!yo || !yo.u || !APP.user) return;
+    if (huellaUsuario_(yo) === huellaUsuario_(APP.user)) return;
+    const antes = APP.user;
+    APP.user = { ...APP.user, ...yo, perm: yo.perm || [] };
+    localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(APP.user));
+    aplicarCambioPermisos_(antes);
+  } catch (e) {
+    /* sin conexión o servidor ocupado: se vuelve a mirar en el siguiente intento */
+  } finally {
+    COMPROBANDO_PERMISOS = false;
   }
 }
+
+function aplicarCambioPermisos_(antes) {
+  pintarCabeceraUsuario_();
+  construirNavegacion(true);
+  if (typeof renderListaPuerta === 'function') renderListaPuerta();
+  if (typeof renderTablaFamilias === 'function') renderTablaFamilias();
+  if (typeof renderListaCorreos === 'function') renderListaCorreos();
+  const cambioRol = (antes?.rol || '') !== APP.user.rol;
+  const nPerm = (APP.user.perm || []).length, nAntes = (antes?.perm || []).length;
+  const msg = cambioRol || nPerm !== nAntes || huellaUsuario_({ ...antes, nombre: '' }) !== huellaUsuario_({ ...APP.user, nombre: '' })
+    ? 'El administrador ha cambiado tus permisos. Ya están aplicados.'
+    : 'Tus datos de usuario se han actualizado.';
+  showToast(msg, 'info');
+}
+
+setInterval(refrescarMisPermisos, CADA_CUANTO_PERMISOS_MS);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refrescarMisPermisos(); });
+window.addEventListener('online', () => refrescarMisPermisos());
 
 /* ---------- Mascota Navideña Interactiva (Reno Rudolf) ---------- */
 function interactuarMascota() {
@@ -302,7 +353,7 @@ function toggleMascotaVisible(visible) {
 }
 
 /* ---------- Navegación ---------- */
-function construirNavegacion() {
+function construirNavegacion(mantenerTab = false) {
   const items = [
     { id: 'puerta', label: 'Puerta', fullLabel: 'Control de Puerta', icon: 'scan-line', show: tienePermiso('entrada') },
     { id: 'fotos', label: 'Fotos', fullLabel: 'Fotos con Papá Noel', icon: 'camera', show: tienePermiso('foto') },
@@ -333,23 +384,27 @@ function construirNavegacion() {
     mobNav.appendChild(bMob);
   });
 
-  if (tienePermiso('familias_editar')) {
-    document.getElementById('btn-importar-csv')?.classList.remove('hidden');
-    document.getElementById('btn-nueva-familia')?.classList.remove('hidden');
-  }
-  if (esAdmin() || tienePermiso('exportar')) {
-    document.getElementById('btn-exportar-asistencia')?.classList.remove('hidden');
-    document.getElementById('btn-informe')?.classList.remove('hidden');
-    document.getElementById('btn-encuesta')?.classList.remove('hidden');
-  }
-  if (esAdmin()) {
-    document.getElementById('btn-vaciar-censo')?.classList.remove('hidden');
-    document.getElementById('btn-borrar-log')?.classList.remove('hidden');
-  }
+  const ver = (id, si) => document.getElementById(id)?.classList.toggle('hidden', !si);
+  ver('btn-importar-csv', tienePermiso('familias_editar'));
+  ver('btn-nueva-familia', tienePermiso('familias_editar'));
+  const exp = esAdmin() || tienePermiso('exportar');
+  ver('btn-exportar-asistencia', exp);
+  ver('btn-informe', exp);
+  ver('btn-encuesta', exp);
+  ver('btn-vaciar-censo', esAdmin());
+  ver('btn-borrar-log', esAdmin());
+  ver('panel-usuarios-admin', esAdmin());
 
   if (items.length > 0) {
-    const target = items.some(i => i.id === APP.tabActual) ? APP.tabActual : items[0].id;
-    cambiarTab(target);
+    const sigue = items.some(i => i.id === APP.tabActual);
+    if (mantenerTab && sigue) {
+      // La pestaña abierta sigue permitida: no la recargamos (no se corta la cámara ni la familia activa)
+      marcarTabActiva_(APP.tabActual);
+      if (APP.tabActual === 'admin' && esAdmin() && typeof cargarUsuariosAdmin === 'function') cargarUsuariosAdmin();
+    } else {
+      const target = sigue ? APP.tabActual : items[0].id;
+      cambiarTab(target);
+    }
   }
   refreshIcons();
 }
@@ -357,6 +412,7 @@ function construirNavegacion() {
 function cambiarTab(id) {
   detenerCamaras();
   APP.tabActual = id;
+  if (id === 'puerta' && typeof reabrirCamaraPuertaSiToca === 'function') reabrirCamaraPuertaSiToca();
 
   document.querySelectorAll('.tab-panel').forEach(el => el.classList.add('hidden'));
   document.getElementById(`tab-${id}`)?.classList.remove('hidden');
@@ -378,6 +434,15 @@ function cambiarTab(id) {
     if (s) s.textContent = titulos[id][1];
   }
 
+  marcarTabActiva_(id);
+
+  if (id === 'fotos' && typeof seleccionarMarcoFoto === 'function') {
+    seleccionarMarcoFoto(APP.familiaFotoActiva && APP.marcoSeleccionado ? APP.marcoSeleccionado : obtenerMarcoDefecto());
+  }
+  cambiarTabResto_(id);
+}
+
+function marcarTabActiva_(id) {
   document.querySelectorAll('[id^="nav-desk-"]').forEach(b => {
     const active = b.id === `nav-desk-${id}`;
     b.className = active
@@ -391,10 +456,10 @@ function cambiarTab(id) {
       ? 'flex-1 flex flex-col items-center justify-center py-1.5 gap-1 rounded-2xl text-[11px] font-extrabold text-navidad-600 bg-navidad-50 cursor-pointer'
       : 'flex-1 flex flex-col items-center justify-center py-1.5 gap-1 rounded-2xl text-[11px] font-bold text-slate-400 cursor-pointer';
   });
+  refreshIcons();
+}
 
-  if (id === 'fotos' && typeof seleccionarMarcoFoto === 'function') {
-    seleccionarMarcoFoto(APP.familiaFotoActiva && APP.marcoSeleccionado ? APP.marcoSeleccionado : obtenerMarcoDefecto());
-  }
+function cambiarTabResto_(id) {
   if (typeof actualizarBarraFotoMovil === 'function') actualizarBarraFotoMovil();
   if (id === 'fotos' && typeof pintarAvisoFotosPendientes === 'function') pintarAvisoFotosPendientes();
   if (id === 'correos' && typeof cargarEstadoCorreo === 'function') {
@@ -448,6 +513,7 @@ async function sincronizarTodo(notificar = false) {
     if (notificar) showToast('Datos actualizados correctamente', 'success');
     if (typeof sincronizarColaPendiente === 'function') sincronizarColaPendiente();
     if (typeof subirFotosPendientes === 'function') subirFotosPendientes();
+    refrescarMisPermisos();
     if (typeof precargarFirmas === 'function') precargarFirmas();
     if (typeof pintarAvisoBorradoFotos === 'function') pintarAvisoBorradoFotos();
     if (!APP.avisoBorradoMostrado && typeof avisoBorradoAlEntrar === 'function') {

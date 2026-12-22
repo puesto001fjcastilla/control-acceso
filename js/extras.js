@@ -31,6 +31,7 @@ function tocarTono(frecuencia, inicio, duracion, volumen = 0.25) {
 
 /** tipo: 'ok' (válido), 'repetido' (ya entró), 'error' (no válido), 'offline' (guardado sin red) */
 function avisoEscaneo(tipo) {
+  APP.ultimoAviso = tipo;
   const vibrar = (patron) => { try { navigator.vibrate && navigator.vibrate(patron); } catch (e) {} };
   if (tipo === 'ok') {
     vibrar(80);

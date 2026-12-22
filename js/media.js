@@ -49,15 +49,85 @@ function parsearCodigoQR(raw) {
   return { id: parts[0].toUpperCase(), firma: parts[1] || '' };
 }
 
+/* En la PUERTA la cámara se queda abierta: lee un QR, avisa y sigue leyendo el siguiente.
+   Si el móvil se bloquea o se cambia de pestaña, se vuelve a abrir sola al volver. */
+const CLAVE_CAM_PUERTA = 'navidad2026_cam_puerta_fija';
+const LECTOR_PUERTA = { ocupado: false, ultimo: '', ultimoTs: 0, wakeLock: null };
+const PAUSA_ENTRE_LECTURAS_MS = 1500;   // tiempo para apartar el móvil del QR leído
+const IGNORAR_MISMO_QR_MS = 6000;       // el mismo QR delante de la cámara no se repite
+
+function camaraPuertaFija() { return localStorage.getItem(CLAVE_CAM_PUERTA) === '1'; }
+
+async function mantenerPantallaEncendida_(si) {
+  try {
+    if (si && 'wakeLock' in navigator && !LECTOR_PUERTA.wakeLock) {
+      LECTOR_PUERTA.wakeLock = await navigator.wakeLock.request('screen');
+      LECTOR_PUERTA.wakeLock.addEventListener?.('release', () => { LECTOR_PUERTA.wakeLock = null; });
+    } else if (!si && LECTOR_PUERTA.wakeLock) {
+      await LECTOR_PUERTA.wakeLock.release();
+      LECTOR_PUERTA.wakeLock = null;
+    }
+  } catch (e) { LECTOR_PUERTA.wakeLock = null; }
+}
+
+function avisoCamaraPuerta_(tipo, texto) {
+  const el = document.getElementById('cam-puerta-aviso');
+  if (!el) return;
+  const estilos = {
+    ok: 'bg-elfo-600/90', repetido: 'bg-amber-500/90', error: 'bg-navidad-600/90', offline: 'bg-codegra-700/90'
+  };
+  const iconos = { ok: '✓', repetido: '⚠️', error: '⛔', offline: '📶' };
+  el.className = `absolute inset-x-0 bottom-0 z-10 px-3 py-2.5 text-white text-center text-sm font-extrabold leading-tight ${estilos[tipo] || estilos.ok}`;
+  el.textContent = `${iconos[tipo] || ''} ${texto}`.trim();
+  clearTimeout(LECTOR_PUERTA.tAviso);
+  LECTOR_PUERTA.tAviso = setTimeout(() => {
+    el.className = 'absolute inset-x-0 bottom-0 z-10 px-3 py-2 bg-black/55 text-white text-center text-xs font-bold';
+    el.textContent = 'Cámara lista · acerca el siguiente QR';
+  }, 2600);
+}
+
+async function lecturaPuerta_(texto) {
+  const ahora = Date.now();
+  if (LECTOR_PUERTA.ocupado) return;
+  if (texto === LECTOR_PUERTA.ultimo && ahora - LECTOR_PUERTA.ultimoTs < IGNORAR_MISMO_QR_MS) return;
+  LECTOR_PUERTA.ocupado = true;
+  LECTOR_PUERTA.ultimo = texto;
+  LECTOR_PUERTA.ultimoTs = ahora;
+  const { id } = parsearCodigoQR(texto);
+  const fam = APP.familias.find(f => f.id === id);
+  avisoCamaraPuerta_('offline', `Comprobando ${fam ? nombreCompletoFam(fam) : id}…`);
+  APP.ultimoAviso = '';
+  try {
+    await procesarLecturaPuerta(texto);
+  } finally {
+    const tipo = APP.ultimoAviso || 'error';
+    const nombre = fam ? nombreCompletoFam(fam) : id;
+    const textos = { ok: `${nombre} · Entrada OK`, repetido: `${nombre} · Ya había entrado`, error: `${id} · QR no válido`, offline: `${nombre} · Guardado sin conexión` };
+    avisoCamaraPuerta_(tipo, textos[tipo] || nombre);
+    LECTOR_PUERTA.ultimoTs = Date.now();
+    setTimeout(() => { LECTOR_PUERTA.ocupado = false; }, PAUSA_ENTRE_LECTURAS_MS);
+  }
+}
+
 async function toggleCamara(modo) {
   const box = document.getElementById(`box-cam-${modo}`);
   const txt = document.getElementById(`txt-cam-${modo}`);
   const containerId = `qr-reader-${modo}`;
 
   if (APP.scanners[modo]) {
+    if (modo === 'puerta') localStorage.removeItem(CLAVE_CAM_PUERTA);   // la cierra la persona: no se reabre sola
     await detenerCamaras();
     return;
   }
+  return abrirCamara_(modo);
+}
+
+async function abrirCamara_(modo) {
+  const box = document.getElementById(`box-cam-${modo}`);
+  const txt = document.getElementById(`txt-cam-${modo}`);
+  const containerId = `qr-reader-${modo}`;
+  if (!box || APP.scanners[modo] || APP.abriendoCamara) return;
+  APP.abriendoCamara = true;
 
   await detenerCamaras();
   box.classList.remove('hidden');
@@ -72,21 +142,52 @@ async function toggleCamara(modo) {
       { facingMode: 'environment' },
       { fps: 10, qrbox: { width: 220, height: 220 } },
       async (decodedText) => {
+        if (modo === 'puerta') return lecturaPuerta_(decodedText);   // sigue abierta
         await detenerCamaras();
-        if (modo === 'puerta') procesarLecturaPuerta(decodedText);
-        else procesarLecturaFoto(decodedText);
+        procesarLecturaFoto(decodedText);
       },
       () => {}
     );
+    if (modo === 'puerta') {
+      localStorage.setItem(CLAVE_CAM_PUERTA, '1');
+      LECTOR_PUERTA.ocupado = false;
+      avisoCamaraPuerta_('ok', '');
+      const el = document.getElementById('cam-puerta-aviso');
+      if (el) { el.className = 'absolute inset-x-0 bottom-0 z-10 px-3 py-2 bg-black/55 text-white text-center text-xs font-bold'; el.textContent = 'Cámara lista · se queda abierta para el siguiente QR'; }
+      mantenerPantallaEncendida_(true);
+    }
   } catch (err) {
     box.classList.add('hidden');
     txt.textContent = modo === 'puerta' ? 'Activar Cámara' : 'Escanear QR';
+    try { APP.scanners[modo]?.clear(); } catch (e) {}
     APP.scanners[modo] = null;
+    if (modo === 'puerta') localStorage.removeItem(CLAVE_CAM_PUERTA);
     showToast('No se pudo acceder a la cámara. Revisa los permisos del navegador.', 'error');
+  } finally {
+    APP.abriendoCamara = false;
   }
 }
 
+/** Reabre la cámara de la puerta si estaba abierta (al volver a la pestaña o desbloquear el móvil). */
+function reabrirCamaraPuertaSiToca() {
+  if (APP.tabActual !== 'puerta' || !camaraPuertaFija() || APP.scanners.puerta || document.hidden) return;
+  if (!APP.user && !APP.demoMode) return;
+  setTimeout(() => {
+    if (APP.tabActual === 'puerta' && !APP.scanners.puerta && !document.hidden) abrirCamara_('puerta');
+  }, 350);
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    // El móvil corta la cámara al bloquearse: la cerramos bien y la reabrimos al volver.
+    if (APP.scanners.puerta) detenerCamaras();
+  } else {
+    reabrirCamaraPuertaSiToca();
+  }
+});
+
 async function detenerCamaras() {
+  mantenerPantallaEncendida_(false);
   for (const modo of ['puerta', 'fotos']) {
     if (APP.scanners[modo]) {
       try {
