@@ -6,6 +6,8 @@ function limpiarFiltrosCenso() {
   const e = document.getElementById('filtro-censo-entrada');
   const f = document.getElementById('filtro-censo-fotos');
   const o = document.getElementById('filtro-censo-obs');
+  const ord = document.getElementById('orden-censo');
+  if (ord) ord.value = 'codigo';
   if (s) s.value = '';
   if (e) e.value = 'todos';
   if (f) f.value = 'todos';
@@ -20,7 +22,7 @@ function renderTablaFamilias() {
   const fObs = document.getElementById('filtro-censo-obs')?.value || 'todos';
   const canEdit = tienePermiso('familias_editar');
 
-  const hayFiltro = Boolean(q || fEntrada !== 'todos' || fFotos !== 'todos' || fObs !== 'todos');
+  const hayFiltro = Boolean(q || fEntrada !== 'todos' || fFotos !== 'todos' || fObs !== 'todos' || (document.getElementById('orden-censo')?.value || 'codigo') !== 'codigo');
   document.getElementById('btn-limpiar-filtros-censo')?.classList.toggle('hidden', !hayFiltro);
 
   const lista = APP.familias.filter(f => {
@@ -40,6 +42,29 @@ function renderTablaFamilias() {
     if (!q) return true;
     return familiaCoincide(f, q, [f.email, f.movil, f.obs]);
   });
+
+  // Orden: por código (el de siempre) o por la hora de fotos / entrada.
+  // La hora de fotos es cuando se escaneó su QR en el puesto de fotos.
+  const orden = document.getElementById('orden-censo')?.value || 'codigo';
+  if (orden !== 'codigo') {
+    const fuente = orden.startsWith('fotos') ? (APP.estado.fotos || {}) : (APP.estado.entradas || {});
+    const recientes = orden.endsWith('recientes');
+    const hora = f => {
+      if (orden.startsWith('fotos') && !Number(APP.estado.nfotos?.[f.id] || 0)) return '';
+      return String(fuente[f.id] || '');
+    };
+    lista.sort((a, b) => {
+      const ha = hora(a), hb = hora(b);
+      if (!ha || !hb) return ha ? -1 : hb ? 1 : 0;        // los que no tienen hora, al final
+      if (ha !== hb) return recientes ? (ha < hb ? 1 : -1) : (ha < hb ? -1 : 1);
+      return 0;
+    });
+  }
+  const etqHora = id => {
+    if (!orden.startsWith('fotos')) return '';
+    const h = APP.estado.fotos?.[id];
+    return h && Number(APP.estado.nfotos?.[id] || 0) ? ` · ${escapeHtml(h)}` : '';
+  };
 
   const badgeCount = document.getElementById('censo-count-badge');
   if (badgeCount) badgeCount.textContent = `Mostrando ${lista.length} de ${APP.familias.length}`;
@@ -82,7 +107,7 @@ function renderTablaFamilias() {
               ? `<span class="inline-flex items-center px-2.5 py-1 rounded-full bg-elfo-100 text-elfo-700 text-[11px] leading-none font-bold whitespace-nowrap">Entró ${escapeHtml(entro)}</span>`
               : `<span class="inline-flex items-center px-2.5 py-1 rounded-full bg-hielo-100 text-slate-500 text-[11px] leading-none font-semibold whitespace-nowrap">Pendiente</span>`}
             <span class="inline-flex items-center gap-1 px-2.5 py-1 leading-none whitespace-nowrap rounded-full ${nf > 0 ? 'bg-navidad-100 text-navidad-700 font-bold' : 'bg-slate-100 text-slate-400'} text-[11px]">
-              📸 ${nf} ${nf === 1 ? 'foto' : 'fotos'}
+              📸 ${nf} ${nf === 1 ? 'foto' : 'fotos'}${etqHora(f.id)}
             </span>
           </div>
         </td>
@@ -120,7 +145,7 @@ function renderTablaFamilias() {
               <span class="px-2 py-0.5 rounded-full bg-estrella-100 text-amber-900 text-[10px] font-extrabold">${kids.length + extN} ${kids.length + extN === 1 ? 'niño' : 'niños'}</span>
               ${extA > 0 ? `<span class="px-2 py-0.5 rounded-full bg-codegra-100 text-codegra-800 text-[10px] font-extrabold">+${extA} ad.</span>` : ''}
               ${entro ? `<span class="px-2 py-0.5 rounded-full bg-elfo-100 text-elfo-700 text-[11px] font-bold">✓ ${escapeHtml(entro)}</span>` : ''}
-              <span class="inline-flex items-center gap-1 px-2.5 py-1 leading-none whitespace-nowrap rounded-full ${nf > 0 ? 'bg-navidad-100 text-navidad-700 font-bold' : 'bg-slate-100 text-slate-400'} text-[11px]">📸 ${nf}</span>
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 leading-none whitespace-nowrap rounded-full ${nf > 0 ? 'bg-navidad-100 text-navidad-700 font-bold' : 'bg-slate-100 text-slate-400'} text-[11px]">📸 ${nf}${etqHora(f.id)}</span>
             </div>
             <p class="font-bold text-codegra-900 mt-1">${escapeHtml(nombreCompletoFam(f))}</p>
             ${f.obs ? `<p class="text-[11px] text-estrella-600 font-semibold mt-0.5">📝 ${escapeHtml(f.obs)}</p>` : ''}

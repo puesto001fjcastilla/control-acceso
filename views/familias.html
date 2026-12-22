@@ -59,6 +59,15 @@
             <option value="no">Sin observaciones</option>
           </select>
 
+          <select id="orden-censo" onchange="renderTablaFamilias()" aria-label="Ordenar"
+            class="px-3 py-2 rounded-xl bg-hielo-50 border border-hielo-200 text-xs font-bold text-codegra-800 focus:outline-none focus:border-codegra-700 cursor-pointer">
+            <option value="codigo">Orden: por código</option>
+            <option value="fotos-recientes">📸 Fotos: más recientes primero</option>
+            <option value="fotos-antiguas">📸 Fotos: más antiguas primero</option>
+            <option value="entrada-recientes">🚪 Entrada: más recientes primero</option>
+            <option value="entrada-antiguas">🚪 Entrada: más antiguas primero</option>
+          </select>
+
           <button type="button" id="btn-limpiar-filtros-censo" onclick="limpiarFiltrosCenso()"
             class="hidden px-3 py-2 rounded-xl bg-navidad-50 hover:bg-navidad-100 text-navidad-600 text-xs font-bold cursor-pointer transition-colors">
             Limpiar filtros
