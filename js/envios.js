@@ -51,10 +51,46 @@ function invitacionesPendientes(incluirEnviadas) {
   return APP.familias.filter(f => f.email && (incluirEnviadas || !APP.estado.sent?.[f.id]));
 }
 
+/* Cuántas fotos llevaba cada familia cuando se le enviaron (en este dispositivo).
+   Si después se suben más, vuelve a salir como pendiente para enviarle las nuevas. */
+const CLAVE_FOTOS_ENVIADAS_N = 'navidad2026_fotos_enviadas_n';
+function fotosEnviadasN_() {
+  try { return JSON.parse(localStorage.getItem(CLAVE_FOTOS_ENVIADAS_N) || '{}'); } catch (e) { return {}; }
+}
+function apuntarFotosEnviadas(id, n) {
+  const m = fotosEnviadasN_();
+  m[id] = Number(n || 0);
+  try { localStorage.setItem(CLAVE_FOTOS_ENVIADAS_N, JSON.stringify(m)); } catch (e) {}
+}
+function tieneFotosNuevas(id) {
+  const n = fotosEnviadasN_()[id];
+  return typeof n === 'number' && Number(APP.estado.nfotos?.[id] || 0) > n;
+}
+
 function fotosPendientes(incluirEnviadas) {
   return APP.familias.filter(f =>
     f.email && Number(APP.estado.nfotos?.[f.id] || 0) > 0 &&
-    (incluirEnviadas || !APP.estado.sentFotos?.[f.id]));
+    (incluirEnviadas || !APP.estado.sentFotos?.[f.id] || tieneFotosNuevas(f.id)));
+}
+
+/* Antes de mandar fotos: códigos cuyo QR se envió a OTRA persona o repetidos en el censo.
+   Sus fotos pueden ser de otra familia, así que no se envían solas: hay que revisarlas a mano. */
+async function codigosDudososParaFotos() {
+  const dudosos = {};
+  const porId = {};
+  APP.familias.forEach(f => { (porId[f.id] = porId[f.id] || []).push(f); });
+  Object.entries(porId).forEach(([id, l]) => { if (l.length > 1) dudosos[id] = `código repetido (${l.map(nombreCompletoFam).join(' / ')})`; });
+  let servidorAlDia = true;
+  try {
+    const r = await apiCall('revisarQrEnviados');
+    (r.problemas || []).forEach(x => {
+      dudosos[x.codigo] = `su QR se envió a ${x.enviadoA || 'otra persona'}${x.ahoraEs ? ', pero hoy el código es de ' + x.ahoraEs : ''}`;
+    });
+  } catch (e) {
+    servidorAlDia = !/no permitida/i.test(e.message || '');
+  }
+  APP.codigosDudosos = dudosos;
+  return { dudosos, servidorAlDia };
 }
 
 /** Actualiza el texto de los dos botones masivos con el nº de pendientes. */
@@ -195,12 +231,30 @@ async function enviarFotosMasivo() {
     incluir = confirm(`${yaEnviadas} colegiado(s) ya recibieron sus fotos.\n\n` +
       `Aceptar = enviar TAMBIÉN a esos (reenvío).\nCancelar = enviar SOLO a los pendientes.`);
   }
-  const lista = fotosPendientes(incluir);
-  if (!lista.length) return showToast('No hay fotos pendientes de enviar', 'info');
+  // Datos al día (fotos subidas desde otros móviles) antes de decidir
+  try { await sincronizarTodo(false); } catch (e) {}
+  showToast('Revisando que cada carpeta de fotos sea de la familia correcta…', 'info');
+  const { dudosos, servidorAlDia } = await codigosDudososParaFotos();
+  const todas = fotosPendientes(incluir);
+  const lista = todas.filter(f => !dudosos[f.id]);
+  const apartadas = todas.filter(f => dudosos[f.id]);
+  if (!servidorAlDia && !confirm('⚠️ El servidor aún no tiene la revisión de QR (falta pegar Código.gs y api.gs y hacer «Nueva versión»).\n\n' +
+    'Sin ella no puedo comprobar si algún QR se mezcló entre dos personas.\n\nAceptar = enviar igualmente · Cancelar = esperar')) return;
+  if (!lista.length) {
+    if (apartadas.length) alert(`No envío nada: las ${apartadas.length} familia(s) pendientes tienen el código en duda. Revisa sus fotos en su ficha:\n\n` +
+      apartadas.map(f => `• ${f.id} ${nombreCompletoFam(f)}: ${dudosos[f.id]}`).join('\n'));
+    return showToast('No hay fotos pendientes de enviar', 'info');
+  }
 
   const totalFotos = lista.reduce((a, f) => a + Number(APP.estado.nfotos?.[f.id] || 0), 0);
   const cuota = cuotaCorreoRestante();
+  const pendMovil = typeof colaFotosTodas_ === 'function' ? (await colaFotosTodas_().catch(() => [])).length : 0;
   if (!confirm(`Vas a enviar las fotos a ${lista.length} familia(s): ${totalFotos} foto(s) en total, cada familia solo las suyas.\n` +
+    (apartadas.length ? `\n⛔ Se APARTAN ${apartadas.length} familia(s) con el código en duda (podrían tener fotos de otra familia):\n` +
+      apartadas.slice(0, 8).map(f => `  • ${f.id} ${nombreCompletoFam(f)}: ${dudosos[f.id]}`).join('\n') + (apartadas.length > 8 ? '\n  …' : '') +
+      '\n  Revisa sus fotos en su ficha y envíalas una a una.\n' : '') +
+    (pendMovil ? `\n⚠️ Este móvil tiene ${pendMovil} foto(s) sin subir todavía.\n` : '') +
+    '\n✔ Antes de enviar: que los móviles del puesto de fotos no tengan fotos pendientes de subir, y envía desde UN solo dispositivo.\n' +
     `Si a una familia no le caben todas en un correo, las recibe en varios.\n` +
     (APP.correoCfg?.encuesta ? 'Incluye el enlace a la encuesta de satisfacción anónima.\n\n' : 'Sin encuesta de satisfacción (no se ha creado en Apps Script).\n\n') +
     (cuota !== null ? `Cuota de Gmail disponible hoy: ${cuota}\n\n` : '') + '¿Enviar ahora?')) return;
@@ -212,6 +266,7 @@ async function enviarFotosMasivo() {
       const r = await apiCall('enviarFotosColegiado', { id: fam.id, to: fam.email, prueba: false });
       if (!APP.estado.sentFotos) APP.estado.sentFotos = {};
       APP.estado.sentFotos[fam.id] = r.fecha;
+      apuntarFotosEnviadas(fam.id, r.totalFotos);
       return r;
     }
   });

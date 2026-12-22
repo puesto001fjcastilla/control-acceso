@@ -156,6 +156,8 @@ function renderListaCorreos() {
             ${confirmados[f.id] ? `<p class="text-[11px] text-elfo-700 font-extrabold">✔ Confirmada: ${escapeHtml(confirmados[f.id])}</p>` : ''}
             ${rebotes[f.id] ? `<p class="text-[11px] text-navidad-700 font-extrabold">❌ No le ha llegado: ${escapeHtml(rebotes[f.id].motivo)}</p>` : ''}
             ${enviadoFotos ? `<p class="text-[11px] text-codegra-700 font-bold">✓ Fotos: ${escapeHtml(enviadoFotos)}</p>` : ''}
+            ${enviadoFotos && typeof tieneFotosNuevas === 'function' && tieneFotosNuevas(f.id) ? `<p class="text-[11px] text-amber-700 font-extrabold">📸 Tiene fotos nuevas sin enviar</p>` : ''}
+            ${APP.codigosDudosos?.[f.id] ? `<p class="text-[11px] text-navidad-700 font-extrabold">⚠️ Revisa sus fotos: ${escapeHtml(APP.codigosDudosos[f.id])}</p>` : ''}
           </div>
         </div>
         <div class="flex items-center gap-1.5 shrink-0" onclick="event.stopPropagation()">
@@ -353,11 +355,16 @@ async function enviarFotosFamilia(id) {
   const fam = APP.familias.find(f => f.id === id);
   if (!fam || !fam.email) return;
 
+  const duda = APP.codigosDudosos?.[fam.id];
+  if (duda && !confirm(`⚠️ ${fam.id} ${nombreCompletoFam(fam)}: ${duda}.\n\nSus fotos podrían ser de otra familia. ¿Has revisado sus fotos en su ficha y son suyas?\n\nAceptar = enviar · Cancelar = no enviar`)) return;
+  if (APP.estado.sentFotos?.[fam.id] && !tieneFotosNuevas(fam.id) &&
+      !confirm(`${nombreCompletoFam(fam)} ya recibió sus fotos (${APP.estado.sentFotos[fam.id]}). ¿Enviárselas otra vez?`)) return;
   showToast(`Enviando fotos de ${nombreCompletoFam(fam)} a ${fam.email}...`, 'info');
   try {
     const r = await apiCall('enviarFotosColegiado', { id: fam.id, to: fam.email, prueba: false });
     if (!APP.estado.sentFotos) APP.estado.sentFotos = {};
     APP.estado.sentFotos[fam.id] = r.fecha;
+    if (typeof apuntarFotosEnviadas === 'function') apuntarFotosEnviadas(fam.id, r.totalFotos);
     renderListaCorreos();
     showToast(`Enviadas ${r.totalFotos} foto(s) a ${fam.email}${r.correos > 1 ? ` en ${r.correos} correos` : ''}`, 'success');
   } catch (e) {

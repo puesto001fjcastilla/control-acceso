@@ -198,6 +198,9 @@ function actualizarBarraFotoMovil() {
   if (!barra || !tab) return;
   const visible = !!APP.familiaFotoActiva && !tab.classList.contains('hidden');
   barra.classList.toggle('hidden', !visible);
+  const fam = APP.familiaFotoActiva;
+  const etq = document.getElementById('fm-barra-fam');
+  if (etq) etq.textContent = fam ? `Para: ${nombreCompletoFam(fam) || fam.id} (${fam.id})` : '';
   const nav = document.getElementById('mobile-tabbar');
   const movil = window.innerWidth < 1024;
   if (visible) barra.style.bottom = ((nav && nav.offsetHeight) || 0) + 'px';
