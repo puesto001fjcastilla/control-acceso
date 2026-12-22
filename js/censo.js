@@ -15,6 +15,43 @@ function limpiarFiltrosCenso() {
   renderTablaFamilias();
 }
 
+/* Hora real de la última foto de cada familia, sacada del registro de actividad
+   (filas «foto»). Se pide solo al ordenar por fotos y se guarda 1 minuto. */
+const HORAS_FOTOS = { mapa: {}, ts: 0, cargando: false, avisado: false };
+function fechaRegistro_(v) {
+  if (!v) return 0;
+  const m = String(v).match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})[ ,]+(\d{1,2}):(\d{2})(?::(\d{2}))?/);
+  if (m) return new Date(+m[3], +m[2] - 1, +m[1], +m[4], +m[5], +(m[6] || 0)).getTime();
+  const t = Date.parse(v);
+  return isNaN(t) ? 0 : t;
+}
+function horaCortaFoto_(t) {
+  const d = new Date(t), hoy = new Date();
+  const hh = d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+  return d.toDateString() === hoy.toDateString() ? hh : `${d.toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit' })} ${hh}`;
+}
+async function cargarHorasFotos_() {
+  if (HORAS_FOTOS.cargando || Date.now() - HORAS_FOTOS.ts < 60000) return;
+  HORAS_FOTOS.cargando = true;
+  try {
+    const data = await apiCall('verLog', 1000);
+    const mapa = {};
+    (data.filas || []).forEach(r => {
+      if (String(r[2]) !== 'foto' || !r[3]) return;
+      const t = fechaRegistro_(r[0]);
+      if (t > (mapa[r[3]] || 0)) mapa[r[3]] = t;
+    });
+    HORAS_FOTOS.mapa = mapa;
+    HORAS_FOTOS.ts = Date.now();
+    renderTablaFamilias();
+  } catch (e) {
+    HORAS_FOTOS.ts = Date.now();
+    if (!HORAS_FOTOS.avisado) { HORAS_FOTOS.avisado = true; showToast('No se pudo leer la hora de las fotos (hace falta permiso de «Actividad»)', 'warning'); }
+  } finally {
+    HORAS_FOTOS.cargando = false;
+  }
+}
+
 function renderTablaFamilias() {
   const q = (document.getElementById('search-familias')?.value || '').trim();
   const fEntrada = document.getElementById('filtro-censo-entrada')?.value || 'todos';
@@ -43,27 +80,29 @@ function renderTablaFamilias() {
     return familiaCoincide(f, q, [f.email, f.movil, f.obs]);
   });
 
-  // Orden: por código (el de siempre) o por la hora de fotos / entrada.
-  // La hora de fotos es cuando se escaneó su QR en el puesto de fotos.
+  // Orden: por código (el de siempre), por la hora REAL de la última foto
+  // (sale del registro de actividad) o por la hora de entrada.
   const orden = document.getElementById('orden-censo')?.value || 'codigo';
+  const porFotos = orden.startsWith('fotos');
+  if (porFotos) cargarHorasFotos_();
   if (orden !== 'codigo') {
-    const fuente = orden.startsWith('fotos') ? (APP.estado.fotos || {}) : (APP.estado.entradas || {});
     const recientes = orden.endsWith('recientes');
-    const hora = f => {
-      if (orden.startsWith('fotos') && !Number(APP.estado.nfotos?.[f.id] || 0)) return '';
-      return String(fuente[f.id] || '');
+    const clave = f => {
+      if (porFotos) return Number(APP.estado.nfotos?.[f.id] || 0) ? (HORAS_FOTOS.mapa[f.id] || 0) : 0;
+      const h = String(APP.estado.entradas?.[f.id] || '');
+      return h ? h : 0;
     };
     lista.sort((a, b) => {
-      const ha = hora(a), hb = hora(b);
-      if (!ha || !hb) return ha ? -1 : hb ? 1 : 0;        // los que no tienen hora, al final
-      if (ha !== hb) return recientes ? (ha < hb ? 1 : -1) : (ha < hb ? -1 : 1);
-      return 0;
+      const ka = clave(a), kb = clave(b);
+      if (!ka || !kb) return ka ? -1 : kb ? 1 : 0;        // los que no tienen hora, al final
+      if (ka === kb) return 0;
+      return recientes ? (ka < kb ? 1 : -1) : (ka < kb ? -1 : 1);
     });
   }
   const etqHora = id => {
-    if (!orden.startsWith('fotos')) return '';
-    const h = APP.estado.fotos?.[id];
-    return h && Number(APP.estado.nfotos?.[id] || 0) ? ` · ${escapeHtml(h)}` : '';
+    if (!porFotos || !Number(APP.estado.nfotos?.[id] || 0)) return '';
+    const t = HORAS_FOTOS.mapa[id];
+    return t ? ` · ${escapeHtml(horaCortaFoto_(t))}` : '';
   };
 
   const badgeCount = document.getElementById('censo-count-badge');
