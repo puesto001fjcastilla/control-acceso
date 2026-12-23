@@ -122,7 +122,10 @@ function calcularAnalisis() {
   const filas = (ex.log || []).map(r => ({ t: fechaLog_(r[0]), u: String(r[1] || ''), a: String(r[2] || ''), id: String(r[3] || '') })).filter(r => r.t);
   const diasEntrada = contar_(filas.filter(r => r.a === 'entrada' || r.a === 'entrada_manual').map(r => diaClave_(r.t)));
   const diaFiesta = diasEntrada.length ? diasEntrada[0][0] : null;
-  const delDia = diaFiesta ? filas.filter(r => diaClave_(r.t) === diaFiesta) : [];
+  // Solo lo ocurrido el día de la fiesta y a partir de la hora de inicio (lo anterior fueron pruebas)
+  const inicioMin = minutoInicioEvento();
+  const desdeInicio = t => { const x = new Date(t); return x.getHours() * 60 + x.getMinutes() >= inicioMin; };
+  const delDia = diaFiesta ? filas.filter(r => diaClave_(r.t) === diaFiesta && desdeInicio(r.t)) : [];
   const deTipo = (...a) => delDia.filter(r => a.includes(r.a));
 
   // Fotos: mejor desde Drive (cada foto guarda quién la hizo y cuándo); si no, del registro
@@ -131,7 +134,7 @@ function calcularAnalisis() {
     ? ex.fotosDrive.map(x => ({ t: Number(x.ts), u: String(x.u || ''), id: String(x.id || '') })).filter(x => x.t)
     : deTipo('foto');
   if (desdeDrive && diaFiesta) {
-    const delDiaD = fotosLog.filter(r => diaClave_(r.t) === diaFiesta);
+    const delDiaD = fotosLog.filter(r => diaClave_(r.t) === diaFiesta && desdeInicio(r.t));
     if (delDiaD.length) fotosLog = delDiaD;      // fuera quedan las fotos de prueba de otros días
   }
   const porFotografo = contar_(fotosLog.map(r => nombreUsuario_(r.u)));
@@ -312,7 +315,7 @@ function pintarAnalisis_() {
           '<p class="text-[11px] text-slate-500 pt-1">El detalle completo está en el botón «Encuesta» del censo.</p>'
         : '<p class="text-[11px] text-slate-500">Encuesta no disponible.</p>')}
     </div>
-    ${a.logOk && a.diaFiesta ? `<p class="text-[10px] text-slate-400">Fotos, puerta e incidencias salen del registro de actividad del ${a.diaFiesta.split('-').reverse().join('/')} (últimas 1.000 anotaciones).</p>` : ''}`;
+    ${a.logOk && a.diaFiesta ? `<p class="text-[10px] text-slate-400">Fotos, puerta e incidencias: ${a.diaFiesta.split('-').reverse().join('/')} desde las ${escapeHtml(horaInicioEvento())} (lo anterior fueron pruebas) · registro de actividad: últimas 1.000 anotaciones.</p>` : ''}`;
   refreshIcons();
 }
 /* ---------- FIN BLOQUE: Pintar ---------- */

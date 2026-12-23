@@ -11,6 +11,20 @@
 const ANIO_EVENTO = 2026;
 const LIB_XLSX = './js/libs/xlsx-mini.js?v=1';
 let INFORME_ANIOS = null; // cifras guardadas de otros años (se piden al servidor)
+// Hora a la que empezó la fiesta: todo lo anterior de ese día fueron pruebas y no cuenta
+const CLAVE_INICIO_EVENTO = 'navidad2026_hora_inicio_evento';
+function horaInicioEvento() {
+  return localStorage.getItem(CLAVE_INICIO_EVENTO) || '17:00';
+}
+function minutoInicioEvento() {
+  return minutosDeHora_(horaInicioEvento()) ?? 0;
+}
+function cambiarHoraInicioEvento(v) {
+  if (!/^\d{1,2}:\d{2}$/.test(v || '')) return;
+  localStorage.setItem(CLAVE_INICIO_EVENTO, v);
+  if (typeof ANALISIS !== 'undefined') ANALISIS.ts = Date.now();   // no hace falta volver a pedir datos
+  pintarInforme();
+}
 /* ---------- FIN BLOQUE: Configuración ---------- */
 
 /* ---------- INICIO BLOQUE: Cálculo de cifras ---------- */
@@ -29,7 +43,14 @@ function pct_(a, b) {
 function calcularInforme() {
   const fams = APP.familias || [];
   const e = APP.estado || {};
-  const entradas = e.entradas || {};
+  // Entradas anteriores al inicio de la fiesta = pruebas: no cuentan como asistencia
+  const inicio = minutoInicioEvento();
+  const entradasPrueba = [];
+  const entradas = {};
+  Object.entries(e.entradas || {}).forEach(([id, h]) => {
+    const m = minutosDeHora_(h);
+    if (m != null && m < inicio) entradasPrueba.push(id); else entradas[id] = h;
+  });
   const nfotos = e.nfotos || {};
   // Las marcas de envío pueden venir del estado o de la configuración de correo: se juntan
   const sent = { ...(APP.correoCfg?.sent || {}), ...(e.sent || {}) };
@@ -77,7 +98,7 @@ function calcularInforme() {
     minutoHoraPunta: punta ? punta.desde : null,
     entradasHoraPunta: punta ? punta.familias : 0
   };
-  return { cifras, franjas, fams, asistieron, entradas, nfotos, sent, sentFotos, ninos, adultos };
+  return { cifras, franjas, fams, asistieron, entradas, entradasPrueba, nfotos, sent, sentFotos, ninos, adultos };
 }
 /* ---------- FIN BLOQUE: Cálculo de cifras ---------- */
 
@@ -110,7 +131,7 @@ function cerrarInforme() {
 function pintarInforme() {
   const modal = document.getElementById('modal-informe');
   if (!modal || modal.classList.contains('hidden')) return;
-  const { cifras: c, franjas } = calcularInforme();
+  const { cifras: c, franjas, entradasPrueba } = calcularInforme();
   const tarjeta = (titulo, valor, sub) => `
     <div class="rounded-2xl bg-white border border-hielo-200 p-3">
       <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">${titulo}</p>
@@ -163,6 +184,9 @@ function pintarInforme() {
         <div class="min-w-0">
           <p class="font-festive font-bold text-lg text-codegra-900 leading-tight">Informe de la fiesta ${ANIO_EVENTO}</p>
           <p class="text-[11px] text-slate-500">Con los datos actuales de la app · se puede descargar en Excel</p>
+          <label class="mt-1 inline-flex items-center gap-1.5 text-[11px] font-bold text-codegra-800">La fiesta empezó a las
+            <input type="time" value="${escapeHtml(horaInicioEvento())}" onchange="cambiarHoraInicioEvento(this.value)" class="px-1.5 py-0.5 rounded-lg border border-hielo-200 bg-hielo-50 text-[11px] font-bold" />
+            <span class="font-semibold text-slate-500">· lo anterior no cuenta (pruebas)</span></label>
         </div>
         <button onclick="cerrarInforme()" title="Cerrar" class="p-2 rounded-xl bg-hielo-100 hover:bg-hielo-200 text-codegra-800 cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
@@ -175,6 +199,7 @@ function pintarInforme() {
           ${tarjeta('Hora punta', c.minutoHoraPunta != null ? horaDeMinutos_(c.minutoHoraPunta) : '–', c.entradasHoraPunta ? `${c.entradasHoraPunta} familias en 15 min` : '')}
           ${tarjeta('Correos', c.invitacionesEnviadas, `invitaciones · ${c.fotosEnviadas} con fotos`)}
         </div>
+        ${entradasPrueba.length ? `<p class="text-[11px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">🧪 ${entradasPrueba.length} entrada(s) anteriores a las ${escapeHtml(horaInicioEvento())} no se cuentan: son de pruebas (${escapeHtml(entradasPrueba.slice(0, 8).join(', '))}${entradasPrueba.length > 8 ? '…' : ''}). Si alguna es real, corrígele la hora en su ficha.</p>` : ''}
         <div class="rounded-2xl bg-white border border-hielo-200 p-4 space-y-1.5">
           <p class="text-xs font-bold text-codegra-900 mb-2">Llegadas cada 15 minutos</p>
           ${barras}
@@ -246,6 +271,8 @@ async function descargarInformeExcel() {
     ['Familias con fotos enviadas', c.fotosEnviadas, pct_(c.fotosEnviadas, c.familiasInscritas)],
     ['Primera entrada', horaDeMinutos_(c.minutoPrimeraEntrada)],
     ['Última entrada', horaDeMinutos_(c.minutoUltimaEntrada)],
+    ['Inicio de la fiesta (lo anterior se considera prueba)', horaInicioEvento()],
+    ['Entradas de prueba no contadas', d.entradasPrueba.length],
     ['Hora punta (15 min)', c.minutoHoraPunta != null ? `${horaDeMinutos_(c.minutoHoraPunta)} (${c.entradasHoraPunta} familias)` : '']
   ];
 
