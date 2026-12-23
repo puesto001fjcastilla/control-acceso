@@ -87,18 +87,8 @@ function problemasCenso() {
       problemas.push({ tipo: 'sin_email', grave: false, fam: f, texto: 'No tiene email: no recibirá la invitación' });
     } else {
       const limpio = email.toLowerCase();
-      if (/\s/.test(email)) {
-        problemas.push({ tipo: 'email', grave: true, fam: f, texto: `El email tiene espacios: «${email}»` });
-      } else if (!/^[^@]+@[^@]+\.[a-z]{2,}$/i.test(email)) {
-        problemas.push({ tipo: 'email', grave: true, fam: f, texto: `El email no parece válido: «${email}»` });
-      } else {
-        const dominio = limpio.split('@')[1];
-        if (ERRORES_DOMINIO_[dominio]) {
-          problemas.push({ tipo: 'email', grave: true, fam: f, texto: `¿Error al escribir? «${email}» → ¿quería decir @${ERRORES_DOMINIO_[dominio]}?` });
-        } else if (/\.(con|cmo|ocm)$/.test(dominio)) {
-          problemas.push({ tipo: 'email', grave: true, fam: f, texto: `El email termina en «.${dominio.split('.').pop()}» (¿.com?): «${email}»` });
-        }
-      }
+      const pe = problemaEmail(email);
+      if (pe) problemas.push({ tipo: 'email', grave: true, fam: f, texto: `El email ${textoProblemaEmail(email, pe)}` });
       (porEmail[limpio] = porEmail[limpio] || []).push(f);
     }
     const num = String(f.num || '').trim().toUpperCase();

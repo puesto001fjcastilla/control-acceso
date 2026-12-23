@@ -587,6 +587,19 @@ async function guardarFamiliaForm(e) {
     obs: getVal('fam-obs')
   };
 
+  const pe = problemaEmail(payload.email);
+  if (pe) {
+    if (pe.sugerencia && confirm(`⚠️ El email ${textoProblemaEmail(payload.email, pe)}\n\nAsí no le llegaría ningún correo.\n\nAceptar = guardarlo como «${pe.sugerencia}»\nCancelar = volver para corregirlo a mano`)) {
+      payload.email = pe.sugerencia;
+      const campo = document.getElementById('fam-email');
+      if (campo) campo.value = pe.sugerencia;
+    } else {
+      if (!pe.sugerencia) alert(`⚠️ El email ${textoProblemaEmail(payload.email, pe)}\n\nCorrígelo antes de guardar.`);
+      document.getElementById('fam-email')?.focus();
+      return;
+    }
+  }
+
   try {
     const res = await apiCall('familiaGuardar', payload, nueva);
     cerrarModal('modal-familia');

@@ -66,6 +66,46 @@ function maxCodigoUsado(prefijo) {
   return max;
 }
 
+/* ---------- Validación de emails ----------
+   Los emails no admiten tildes, ñ ni espacios: Gmail a veces los acepta al enviar,
+   pero Hotmail/Outlook y otros los rechazan y el correo no llega nunca. */
+const DOMINIOS_MAL_ESCRITOS = {
+  'gmial.com': 'gmail.com', 'gmal.com': 'gmail.com', 'gmai.com': 'gmail.com', 'gamil.com': 'gmail.com', 'gmaill.com': 'gmail.com',
+  'gmail.co': 'gmail.com', 'gmail.con': 'gmail.com', 'gmail.es': 'gmail.com', 'gmail.cm': 'gmail.com', 'gmail.om': 'gmail.com',
+  'hotmial.com': 'hotmail.com', 'hotmal.com': 'hotmail.com', 'hotmai.com': 'hotmail.com', 'hotmail.con': 'hotmail.com', 'hotmil.com': 'hotmail.com',
+  'hotmail.co': 'hotmail.com', 'hotmal.es': 'hotmail.es', 'hotmial.es': 'hotmail.es', 'hotmail.e': 'hotmail.es',
+  'yahooo.es': 'yahoo.es', 'yahoo.con': 'yahoo.com', 'yaho.es': 'yahoo.es', 'yahoo.e': 'yahoo.es',
+  'outlok.com': 'outlook.com', 'outlook.con': 'outlook.com', 'outloo.com': 'outlook.com', 'otulook.com': 'outlook.com', 'outlook.es.com': 'outlook.es',
+  'icloud.con': 'icloud.com', 'iclod.com': 'icloud.com'
+};
+function quitarTildesEmail_(s) {
+  return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ñ/gi, 'n').replace(/ç/gi, 'c')
+    .replace(/[\s\u00a0]+/g, '').replace(/[^\x21-\x7e]/g, '').toLowerCase();
+}
+/** Devuelve null si el email es válido, o { texto, sugerencia } si tiene algún problema. */
+function problemaEmail(email) {
+  const e = String(email || '').trim();
+  if (!e) return null;
+  let sug = quitarTildesEmail_(e).replace(/\.{2,}/g, '.').replace(/^\.|\.(?=@)/g, '');
+  const dom = sug.split('@')[1] || '';
+  if (DOMINIOS_MAL_ESCRITOS[dom]) sug = sug.split('@')[0] + '@' + DOMINIOS_MAL_ESCRITOS[dom];
+  else if (/\.(con|cmo|ocm|cpm)$/.test(dom)) sug = sug.replace(/\.(con|cmo|ocm|cpm)$/, '.com');
+  const formatoOk = s => /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/i.test(s) && !/\.\.|^\.|\.@/.test(s);
+  const sugerencia = sug !== e.toLowerCase() && formatoOk(sug) ? sug : '';
+  let texto = '';
+  if (/[^\x00-\x7f]/.test(e)) texto = 'lleva tildes, ñ u otros caracteres que los emails no admiten';
+  else if (/\s/.test(e)) texto = 'tiene espacios';
+  else if ((e.match(/@/g) || []).length !== 1) texto = 'debe tener una sola @';
+  else if (!formatoOk(e)) texto = 'no tiene un formato válido';
+  else if (DOMINIOS_MAL_ESCRITOS[e.toLowerCase().split('@')[1]]) texto = `el dominio parece mal escrito (¿@${DOMINIOS_MAL_ESCRITOS[e.toLowerCase().split('@')[1]]}?)`;
+  else if (/\.(con|cmo|ocm|cpm)$/i.test(e)) texto = 'termina mal (¿.com?)';
+  if (!texto) return null;
+  return { texto, sugerencia };
+}
+function textoProblemaEmail(email, p) {
+  return `«${email}» ${p.texto}${p.sugerencia ? `. ¿Quizá «${p.sugerencia}»?` : ''}`;
+}
+
 function normalizarBusqueda(s) {
   return String(s == null ? '' : s)
     .normalize('NFD').replace(/[\u0300-\u036f]/g, '')

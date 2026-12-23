@@ -42,6 +42,15 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 
+/** Si el email está mal escrito, avisa, ofrece abrir la ficha para corregirlo y devuelve true. */
+function emailBloqueado_(fam) {
+  const pe = problemaEmail(fam?.email);
+  if (!pe) return false;
+  if (confirm(`⚠️ No se envía: el email ${textoProblemaEmail(fam.email, pe)}\n\nAsí el correo no le llegaría.\n\n¿Abrir su ficha para corregirlo?`) &&
+      typeof abrirModalFamilia === 'function' && tienePermiso('familias_editar')) abrirModalFamilia(fam.id);
+  return true;
+}
+
 function cuotaCorreoRestante() {
   const c = APP.correoCfg?.cuota ?? APP.estado?.cuota;
   return typeof c === 'number' ? c : null;
@@ -146,7 +155,16 @@ function pintarPanelEnvio({ titulo, hechos, total, ok, fallos, actual, terminado
 /* ---------- FIN BLOQUE 2 ---------- */
 
 /* ---------- INICIO BLOQUE 3: Motor común de envío ---------- */
-async function ejecutarEnvioMasivo({ titulo, lista, enviarUno, alTerminar }) {
+async function ejecutarEnvioMasivo({ titulo, lista: listaOriginal, enviarUno, alTerminar }) {
+  // Nunca se envía a un email con tildes, espacios o mal escrito: no llegaría
+  const malos = listaOriginal.filter(f => problemaEmail(f.email));
+  const lista = listaOriginal.filter(f => !problemaEmail(f.email));
+  if (malos.length) {
+    alert(`⚠️ ${malos.length} colegiado(s) tienen el email mal escrito y NO se les enviará hasta que lo corrijas en el censo:\n\n` +
+      malos.slice(0, 12).map(f => `• ${f.id} ${nombreCompletoFam(f)}: ${textoProblemaEmail(f.email, problemaEmail(f.email))}`).join('\n') +
+      (malos.length > 12 ? '\n…' : '') + '\n\nPulsa «Revisar» en el censo para corregirlos de uno en uno.');
+    if (!lista.length) return;
+  }
   ENVIO_MASIVO.activo = true;
   ENVIO_MASIVO.detener = false;
   ENVIO_MASIVO.salioDeLaApp = false;
@@ -352,6 +370,7 @@ async function enviarGraciasMasivo() {
 async function enviarGraciasFamilia(id) {
   const fam = APP.familias.find(f => f.id === id);
   if (!fam?.email) return showToast('Este colegiado no tiene email', 'warning');
+  if (emailBloqueado_(fam)) return;
   if (!tienePermiso('correos')) return showToast('No tienes permiso para enviar correos', 'error');
   try { if (!(await cargarGraciasEnviados())) return alert(AVISO_FALTA_GRACIAS); } catch (e) { return showToast(e.message, 'error'); }
   const ya = APP.sentGracias?.[id];

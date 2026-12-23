@@ -334,7 +334,7 @@ function renderPreviewImportacion() {
         <span class="px-2 py-0.5 rounded-full bg-estrella-100 text-amber-900 font-extrabold">${f.kids.length}</span>
       </td>
       <td class="py-2 px-3 text-elfo-700 font-semibold">${f.kids.length ? escapeHtml(f.kids.join(', ')) : '—'}</td>
-      <td class="py-2 px-3 text-slate-500">${escapeHtml([f.movil, f.email].filter(Boolean).join(' · ') || '—')}</td>
+      <td class="py-2 px-3 text-slate-500">${escapeHtml([f.movil, f.email].filter(Boolean).join(' · ') || '—')}${(() => { const pe = problemaEmail(f.email); return pe ? `<div class="text-navidad-700 font-bold">⚠️ Email ${escapeHtml(pe.texto)}${pe.sugerencia ? ` → se guardará como ${escapeHtml(pe.sugerencia)}` : ''}</div>` : ''; })()}</td>
     </tr>`).join('');
 
   box.classList.remove('hidden');
@@ -344,6 +344,19 @@ async function ejecutarImportacion() {
   if (!Array.isArray(IMPORT_STATE.mappedRecords) || IMPORT_STATE.mappedRecords.length === 0) {
     return showToast('Carga primero un archivo CSV o JSON válido', 'warning');
   }
+  // Emails con tildes, espacios o dominios mal escritos: se corrigen antes de guardar
+  const malos = IMPORT_STATE.mappedRecords.map(f => ({ f, pe: problemaEmail(f.email) })).filter(x => x.pe);
+  if (malos.length) {
+    const arreglables = malos.filter(x => x.pe.sugerencia);
+    const sinArreglo = malos.filter(x => !x.pe.sugerencia);
+    const lista = malos.slice(0, 10).map(x => `• ${nombreCompletoFam(x.f)}: ${textoProblemaEmail(x.f.email, x.pe)}`).join('\n');
+    if (!confirm(`⚠️ ${malos.length} email(s) tienen errores y no recibirían correos:\n\n${lista}${malos.length > 10 ? '\n…' : ''}\n\n` +
+      (arreglables.length ? `Aceptar = corregir automáticamente ${arreglables.length} y seguir con la importación.\n` : 'Aceptar = importar igualmente.\n') +
+      (sinArreglo.length ? `(${sinArreglo.length} no se pueden corregir solos: revísalos después con «Revisar».)\n` : '') +
+      'Cancelar = no importar todavía.')) return;
+    arreglables.forEach(x => { x.f.email = x.pe.sugerencia; });
+  }
+
 
   const btn = document.getElementById('btn-ejecutar-import');
   if (btn) { btn.disabled = true; btn.textContent = 'Añadiendo nuevos...'; }
