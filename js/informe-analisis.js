@@ -49,7 +49,7 @@ async function cargarDatosAnalisis_(forzar) {
   if (ANALISIS.cargando) return;
   if (!forzar && ANALISIS.datos && Date.now() - ANALISIS.ts < 60000) return;
   ANALISIS.cargando = true;
-  const extra = { log: [], logOk: false, encuesta: null };
+  const extra = { log: [], logOk: false, encuesta: null, fotosDrive: null };
   const tareas = [];
   if (esAdmin() || tienePermiso('log')) {
     tareas.push(apiCall('verLog', 1000).then(r => { extra.log = r.filas || []; extra.logOk = true; }).catch(() => {}));
@@ -57,6 +57,9 @@ async function cargarDatosAnalisis_(forzar) {
   if (tienePermiso('correos')) {
     if (!APP.correoCfg) tareas.push(apiCall('estadoCorreo').then(r => { APP.correoCfg = r; }).catch(() => {}));
     if (typeof cargarGraciasEnviados === 'function') tareas.push(cargarGraciasEnviados().catch(() => {}));
+  }
+  if (esAdmin() || tienePermiso(['exportar', 'log'])) {
+    tareas.push(apiCall('estadisticasFotos').then(r => { extra.fotosDrive = Array.isArray(r?.fotos) ? r.fotos : null; }).catch(() => {}));
   }
   tareas.push(apiCall('resultadosEncuesta').then(r => { extra.encuesta = r; }).catch(() => {}));
   await Promise.all(tareas);
@@ -71,7 +74,7 @@ async function cargarDatosAnalisis_(forzar) {
 function calcularAnalisis() {
   const d = calcularInforme();
   const c = d.cifras;
-  const ex = ANALISIS.datos || { log: [], logOk: false, encuesta: null };
+  const ex = ANALISIS.datos || { log: [], logOk: false, encuesta: null, fotosDrive: null };
   const fams = d.fams;
   const vino = f => !!d.entradas[f.id];
   const nkids = f => (Array.isArray(f.kids) ? f.kids.length : 0);
@@ -109,8 +112,19 @@ function calcularAnalisis() {
   const delDia = diaFiesta ? filas.filter(r => diaClave_(r.t) === diaFiesta) : [];
   const deTipo = (...a) => delDia.filter(r => a.includes(r.a));
 
-  const fotosLog = deTipo('foto');
+  // Fotos: mejor desde Drive (cada foto guarda quién la hizo y cuándo); si no, del registro
+  const desdeDrive = Array.isArray(ex.fotosDrive) && ex.fotosDrive.length > 0;
+  let fotosLog = desdeDrive
+    ? ex.fotosDrive.map(x => ({ t: Number(x.ts), u: String(x.u || ''), id: String(x.id || '') })).filter(x => x.t)
+    : deTipo('foto');
+  if (desdeDrive && diaFiesta) {
+    const delDiaD = fotosLog.filter(r => diaClave_(r.t) === diaFiesta);
+    if (delDiaD.length) fotosLog = delDiaD;      // fuera quedan las fotos de prueba de otros días
+  }
   const porFotografo = contar_(fotosLog.map(r => nombreUsuario_(r.u)));
+  const familiasPorFotografo = {};
+  fotosLog.forEach(r => { (familiasPorFotografo[nombreUsuario_(r.u)] = familiasPorFotografo[nombreUsuario_(r.u)] || new Set()).add(r.id); });
+  const escaneosFoto = contar_(deTipo('foto_turno', 'foto_escaneo').map(r => nombreUsuario_(r.u)));
   const porPuerta = contar_(deTipo('entrada', 'entrada_manual').map(r => nombreUsuario_(r.u)));
   const fotosPorHora = contar_(fotosLog.map(r => String(new Date(r.t).getHours()).padStart(2, '0') + ':00')).sort((a, b) => a[0] < b[0] ? -1 : 1);
   const horaPuntaFotos = fotosPorHora.reduce((a, x) => (!a || x[1] > a[1] ? x : a), null);
@@ -163,7 +177,8 @@ function calcularAnalisis() {
 
   const a = {
     d, c, porTamano, extrasAdultos, extrasNinos, famConExtras, personas, ritmo, duracionLlegadas,
-    distFotos, mediaFotos, logOk: ex.logOk, diaFiesta, porFotografo, porPuerta, fotosPorHora, horaPuntaFotos,
+    distFotos, mediaFotos, logOk: ex.logOk || desdeDrive, desdeDrive, diaFiesta, porFotografo, escaneosFoto,
+    familiasPorFotografo: Object.fromEntries(Object.entries(familiasPorFotografo).map(([k, v]) => [k, v.size])), porPuerta, fotosPorHora, horaPuntaFotos,
     esperaMediana: mediana_(esperas), esperaP90: percentil_(esperas, 90), nEsperas: esperas.length, incidencias,
     rebotes, confirmados, invitaciones: conInv.length,
     pctAsistConf: pct_(asistConf.filter(vino).length, asistConf.length), nConf: asistConf.length,
@@ -255,7 +270,11 @@ function pintarAnalisis_() {
         datoAnalisis_('Media de fotos por familia fotografiada', a.mediaFotos) +
         (a.nEsperas ? datoAnalisis_('Espera desde la entrada hasta la 1ª foto', `${a.esperaMediana} min de media · 90 % antes de ${a.esperaP90} min`) : ''))}
       ${cajaAnalisis_('🕒 Fotos por hora', sinLog || lista(a.fotosPorHora, 'Sin fotos en el registro del día de la fiesta.'))}
-      ${cajaAnalisis_('🎅 Fotos por fotógrafo', sinLog || lista(a.porFotografo, 'Sin datos.'))}
+      ${cajaAnalisis_('🎅 Fotos por fotógrafo', (a.porFotografo.length
+        ? (() => { const m = Math.max(...a.porFotografo.map(x => x[1])); return a.porFotografo.map(([u, n]) => barraAnalisis_(u, n, m, `· ${a.familiasPorFotografo[u] || 0} fam.`)).join(''); })()
+        : (sinLog || '<p class="text-[11px] text-slate-500">Sin datos.</p>')) +
+        (a.escaneosFoto.length ? '<p class="text-[11px] font-bold text-codegra-800 pt-2">QR escaneados en el puesto de fotos</p>' + lista(a.escaneosFoto, '') : '') +
+        `<p class="text-[10px] text-slate-400 pt-1">${a.desdeDrive ? 'Datos leídos de las fotos guardadas en Drive.' : 'Datos del registro de actividad.'}</p>`)}
       ${cajaAnalisis_('🎟️ Entradas por persona en la puerta', sinLog || lista(a.porPuerta, 'Sin datos.'))}
       ${cajaAnalisis_('⚠️ Incidencias del día', sinLog || (
         datoAnalisis_('QR no válidos leídos', a.incidencias.qrInvalidos) +
@@ -297,9 +316,10 @@ function hojasAnalisisExcel_() {
   a.distFotos.forEach(g => fot.push([g.etq, g.familias]));
   fot.push([], ['Media de fotos por familia fotografiada', a.mediaFotos], ['Espera mediana entrada → 1ª foto (min)', a.esperaMediana ?? ''], ['Espera del 90 % (min)', a.esperaP90 ?? ''], [], ['Hora', 'Fotos']);
   a.fotosPorHora.forEach(x => fot.push(x));
-  const eq = [['Persona del equipo', 'Entradas en puerta', 'Fotos hechas']];
-  const usuarios = new Set([...a.porPuerta.map(x => x[0]), ...a.porFotografo.map(x => x[0])]);
-  usuarios.forEach(u => eq.push([u, (a.porPuerta.find(x => x[0] === u) || [0, 0])[1], (a.porFotografo.find(x => x[0] === u) || [0, 0])[1]]));
+  const eq = [['Persona del equipo', 'Entradas en puerta', 'Fotos hechas', 'Familias fotografiadas', 'QR escaneados en fotos']];
+  const usuarios = new Set([...a.porPuerta.map(x => x[0]), ...a.porFotografo.map(x => x[0]), ...a.escaneosFoto.map(x => x[0])]);
+  const de_ = (l, u) => (l.find(x => x[0] === u) || [0, 0])[1];
+  usuarios.forEach(u => eq.push([u, de_(a.porPuerta, u), de_(a.porFotografo, u), a.familiasPorFotografo[u] || 0, de_(a.escaneosFoto, u)]));
   const corr = [['Concepto', 'Cantidad', '%'],
     ['Invitaciones enviadas', a.invitaciones, pct_(a.invitaciones, c.familiasInscritas)],
     ['Rebotadas', a.rebotes, pct_(a.rebotes, a.invitaciones)],
@@ -321,7 +341,7 @@ function hojasAnalisisExcel_() {
     { nombre: 'Asistencia por tamaño', filas: tam, negrita: [0], anchos: [18, 18, 10, 13] },
     { nombre: 'Llegadas y aforo', filas: otros, negrita: [0], anchos: [40, 12] },
     { nombre: 'Fotos', filas: fot, negrita: [0], anchos: [40, 10] },
-    { nombre: 'Equipo', filas: eq, negrita: [0], anchos: [24, 18, 14] },
+    { nombre: 'Equipo', filas: eq, negrita: [0], anchos: [24, 18, 14, 22, 22] },
     { nombre: 'Correos', filas: corr, negrita: [0], anchos: [40, 10, 8] }
   ];
   if (a.enc) {

@@ -197,6 +197,7 @@ async function mockApiCall(fn, ...args) {
       db.log.unshift([new Date().toLocaleString('es-ES'), APP.user.u, 'correo_fotos', o.id || '', '', '', o.to]);
       return { fecha, totalFotos: n, correos: Math.max(1, Math.ceil(n / 12)) };
     }
+    case 'estadisticasFotos': return { fotos: db.fotosDrive || [] };
     case 'graciasEnviados': return { ...(db.sentGracias || {}) };
     case 'enviarGraciasColegiado': {
       const [o] = args;
