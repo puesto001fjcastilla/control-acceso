@@ -31,8 +31,9 @@ function calcularInforme() {
   const e = APP.estado || {};
   const entradas = e.entradas || {};
   const nfotos = e.nfotos || {};
-  const sent = e.sent || APP.correoCfg?.sent || {};
-  const sentFotos = e.sentFotos || APP.correoCfg?.sentFotos || {};
+  // Las marcas de envío pueden venir del estado o de la configuración de correo: se juntan
+  const sent = { ...(APP.correoCfg?.sent || {}), ...(e.sent || {}) };
+  const sentFotos = { ...(APP.correoCfg?.sentFotos || {}), ...(e.sentFotos || {}) };
   const ninos = f => (Array.isArray(f.kids) ? f.kids.length : 0) + Number(f.extraNinos || 0);
   const adultos = f => 1 + Number(f.extraAdultos || 0);
 
@@ -117,8 +118,20 @@ function pintarInforme() {
       ${sub ? `<p class="text-[11px] text-slate-500">${sub}</p>` : ''}
     </div>`;
   const maxF = Math.max(1, ...franjas.map(f => f.familias));
+  // Varios tramos seguidos sin nadie se juntan en una sola línea
+  const visibles = [];
+  franjas.forEach(f => {
+    const ult = visibles[visibles.length - 1];
+    if (!f.familias && ult && ult.vacio) { ult.hasta = f.desde + 15; ult.n++; return; }
+    if (!f.familias) { visibles.push({ vacio: true, desde: f.desde, hasta: f.desde + 15, n: 1 }); return; }
+    visibles.push(f);
+  });
   const barras = franjas.length
-    ? franjas.map(f => `
+    ? visibles.map(f => f.vacio
+      ? (f.n > 1
+        ? `<div class="flex items-center gap-2 text-[11px] text-slate-400 italic"><span class="w-20 shrink-0 font-mono">${horaDeMinutos_(f.desde)}–${horaDeMinutos_(f.hasta)}</span><span class="flex-1 border-t border-dashed border-hielo-200"></span><span>sin llegadas</span></div>`
+        : `<div class="flex items-center gap-2 text-[11px]"><span class="w-20 shrink-0 font-mono text-slate-600">${horaDeMinutos_(f.desde)}–${horaDeMinutos_(f.hasta)}</span><div class="flex-1 h-3 rounded-full bg-hielo-100"></div><span class="w-8 text-right font-bold text-codegra-900">0</span></div>`)
+      : `
         <div class="flex items-center gap-2 text-[11px]">
           <span class="w-20 shrink-0 font-mono text-slate-600">${f.etiqueta}</span>
           <div class="flex-1 h-3 rounded-full bg-hielo-100 overflow-hidden"><div class="h-full rounded-full bg-elfo-600" style="width:${(f.familias / maxF) * 100}%"></div></div>

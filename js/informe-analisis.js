@@ -45,26 +45,39 @@ function nombreUsuario_(u) {
 /* ---------- FIN BLOQUE: Utilidades ---------- */
 
 /* ---------- INICIO BLOQUE: Carga de datos extra (registro, correo, encuesta) ---------- */
+/** Cada dato se pide por separado y con tiempo máximo: lo que llega se pinta enseguida,
+    y si algo tarda demasiado (p. ej. leer todas las fotos de Drive) no bloquea el resto. */
+function conTiempoMax_(promesa, ms) {
+  return Promise.race([promesa, new Promise((_, no) => setTimeout(() => no(new Error('tiempo')), ms))]);
+}
 async function cargarDatosAnalisis_(forzar) {
   if (ANALISIS.cargando) return;
   if (!forzar && ANALISIS.datos && Date.now() - ANALISIS.ts < 60000) return;
   ANALISIS.cargando = true;
-  const extra = { log: [], logOk: false, encuesta: null, fotosDrive: null };
-  const tareas = [];
-  if (esAdmin() || tienePermiso('log')) {
-    tareas.push(apiCall('verLog', 1000).then(r => { extra.log = r.filas || []; extra.logOk = true; }).catch(() => {}));
-  }
-  if (tienePermiso('correos')) {
-    if (!APP.correoCfg) tareas.push(apiCall('estadoCorreo').then(r => { APP.correoCfg = r; }).catch(() => {}));
-    if (typeof cargarGraciasEnviados === 'function') tareas.push(cargarGraciasEnviados().catch(() => {}));
-  }
-  if (esAdmin() || tienePermiso(['exportar', 'log'])) {
-    tareas.push(apiCall('estadisticasFotos').then(r => { extra.fotosDrive = Array.isArray(r?.fotos) ? r.fotos : null; }).catch(() => {}));
-  }
-  tareas.push(apiCall('resultadosEncuesta').then(r => { extra.encuesta = r; }).catch(() => {}));
-  await Promise.all(tareas);
+  const extra = { log: [], logOk: false, encuesta: null, fotosDrive: null, pendientes: new Set() };
   ANALISIS.datos = extra;
   ANALISIS.ts = Date.now();
+  const pedir = (nombre, fn, ms = 40000) => {
+    extra.pendientes.add(nombre);
+    return conTiempoMax_(Promise.resolve().then(fn), ms).catch(() => {}).finally(() => {
+      extra.pendientes.delete(nombre);
+      pintarAnalisis_();
+    });
+  };
+  const tareas = [];
+  if (esAdmin() || tienePermiso('log')) {
+    tareas.push(pedir('registro de actividad', () => apiCall('verLog', 1000).then(r => { extra.log = r.filas || []; extra.logOk = true; })));
+  }
+  if (tienePermiso('correos')) {
+    tareas.push(pedir('correos', () => apiCall('estadoCorreo').then(r => { APP.correoCfg = r; if (typeof pintarInforme === 'function') pintarInforme(); })));
+    if (typeof cargarGraciasEnviados === 'function') tareas.push(pedir('agradecimientos', () => cargarGraciasEnviados()));
+  }
+  if (esAdmin() || tienePermiso(['exportar', 'log'])) {
+    tareas.push(pedir('fotos de Drive', () => apiCall('estadisticasFotos').then(r => { extra.fotosDrive = Array.isArray(r?.fotos) ? r.fotos : null; }), 60000));
+  }
+  tareas.push(pedir('encuesta', () => apiCall('resultadosEncuesta').then(r => { extra.encuesta = r; })));
+  pintarAnalisis_();
+  await Promise.all(tareas);
   ANALISIS.cargando = false;
   pintarAnalisis_();
 }
@@ -241,11 +254,10 @@ function datoAnalisis_(etq, valor) {
 function pintarAnalisis_() {
   const cont = document.getElementById('informe-analisis');
   if (!cont) return;
-  if (!ANALISIS.datos) {
-    cont.innerHTML = '<p class="text-xs text-slate-500">Calculando estadísticas detalladas…</p>';
-    cargarDatosAnalisis_();
-    return;
+  if (!ANALISIS.datos || Date.now() - ANALISIS.ts > 60000) {
+    if (!ANALISIS.cargando) { cargarDatosAnalisis_(); return; }
   }
+  if (!ANALISIS.datos) return;
   const a = calcularAnalisis();
   const c = a.c;
   const maxT = Math.max(1, ...a.porTamano.map(g => g.inscritas));
@@ -253,7 +265,9 @@ function pintarAnalisis_() {
   const lista = (l, vacio) => l.length ? (() => { const m = Math.max(...l.map(x => x[1])); return l.map(([k, n]) => barraAnalisis_(k, n, m)).join(''); })() : `<p class="text-[11px] text-slate-500">${vacio}</p>`;
   const sinLog = a.logOk ? '' : '<p class="text-[11px] text-amber-700 font-semibold">Para ver esta parte hace falta permiso de «Actividad».</p>';
 
+  const pend = [...(ANALISIS.datos.pendientes || [])];
   cont.innerHTML = `
+    ${pend.length ? `<p class="text-[11px] font-semibold text-codegra-700 flex items-center gap-1.5"><span class="inline-block w-3 h-3 rounded-full border-2 border-codegra-700 border-t-transparent animate-spin"></span> Cargando ${escapeHtml(pend.join(', '))}… lo demás ya está listo.</p>` : ''}
     ${cajaAnalisis_('💡 Conclusiones para el año que viene', a.conclusiones.length
       ? `<ul class="list-disc pl-4 space-y-1.5 text-[12px] text-slate-700">${a.conclusiones.map(x => `<li>${escapeHtml(x)}</li>`).join('')}</ul>`
       : '<p class="text-[11px] text-slate-500">Aún no hay datos suficientes.</p>')}
