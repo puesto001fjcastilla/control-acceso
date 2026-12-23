@@ -57,7 +57,7 @@ function renderTablaFamilias() {
   const fEntrada = document.getElementById('filtro-censo-entrada')?.value || 'todos';
   const fFotos = document.getElementById('filtro-censo-fotos')?.value || 'todos';
   const fObs = document.getElementById('filtro-censo-obs')?.value || 'todos';
-  const canEdit = tienePermiso('familias_editar');
+  const canEdit = puedeEditarFichas();
 
   const hayFiltro = Boolean(q || fEntrada !== 'todos' || fFotos !== 'todos' || fObs !== 'todos' || (document.getElementById('orden-censo')?.value || 'codigo') !== 'codigo');
   document.getElementById('btn-limpiar-filtros-censo')?.classList.toggle('hidden', !hayFiltro);
@@ -349,7 +349,7 @@ function pintarDatosPerfil_(f) {
       <dt class="text-[11px] font-bold text-slate-500 uppercase pt-0.5">${k}</dt>
       <dd class="text-codegra-900 font-semibold min-w-0 break-words">${v}</dd>
     </div>`).join('');
-  document.getElementById('pf-btn-editar')?.classList.toggle('hidden', !tienePermiso('familias_editar'));
+  document.getElementById('pf-btn-editar')?.classList.toggle('hidden', !puedeEditarFichas());
 }
 
 function editarDesdePerfil() {
@@ -526,8 +526,33 @@ async function irAFotomatonDesdePerfil() {
   if (id && typeof procesarLecturaFoto === 'function') await procesarLecturaFoto(id);
 }
 
+/** Añade un campo más de menor en la ficha (para familias con más de 4). */
+function anadirCampoMenor_(valor) {
+  const cont = document.getElementById('fam-menores');
+  if (!cont) return null;
+  const n = cont.querySelectorAll('input').length + 1;
+  const inp = document.createElement('input');
+  inp.type = 'text';
+  inp.id = 'fam-menor' + n;
+  inp.dataset.extra = '1';
+  inp.placeholder = 'Nombre menor ' + n;
+  inp.className = 'w-full px-3 py-2 rounded-xl bg-hielo-50 border-2 border-hielo-200 text-xs';
+  inp.value = valor || '';
+  cont.appendChild(inp);
+  if (!valor) inp.focus();
+  return inp;
+}
+function camposMenores_() {
+  return [...document.querySelectorAll('#fam-menores input')];
+}
+
 function abrirModalFamilia(id) {
   const isNew = !id;
+  if (!isNew && !puedeEditarFichas()) return showToast('Solo el administrador puede editar las fichas', 'error');
+  document.querySelectorAll('#fam-menores input[data-extra]').forEach(el => el.remove());
+  document.getElementById('fam-id-nota')?.classList.toggle('hidden', isNew);
+  const bloqueEnt = document.getElementById('fam-bloque-entrada');
+  if (bloqueEnt) bloqueEnt.classList.toggle('hidden', isNew || !puedeEditarFichas());
   const elNew = document.getElementById('fam-is-new');
   const elTitle = document.getElementById('modal-fam-title');
   if (elNew) elNew.value = isNew ? '1' : '0';
@@ -559,6 +584,12 @@ function abrirModalFamilia(id) {
     setVal('fam-menor2', k[1] || '');
     setVal('fam-menor3', k[2] || '');
     setVal('fam-menor4', k[3] || '');
+    k.slice(4).forEach(n => anadirCampoMenor_(n));
+    const horaEnt = APP.estado.entradas?.[f.id] || '';
+    const chk = document.getElementById('fam-ha-entrado');
+    const hora = document.getElementById('fam-hora-entrada');
+    if (chk) chk.checked = !!horaEnt;
+    if (hora) { hora.value = (String(horaEnt).match(/\d{1,2}:\d{2}/) || [''])[0].padStart(5, '0'); hora.disabled = !horaEnt; }
     setVal('fam-extra-adultos', Number(f.extraAdultos || 0));
     setVal('fam-extra-ninos', Number(f.extraNinos || 0));
     setVal('fam-obs', f.obs || '');
@@ -572,7 +603,8 @@ async function guardarFamiliaForm(e) {
   e.preventDefault();
   const nueva = document.getElementById('fam-is-new')?.value === '1';
   const getVal = elId => (document.getElementById(elId)?.value || '').trim();
-  const kids = ['fam-menor1', 'fam-menor2', 'fam-menor3', 'fam-menor4'].map(getVal).filter(Boolean);
+  const kids = camposMenores_().map(el => el.value.trim()).filter(Boolean);
+  if (!nueva && !puedeEditarFichas()) return showToast('Solo el administrador puede editar las fichas', 'error');
 
   const payload = {
     id: getVal('fam-id').toUpperCase(),
@@ -602,6 +634,14 @@ async function guardarFamiliaForm(e) {
 
   try {
     const res = await apiCall('familiaGuardar', payload, nueva);
+    // Hora de entrada (solo al editar): marcar, cambiar o anular
+    if (!nueva && !document.getElementById('fam-bloque-entrada')?.classList.contains('hidden')) {
+      const antes = APP.estado.entradas?.[payload.id] || '';
+      const marcar = !!document.getElementById('fam-ha-entrado')?.checked;
+      const hora = document.getElementById('fam-hora-entrada')?.value || horaActual();
+      if (marcar && hora !== antes) await apiCall('entrada', payload.id, true, hora);
+      else if (!marcar && antes) await apiCall('entrada', payload.id, false, '');
+    }
     cerrarModal('modal-familia');
     await sincronizarTodo(false);
     showToast(`Colegiado/a ${res.id} guardado (${kids.length + payload.extraNinos} niños)`, 'success');
@@ -612,6 +652,7 @@ async function guardarFamiliaForm(e) {
 }
 
 async function eliminarFamilia(id) {
+  if (!puedeEditarFichas()) return showToast('Solo el administrador puede borrar fichas', 'error');
   if (!confirm(`¿Seguro que quieres borrar el registro ${id}?`)) return;
   try {
     await apiCall('familiaBorrar', id);

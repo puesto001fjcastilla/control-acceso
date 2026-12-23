@@ -47,7 +47,7 @@ function emailBloqueado_(fam) {
   const pe = problemaEmail(fam?.email);
   if (!pe) return false;
   if (confirm(`⚠️ No se envía: el email ${textoProblemaEmail(fam.email, pe)}\n\nAsí el correo no le llegaría.\n\n¿Abrir su ficha para corregirlo?`) &&
-      typeof abrirModalFamilia === 'function' && tienePermiso('familias_editar')) abrirModalFamilia(fam.id);
+      typeof abrirModalFamilia === 'function' && puedeEditarFichas()) abrirModalFamilia(fam.id);
   return true;
 }
 

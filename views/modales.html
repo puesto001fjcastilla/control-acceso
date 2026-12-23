@@ -120,7 +120,8 @@
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-bold text-codegra-800 mb-1">Código ID *</label>
-            <input id="fam-id" type="text" required placeholder="M001" class="w-full px-3.5 py-2.5 rounded-xl bg-hielo-50 border-2 border-hielo-200 text-sm font-mono uppercase" />
+            <input id="fam-id" type="text" required placeholder="M001" class="w-full px-3.5 py-2.5 rounded-xl bg-hielo-50 border-2 border-hielo-200 text-sm font-mono uppercase read-only:opacity-70" />
+            <p id="fam-id-nota" class="hidden text-[10px] text-slate-500 mt-1 leading-tight">El código no se cambia: su QR enviado y sus fotos van unidos a él.</p>
           </div>
           <div>
             <label class="block text-xs font-bold text-codegra-800 mb-1">Nº Colegiado/a</label>
@@ -149,11 +150,22 @@
         </div>
         <div class="space-y-2">
           <label class="block text-xs font-bold text-codegra-800">Menores inscritos (dejar vacío los que no apliquen)</label>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div id="fam-menores" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <input id="fam-menor1" type="text" placeholder="Nombre menor 1" class="w-full px-3 py-2 rounded-xl bg-hielo-50 border-2 border-hielo-200 text-xs" />
             <input id="fam-menor2" type="text" placeholder="Nombre menor 2" class="w-full px-3 py-2 rounded-xl bg-hielo-50 border-2 border-hielo-200 text-xs" />
             <input id="fam-menor3" type="text" placeholder="Nombre menor 3" class="w-full px-3 py-2 rounded-xl bg-hielo-50 border-2 border-hielo-200 text-xs" />
             <input id="fam-menor4" type="text" placeholder="Nombre menor 4" class="w-full px-3 py-2 rounded-xl bg-hielo-50 border-2 border-hielo-200 text-xs" />
+          </div>
+          <button type="button" onclick="anadirCampoMenor_()" class="text-[11px] font-bold text-codegra-700 hover:text-codegra-900 cursor-pointer">＋ Añadir otro menor</button>
+        </div>
+        <div id="fam-bloque-entrada" class="hidden grid grid-cols-2 gap-3 p-3 rounded-2xl bg-elfo-50 border border-elfo-100 items-end">
+          <label class="flex items-center gap-2 text-[11px] font-bold text-codegra-800 cursor-pointer select-none pb-2">
+            <input id="fam-ha-entrado" type="checkbox" class="w-4 h-4 accent-elfo-600" onchange="document.getElementById('fam-hora-entrada').disabled = !this.checked" />
+            Ha entrado a la fiesta
+          </label>
+          <div>
+            <label class="block text-[11px] font-bold text-codegra-800 mb-1">Hora de entrada</label>
+            <input id="fam-hora-entrada" type="time" class="w-full px-3 py-2 rounded-xl bg-white border-2 border-hielo-200 text-sm font-bold text-center disabled:opacity-50" />
           </div>
         </div>
         <div class="grid grid-cols-2 gap-3 p-3 rounded-2xl bg-hielo-50 border border-hielo-200">

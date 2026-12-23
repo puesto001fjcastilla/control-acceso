@@ -232,6 +232,10 @@ function esSuperAdmin() {
 function esAdmin() {
   return APP.user?.rol === 'admin' || APP.user?.rol === 'superadmin';
 }
+/** Editar o borrar la ficha de un colegiado: solo administrador y superadministrador. */
+function puedeEditarFichas() {
+  return esAdmin();
+}
 
 function tienePermiso(perm) {
   if (esAdmin()) return true;

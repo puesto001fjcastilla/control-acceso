@@ -124,7 +124,7 @@ function abrirRevisionCenso() {
   const cuerpo = abrirVentanaOrg_('modal-revision-censo', 'Revisión del censo', 'Antes de enviar las invitaciones');
   const lista = problemasCenso();
   const graves = lista.filter(p => p.grave);
-  const puedeEditar = tienePermiso('familias_editar');
+  const puedeEditar = puedeEditarFichas();
   if (!lista.length) {
     cuerpo.innerHTML = filaEstado_('ok', '¡Todo correcto!', `He revisado ${APP.familias.length} colegiado(s): no hay emails mal escritos ni repetidos.`);
   } else {
