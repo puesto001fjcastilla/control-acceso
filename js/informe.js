@@ -92,6 +92,7 @@ async function abrirInforme() {
     document.body.appendChild(modal);
   }
   modal.classList.remove('hidden');
+  if (typeof ANALISIS !== 'undefined') ANALISIS.ts = 0;   // datos frescos al abrir
   pintarInforme();
   try {
     INFORME_ANIOS = await apiCall('cifrasAnios');
@@ -144,7 +145,7 @@ function pintarInforme() {
   const guardadoEsteAnio = (INFORME_ANIOS || []).find(x => x.anio === ANIO_EVENTO);
 
   modal.innerHTML = `
-    <div class="bg-hielo-50 w-full md:max-w-2xl max-h-[92dvh] rounded-t-3xl md:rounded-3xl shadow-float flex flex-col overflow-hidden" style="padding-bottom: var(--safe-bottom, 0px)">
+    <div class="bg-hielo-50 w-full md:max-w-4xl max-h-[92dvh] rounded-t-3xl md:rounded-3xl shadow-float flex flex-col overflow-hidden" style="padding-bottom: var(--safe-bottom, 0px)">
       <div class="flex items-center justify-between gap-3 px-5 py-4 bg-white border-b border-hielo-200">
         <div class="min-w-0">
           <p class="font-festive font-bold text-lg text-codegra-900 leading-tight">Informe de la fiesta ${ANIO_EVENTO}</p>
@@ -170,6 +171,7 @@ function pintarInforme() {
           ${comparativa}
           ${esAdmin() ? `<p class="text-[11px] text-slate-500 mt-2">${guardadoEsteAnio ? `Cifras de ${ANIO_EVENTO} guardadas el ${escapeHtml(guardadoEsteAnio.guardado || '')}.` : `Las cifras de ${ANIO_EVENTO} aún no están guardadas.`} Solo se guardan números, sin nombres ni datos personales.</p>` : ''}
         </div>
+        <div id="informe-analisis" class="space-y-3"></div>
       </div>
       <div class="flex flex-wrap justify-end gap-2 px-5 py-4 bg-white border-t border-hielo-200">
         ${esAdmin() ? `<button onclick="guardarCifrasDelAnio()" class="px-4 py-2.5 rounded-xl bg-hielo-100 hover:bg-hielo-200 text-codegra-800 text-xs font-bold flex items-center gap-1.5 cursor-pointer"><i data-lucide="save" class="w-4 h-4"></i> Guardar cifras de ${ANIO_EVENTO}</button>` : ''}
@@ -177,13 +179,15 @@ function pintarInforme() {
       </div>
     </div>`;
   refreshIcons();
+  if (typeof pintarAnalisis_ === 'function') pintarAnalisis_();
 }
 /* ---------- FIN BLOQUE: Ventana del informe ---------- */
 
 /* ---------- INICIO BLOQUE: Guardar cifras del año ---------- */
 async function guardarCifrasDelAnio() {
   if (!esAdmin()) return;
-  const { cifras } = calcularInforme();
+  const { cifras: base } = calcularInforme();
+  const cifras = { ...base, ...(typeof cifrasExtraAnalisis_ === 'function' ? cifrasExtraAnalisis_() : {}) };
   const yaGuardado = (INFORME_ANIOS || []).some(x => x.anio === ANIO_EVENTO);
   if (!confirm(`${yaGuardado ? 'Ya hay cifras guardadas de ' + ANIO_EVENTO + '. Se sustituirán por las actuales.' : 'Se guardarán las cifras de ' + ANIO_EVENTO + ' para compararlas en años siguientes.'}\n\n` +
     `Familias: ${cifras.familiasAsistieron} de ${cifras.familiasInscritas}\nNiños: ${cifras.ninosAsistieron}\nFotos: ${cifras.fotos}\n\n` +
@@ -246,12 +250,16 @@ async function descargarInformeExcel() {
   const noVinieron = [['ID', 'Nº colegiado', 'Colegiado/a', 'Niños inscritos']];
   d.fams.filter(f => !d.entradas[f.id]).forEach(f => noVinieron.push([f.id, f.num || '', nombre(f), d.ninos(f)]));
 
-  const comp = [['Año', 'Familias inscritas', 'Familias que vinieron', '% asistencia', 'Niños inscritos', 'Niños que vinieron', 'Fotos', 'Familias con foto', 'Hora punta']];
-  const anios = [...(INFORME_ANIOS || []).filter(x => x.anio !== ANIO_EVENTO), { ...c, anio: ANIO_EVENTO }];
+  const comp = [['Año', 'Familias inscritas', 'Familias que vinieron', '% asistencia', 'Niños inscritos', 'Niños que vinieron', 'Fotos', 'Familias con foto', 'Hora punta',
+    'Personas que vinieron', 'Extras en puerta (adultos)', 'Extras en puerta (niños)', 'Rebotes', 'Confirmados', 'Respuestas encuesta', 'Media fotos/familia', 'Mitad llegada a las', 'Espera a la foto (min)']];
+  const extraHoy = typeof cifrasExtraAnalisis_ === 'function' ? cifrasExtraAnalisis_() : {};
+  const anios = [...(INFORME_ANIOS || []).filter(x => x.anio !== ANIO_EVENTO), { ...c, ...extraHoy, anio: ANIO_EVENTO }];
   anios.forEach(a => comp.push([
     a.anio, a.familiasInscritas ?? '', a.familiasAsistieron ?? '', pct_(a.familiasAsistieron, a.familiasInscritas),
     a.ninosInscritos ?? '', a.ninosAsistieron ?? '', a.fotos ?? '', a.familiasConFoto ?? '',
-    a.minutoHoraPunta != null ? horaDeMinutos_(a.minutoHoraPunta) : ''
+    a.minutoHoraPunta != null ? horaDeMinutos_(a.minutoHoraPunta) : '',
+    a.personasAsistieron ?? '', a.extrasAdultos ?? '', a.extrasNinos ?? '', a.rebotes ?? '', a.confirmados ?? '', a.respuestasEncuesta ?? '',
+    a.mediaFotosX10 != null ? a.mediaFotosX10 / 10 : '', a.minutoMitadLlegadas != null ? horaDeMinutos_(a.minutoMitadLlegadas) : '', a.esperaFotoMin ?? ''
   ]));
 
   const blob = window.crearLibroXLSX([
@@ -259,7 +267,8 @@ async function descargarInformeExcel() {
     { nombre: 'Llegadas por franja', filas: llegadas, negrita: [0], anchos: [16, 10, 10, 20, 22] },
     { nombre: 'Asistencia', filas: asistencia, negrita: [0], anchos: [10, 13, 34, 8, 9, 7, 15, 8, 18, 15] },
     { nombre: 'No vinieron', filas: noVinieron, negrita: [0], anchos: [10, 13, 34, 15] },
-    { nombre: 'Comparativa años', filas: comp, negrita: [0], anchos: [8, 17, 20, 13, 15, 17, 8, 17, 11] }
+    { nombre: 'Comparativa años', filas: comp, negrita: [0], anchos: [8, 17, 20, 13, 15, 17, 8, 17, 11] },
+    ...(typeof hojasAnalisisExcel_ === 'function' ? hojasAnalisisExcel_() : [])
   ]);
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
